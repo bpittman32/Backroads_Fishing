@@ -326,6 +326,28 @@ html.short .signhang{left:30%;width:min(36vw,260px)}
 /* Log */
 .log-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
 .log-sum b{font-family:var(--f-mono)}
+/* character maker */
+.mk-ward-head{margin:18px 2px 10px;padding-top:14px;border-top:1px solid var(--line)}.mk-ward-head h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px}.mk-ward-head span{font-size:13px;color:var(--lichen-dim)}
+.mk-opts.ward{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.mk-opts.ward button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700;color:var(--lichen-dim);line-height:1.15}
+.mk-opts.ward button canvas{width:48px;height:48px}.mk-opts.ward .nohat{width:48px;height:48px;display:block;border-radius:50%;border:2px dashed rgba(255,255,255,.2);transform:scale(.7)}
+.mk-opts.ward button[aria-pressed="true"]{color:var(--amber);border-color:rgba(242,169,59,.6);background:rgba(242,169,59,.1)}
+.outfit-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:6px}
+.outfit-none{color:var(--lichen-dim);font-size:14px;margin:4px 2px 12px}
+
+.mk-stage{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-bottom:12px}
+.mk-stage canvas{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);display:block}
+.mk-row{margin:0 0 12px}.mk-row .label{display:block;margin:0 2px 6px}
+.mk-opts{display:flex;flex-wrap:wrap;gap:6px}
+.mk-opts.seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--lichen-dim);background:var(--panel)}
+.mk-opts.seg button[aria-pressed="true"]{color:var(--amber);border-color:rgba(242,169,59,.6);background:rgba(242,169,59,.1)}
+.mk-opts.swatch button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.15);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.mk-opts.swatch button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 3px rgba(242,169,59,.3),inset 0 -3px 6px rgba(0,0,0,.25)}
+.mk-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:16px 0 8px}
+.ang-face{flex:none;width:56px;height:56px;padding:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.ang-face canvas{display:block}
+.ang-face::after{content:'';position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:rgba(10,20,18,.7) center/9px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 8.5l.6-2.4 4.8-4.8 1.8 1.8-4.8 4.8z' fill='%23f2a93b'/%3E%3C/svg%3E")}
+.ang-name b{flex:1;min-width:0}
 .ang{display:grid;gap:14px}
 .ang-top{display:flex;align-items:center;gap:14px}
 .ang-resp{margin-top:10px}.ang-rank{font-family:var(--f-display);font-size:22px;color:var(--amber);line-height:1;min-width:84px}.ang-rank small{display:block;font-family:inherit;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:3px}#logSum .ang-resp .ang-xp .bar i{background:var(--amber)}
@@ -477,7 +499,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 .tb-tile{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);font-weight:700;font-size:12.5px;min-width:0}
 .tb-tile[aria-pressed="true"]{border-color:var(--amber);background:rgba(242,169,59,.14)}
 .tb-tile canvas{width:34px;height:34px}
-.rackrod.off{opacity:.55}.rr-net{width:32px;height:32px;flex:none}
+.rackrod.off{opacity:.55}.rr-net{width:44px;height:32px;flex:none}
 .bucket{margin-top:10px;padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
 .bk-row{display:flex;align-items:center;gap:8px;padding:6px 0}.bk-row+.bk-row{border-top:1px solid var(--line)}
 .bk-row .lab{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-right:2px}
@@ -742,8 +764,10 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
     <header class="sheet-head"><button class="back" data-back>‹ Back</button><h2>Settings</h2></header>
     <h3 class="set-h">Sound</h3>
     <div class="panel">
-      <div class="row set-col"><div><b>Sound effects</b><p>Splashes, reel clicks, rain, the train whistle and the catch fanfare.</p></div>
+      <div class="row set-col"><div><b>Sound effects</b><p>Casts, splashes, the reel and drag, bites, the catch fanfare and buttons.</p></div>
         <div class="set-slider"><input type="range" id="sVol" min="0" max="100" step="5" aria-label="Sound effects volume"><span id="sVolV"></span></div></div>
+      <div class="row set-col"><div><b>Nature sounds</b><p>Water, wind, rain, birds, crickets, frogs and the train at each place.</p></div>
+        <div class="set-slider"><input type="range" id="sAmb" min="0" max="100" step="5" aria-label="Nature sounds volume"><span id="sAmbV"></span></div></div>
     </div>
     <h3 class="set-h">Controls</h3>
     <div class="panel">
@@ -962,6 +986,15 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
     <input id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name">
     <button class="btn primary" id="nameGo" type="submit">Start fishing</button>
   </form>
+</section>
+
+<section class="screen" id="maker" hidden>
+  <div class="sheet">
+    <header class="sheet-head"><button class="back" data-back id="mkBack">‹ Back</button><h2>Your angler</h2></header>
+    <div class="mk-stage"><canvas id="mkFull" width="300" height="420" aria-hidden="true"></canvas><canvas id="mkFace" width="300" height="420" aria-hidden="true"></canvas></div>
+    <div id="mkOpts"></div>
+    <div class="mk-btns"><button class="btn" id="mkShuffle" type="button">Shuffle</button><button class="btn primary" id="mkDone" type="button">Done</button></div>
+  </div>
 </section>
 
 <section class="screen" id="charter" hidden>
@@ -1301,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.31a';
+const VERSION='v1.32a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1850,40 +1883,276 @@ function save(){if(G.tour)return;if(typeof guideMark==='function')try{guideMark(
 
 // ---------------- AUDIO ----------------
 let AC=null,master=null,noiseBuf=null,rainSrc=null,rainGain=null,sndAt=0;
+// Two volumes: effects (the fishing, the menus) and nature sounds (water, wind, animals, rain, the train). Each has its own slider.
 function sfxVol(){const v=S.settings.vol;return v==null?(S.settings.sound===false?0:.8):v/100;}
-function audio(){if(!S.settings.sound||sfxVol()<=0)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.69*sfxVol();master.connect(AC.destination);}catch(e){return null;}}if(AC.state!=='running')AC.resume().catch(()=>{});sndAt=performance.now();return AC;}
+function audio(){if(sfxVol()<=0)return null;return audioOn();}
+// the engine itself: runs while either slider is up
+function audioOn(){if(sfxVol()<=0&&ambVol()<=0)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.69;master.connect(AC.destination);}catch(e){return null;}}if(AC.state!=='running')AC.resume().catch(()=>{});sndAt=performance.now();return AC;}
 // A running sound engine keeps the phone's audio hardware awake even in silence, so it sleeps after 8 quiet seconds
 // (unless rain is falling) and wakes the moment the next sound plays.
-function audioIdle(){if(AC&&AC.state==='running'&&!(rainGain&&rainGain.gain.value>.002)&&performance.now()-sndAt>8000)AC.suspend().catch(()=>{});}
+function audioIdle(){if(AC&&AC.state==='running'&&!AMBI.on&&!(rainGain&&rainGain.gain.value>.002)&&performance.now()-sndAt>8000)AC.suspend().catch(()=>{});}
 // One steam-whistle blast: a three-chime whistle (B-flat, D, F) with the breathy hiss of steam through it.
 // The pitch scoops up as the valve opens, holds, and sags a little as it closes. Kept soft so it doesn't startle.
-function hornBlast(delay,len){const a=audio();if(!a)return;const t=a.currentTime+delay,lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.5;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.38,t+.16);g.gain.setValueAtTime(.38,t+len-.18);g.gain.exponentialRampToValueAtTime(.0001,t+len+.14);lp.connect(g);g.connect(master);
+function hornBlast(delay,len){const a=audioOn();if(!a||ambVol()<=0)return;const t=a.currentTime+delay,lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.5;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.38,t+.16);g.gain.setValueAtTime(.38,t+len-.18);g.gain.exponentialRampToValueAtTime(.0001,t+len+.14);lp.connect(g);g.connect(bus(a).amb);
   for(const [f,v0] of [[466,.022],[587,.018],[698,.014]]){const o=a.createOscillator(),v=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f*.9,t);o.frequency.exponentialRampToValueAtTime(f,t+.28);o.frequency.setValueAtTime(f,t+len-.16);o.frequency.exponentialRampToValueAtTime(f*.96,t+len+.14);
     v.gain.value=v0;o.connect(v);v.connect(lp);o.start(t);o.stop(t+len+.2);}
   const n=a.createBufferSource(),bp=a.createBiquadFilter(),nv=a.createGain();n.buffer=getNoise(a);n.loop=true;bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=1.2;nv.gain.value=.03;n.connect(bp);bp.connect(nv);nv.connect(g);n.start(t);n.stop(t+len+.2);}
-function tone(f,d=.12,type='sine',v=.2,f2=null,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.03);}
+function tone(f,d=.12,type='sine',v=.2,f2=null,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus(a).sfx);o.start(t);o.stop(t+d+.03);}
 function getNoise(a){if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;}return noiseBuf;}
-function noise(d=.3,v=.25,freq=1200,q=.8,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay;const s=a.createBufferSource();s.buffer=getNoise(a);const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=freq;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(master);s.start(t,Math.random());s.stop(t+d+.05);}
-function rainAudio(on){const a=AC;if(!a||!S.settings.sound){if(rainGain)rainGain.gain.value=0;return;}if(!rainSrc){rainSrc=a.createBufferSource();rainSrc.buffer=getNoise(a);rainSrc.loop=true;const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1400;rainGain=a.createGain();rainGain.gain.value=0;rainSrc.connect(fl);fl.connect(rainGain);rainGain.connect(master);rainSrc.start();}if(on&&a.state!=='running'){a.resume().catch(()=>{});sndAt=performance.now();}rainGain.gain.setTargetAtTime(on?.07:0,a.currentTime,.6);}
+function noise(d=.3,v=.25,freq=1200,q=.8,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay;const s=a.createBufferSource();s.buffer=getNoise(a);const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=freq;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(bus(a).sfx);s.start(t,Math.random());s.stop(t+d+.05);}
+function rainAudio(on){const a=AC;if(!a||ambVol()<=0){if(rainGain)rainGain.gain.value=0;return;}if(!rainSrc){rainSrc=a.createBufferSource();rainSrc.buffer=getNoise(a);rainSrc.loop=true;const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1400;rainGain=a.createGain();rainGain.gain.value=0;rainSrc.connect(fl);fl.connect(rainGain);rainGain.connect(bus(a).amb);rainSrc.start();}if(on&&a.state!=='running'){a.resume().catch(()=>{});sndAt=performance.now();}rainGain.gain.setTargetAtTime(on?.07:0,a.currentTime,.6);}
+// Everything is synthesized here (no sound files besides the turkey): short sounds are built from shaped noise,
+// sine "bubbles" whose pitch rises the way a real collapsing bubble's does, metal partials for bells and coins, and a
+// plucked-string model for the line. They go through one bus with a gentle compressor and a little outdoor echo.
+const BUS={ctx:null};
+function bus(a){if(BUS.ctx===a)return BUS;BUS.ctx=a;
+  const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=3.5;comp.attack.value=.004;comp.release.value=.25;comp.connect(a.destination);
+  try{master.disconnect();}catch(e){}master.connect(comp);
+  BUS.sfx=a.createGain();BUS.sfx.gain.value=sfxVol();BUS.sfx.connect(master);
+  BUS.amb=a.createGain();BUS.amb.gain.value=ambVol();BUS.amb.connect(master);BUS.call=a.createGain();BUS.call.gain.value=2.6;BUS.call.connect(BUS.amb);  // animals sit above the beds
+  // a short, sparse outdoor echo: open air over water, not a room
+  const sr=a.sampleRate,len=Math.round(sr*1.4),ir=a.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const t=i/sr;d[i]=(Math.random()*2-1)*Math.exp(-t/.28)*(t<.012?0:1)*.6;}
+    for(const [dt,g] of [[.045,.5],[.11,.32],[.19,.2]]){const k=Math.round((dt+ch*.007)*sr);for(let j=0;j<120;j++)d[k+j]+=(Math.random()*2-1)*g*Math.exp(-j/30);}}
+  // one echo per bus, so each slider turns its own echo down with it
+  for(const [k,b] of [['verb',BUS.sfx],['verbA',BUS.amb]]){const cv=a.createConvolver();cv.buffer=ir;const vo=a.createGain();vo.gain.value=.55;cv.connect(vo);vo.connect(b);BUS[k]=cv;}
+  return BUS;}
+function ambVol(){const v=S.settings.amb;return(v==null?(S.settings.sound===false?0:60):v)/100*.9;}
+// route a node to a bus, with some of it sent to the echo; pan -1..1 places it left or right
+function route(a,node,{wet=0,pan=0,to='sfx'}={}){const B=bus(a);let n=node;if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);n=p;}
+  n.connect(B[to]);if(wet){const w=a.createGain();w.gain.value=wet;n.connect(w);w.connect(to==='sfx'?B.verb:B.verbA);}}
+// an attack/decay envelope (exponential, so it sounds natural)
+function envG(a,t,v,att,dec,hold=0){const g=a.createGain();g.gain.value=.0001;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+att);if(hold)g.gain.setValueAtTime(Math.max(.0002,v),t+att+hold);g.gain.exponentialRampToValueAtTime(.0001,t+att+hold+dec);return g;}
+// filtered noise: f to f2 sweep, any filter type
+function nz(a,t,d,o={}){const{v=.2,type='bandpass',f=1000,f2=null,q=1,att=.004,hold=0,wet=0,pan=0,to='sfx'}=o;const s=a.createBufferSource();s.buffer=getNoise(a);const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+att+hold+d);fl.Q.value=q;
+  const g=envG(a,t,v,att,d,hold);s.connect(fl);fl.connect(g);route(a,g,{wet,pan,to});s.start(t,Math.random()*1.5);s.stop(t+att+hold+d+.05);return fl;}
+// an oscillator with an envelope and an optional pitch glide
+function os(a,t,d,o={}){const{v=.2,type='sine',f=440,f2=null,att=.004,hold=0,wet=0,pan=0,to='sfx',glide=null,lp=0}=o;const n=a.createOscillator();n.type=type;n.frequency.value=f;n.frequency.setValueAtTime(f,t);if(f2)n.frequency.exponentialRampToValueAtTime(f2,t+(glide||att+hold+d));
+  const g=envG(a,t,v,att,d,hold);if(lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;n.connect(fl);fl.connect(g);}else n.connect(g);route(a,g,{wet,pan,to});n.start(t);n.stop(t+att+hold+d+.05);return n;}
+// One bubble: a sine whose pitch climbs as it closes (Minnaert resonance), the tick-and-bloop of water.
+function bubble(a,t,f,o={}){const{v=.12,d=.06,rise=1.7,wet=.06,pan=0,to='sfx'}=o;os(a,t,d,{f,f2:f*rise,v,att:.002,wet,pan,to,glide:d*.9});}
+// A plucked line (Karplus-Strong): fishing line twanging when it parts or snaps tight.
+const KS={};function ksBuf(a,f,dur,damp){const k=a.sampleRate+'|'+f+'|'+dur+'|'+damp;if(KS[k])return KS[k];const sr=a.sampleRate,n=Math.round(sr*dur),b=a.createBuffer(1,n,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/f)),r=new Float32Array(N);
+  for(let i=0;i<N;i++)r[i]=Math.random()*2-1;for(let i=0;i<n;i++){const j=i%N,nx=(j+1)%N,y=r[j];d[i]=y;r[j]=(y+r[nx])*.5*damp;}return KS[k]=b;}
+function pluck(a,t,f,o={}){const{v=.25,dur=.6,damp=.996,wet=.1,pan=0,lp=6000}=o;const s=a.createBufferSource();s.buffer=ksBuf(a,f,dur,damp);const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;const g=a.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);route(a,g,{wet,pan});s.start(t);}
+// Struck metal (a bell, a coin): inharmonic partials that die away at their own rates.
+function metal(a,t,f,o={}){const{v=.1,d=.4,parts=[[1,1,1],[2.76,.5,.6],[5.4,.3,.35],[8.93,.15,.2]],wet=.15,pan=0,to='sfx'}=o;for(const [m,g,dd] of parts)os(a,t,d*dd,{f:f*m,v:v*g,att:.001,wet,pan,to});}
+// A wooden mallet note (marimba-like): the fundamental plus a quick fourth partial
+function mallet(a,t,f,o={}){const{v=.14,d=.5,wet=.18}=o;os(a,t,d,{f,v,att:.003,wet});os(a,t,d*.25,{f:f*4,v:v*.35,att:.001,wet});os(a,t,d*.12,{f:f*9.2,v:v*.12,att:.001,wet});}
+
+// Water thrown by a fish at the surface. Real splashes are uneven: one or two slaps of different size a ragged
+// moment apart, each falling in pitch as the water breaks, a wash of churned water under them, and spray pattering
+// back down. Soft attacks, random spacing and pitch, so a string of them never sounds like a beat.
+function slosh(a,t,k,amt){const n=Math.random()<.55?1:2;let x=t;
+  for(let i=0;i<n;i++){const v=(.16+.12*Math.random())*Math.min(1.3,k)*amt*(i?rand(.4,.8):1),d=rand(.08,.16)*(.8+.3*k);
+    nz(a,x,d,{v,type:'bandpass',f:rand(1300,2200)/Math.sqrt(k),f2:rand(380,600),q:.7,att:rand(.008,.018),wet:.08,pan:rand(-.15,.15)});
+    os(a,x,d*.8,{f:rand(110,160)/Math.sqrt(k),f2:60,v:v*.35,att:.01});x+=rand(.06,.16);}
+  nz(a,t+.02,rand(.25,.45),{v:.06*Math.min(1.2,k)*amt,type:'lowpass',f:900,f2:300,q:.5,att:.05,wet:.1});
+  const m=Math.round(rand(2,5)*amt+1);for(let i=0;i<m;i++)bubble(a,t+.06+Math.random()*.4,rand(800,2600),{v:rand(.025,.06)*amt,d:rand(.02,.045),pan:rand(-.3,.3)});}
+// A graphite rod creaking as it bends: noise through a narrow band, chopped into a fast, uneven grain.
+function rodCreak(a,t,d,v){const s=a.createBufferSource();s.buffer=getNoise(a);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=rand(520,700);f.Q.value=6;
+  const am=a.createGain();am.gain.value=0;for(let x=0;x<d;x+=rand(.012,.028))am.gain.setValueAtTime(Math.random()<.7?1:.15,t+x);
+  const g=envG(a,t,v,.02,d*.6,d*.3);s.connect(f);f.connect(am);am.connect(g);route(a,g);s.start(t,Math.random());s.stop(t+d+.1);}
 const SFX={
-  horn(){// grade-crossing whistle: long, long, short, long, the last one held as the engine crosses
-    for(const [d,l] of [[0,2.4],[3.2,2.4],[6.4,.9],[8,3.6]])hornBlast(d,l);},
-  splash(s=1){noise(.4*s,.32*s,800,.6);tone(200,.18,'sine',.07*s,80);},
-  plip(){tone(900,.07,'sine',.12,1350);},
-  pop(){noise(.08,.3,1600,2);tone(500,.06,'square',.06,260);},
-  nibble(){tone(540,.06,'triangle',.13,420);},
-  bite(){tone(660,.08,'square',.12);tone(990,.16,'square',.12,null,.08);},
-  hook(){tone(260,.14,'sawtooth',.13,620);noise(.18,.22,2200,1);},
-  click(){tone(1900,.018,'square',.035);},
-  snap(){noise(.3,.4,3200,2);tone(900,.35,'sawtooth',.12,110);},
-  lose(){tone(420,.22,'triangle',.12,220);tone(300,.35,'triangle',.1,150,.18);},
-  fanfare(){[392,523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.14,null,i*.085));tone(1319,.55,'sine',.1,null,.44);tone(1047,.55,'triangle',.07,null,.44);},
-  coin(){tone(1320,.06,'square',.07);tone(1760,.14,'square',.07,null,.06);},
-  ui(){tone(720,.04,'triangle',.06);},
-  thrash(){noise(.14,.2,650,1);},
-  cast(){noise(.25,.12,2500,.5);tone(1200,.25,'sine',.03,400);}
+  horn(){for(const [d,l] of [[0,2.4],[3.2,2.4],[6.4,.9],[8,3.6]])hornBlast(d,l);},
+  // a fish or a net hitting the water: the slap, the hollow thump under it, spray falling back as droplets, a wash
+  splash(s=1){const a=audio();if(!a)return;const t=a.currentTime,k=clamp(s,.2,2.5);
+    nz(a,t,.09+.1*k,{v:.6*Math.min(1.2,k),type:'bandpass',f:1600,f2:500,q:.6,att:.003,wet:.08});
+    os(a,t,.12+.06*k,{f:170/Math.sqrt(k),f2:70,v:.3*Math.min(1,k),att:.004});
+    nz(a,t+.03,.35+.3*k,{v:.15*Math.min(1,k),type:'lowpass',f:1400,f2:350,q:.5,att:.04,wet:.1});
+    const n=Math.round(5+7*k);for(let i=0;i<n;i++)bubble(a,t+.05+Math.random()*(.25+.25*k),rand(700,2600),{v:rand(.04,.11),d:rand(.025,.05),pan:rand(-.3,.3)});},
+  // a lure or bait landing: one plunk, deeper and louder for heavier tackle
+  plop(w=1){const a=audio();if(!a)return;const t=a.currentTime,k=clamp(Math.sqrt(w)/1.6,.35,2);
+    nz(a,t,.03+.02*k,{v:.24*k,type:'lowpass',f:2400,q:.7,att:.002});
+    bubble(a,t+.006,clamp(900/k,330,1500),{v:.3*Math.min(1.2,k),d:.05+.03*k,rise:1.9});
+    if(k>.8)bubble(a,t+.04,rand(1300,2000),{v:.08,d:.03});},
+  plip(){SFX.plop(.6);},
+  // a popper or a bug chugged across the top: a hollow bloop and a little spray
+  pop(){const a=audio();if(!a)return;const t=a.currentTime;  // a twitched topwater lure: a quick little splash, spray flicked up and pattering back
+    nz(a,t,.06,{v:.2,type:'bandpass',f:rand(2600,3400),f2:900,q:.8,att:.004,wet:.06});nz(a,t,.04,{v:.08,type:'lowpass',f:1200,q:.7,att:.003});
+    bubble(a,t+.008,rand(900,1200),{v:.05,d:.035,rise:1.5});for(let i=0;i<4;i++)bubble(a,t+.05+Math.random()*.22,rand(1800,3600),{v:rand(.025,.05),d:rand(.015,.03),pan:rand(-.2,.2)});},
+  // a nibble: the line ticks and the rod tip gives a small knock
+  nibble(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.006,{v:.12,type:'highpass',f:3000,q:.7,att:.001});os(a,t+.012,.06,{f:210,f2:150,v:.12,att:.003});nz(a,t+.012,.03,{v:.05,type:'bandpass',f:1100,q:1.2,att:.002});},
+  // a bite: a sharp tick as the line jumps, then the rod loads up with a heavy knock and a short creak
+  bite(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.008,{v:.2,type:'highpass',f:2800,q:.7,att:.001});nz(a,t+.05,.006,{v:.14,type:'highpass',f:3200,q:.7,att:.001});
+    os(a,t+.07,.16,{f:150,f2:70,v:.36,att:.004});os(a,t+.07,.1,{f:330,f2:170,v:.16,att:.003});nz(a,t+.07,.05,{v:.16,type:'bandpass',f:900,q:1.2,att:.002});rodCreak(a,t+.1,.2,.09);},
+  // setting the hook: the rod whips up fast, the line hisses as it comes tight, and the weight lands with a thump
+  hook(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.11,{v:.24,type:'bandpass',f:350,f2:2400,q:1.6,att:.05});
+    nz(a,t+.08,.07,{v:.1,type:'bandpass',f:1500,f2:5200,q:5,att:.02});os(a,t+.15,.18,{f:120,f2:55,v:.34,att:.004});os(a,t+.15,.11,{f:280,f2:130,v:.15,att:.003});nz(a,t+.15,.06,{v:.14,type:'lowpass',f:700,q:.7,att:.003});rodCreak(a,t+.17,.3,.1);},
+  // the reel's gears, one soft tick per turn of the handle (the whir under it comes from reelWhir)
+  click(){const a=audio();if(!a)return;nz(a,a.currentTime,.008,{v:.06,type:'bandpass',f:rand(3100,3400),q:12,att:.001});},
+  // the drag giving line: a sharp clicking ratchet
+  drag(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.008,{v:.11,type:'highpass',f:3800,q:.7,att:.001});os(a,t,.02,{f:rand(2700,2900),v:.03,att:.001});},
+  // the line parts: a crack, the line twanging, and the slack line slapping back
+  snap(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.02,{v:.4,type:'highpass',f:2200,q:.5,att:.001});pluck(a,t,880,{v:.25,dur:.7,damp:.993});
+    nz(a,t+.06,.25,{v:.06,type:'bandpass',f:1800,f2:600,q:1,att:.02});},
+  // the fish got away: a little plip where it went, and two soft wooden notes going down
+  lose(){const a=audio();if(!a)return;const t=a.currentTime;bubble(a,t,700,{v:.07,d:.05});mallet(a,t+.12,392,{v:.11,d:.45});mallet(a,t+.32,294,{v:.11,d:.7});},
+  // a fish shaking its head: thrashing at the top throws water, deep down it's only a dull thud through the rod
+  thrash(f){const a=audio();if(!a||a.currentTime-(SFX.thT??-1)<.3)return;SFX.thT=a.currentTime;const t=a.currentTime,top=!f||f.y<SURF+30,k=f?clamp(f.len/18,.4,2.2):1;
+    if(top)slosh(a,t,k,1);
+    else{os(a,t,.08,{f:190,f2:120,v:.12*Math.min(1.3,k),att:.004});nz(a,t,.05,{v:.06,type:'bandpass',f:2400,q:3,att:.003});}},
+  // a jump: bursting out tears the surface and throws spray; coming back down is a hard crash, heavier for a big fish
+  jump(f,out){const a=audio();if(!a)return;const t=a.currentTime,k=f?clamp(f.len/18,.5,3):1,big=Math.min(1.4,k);
+    if(out){nz(a,t,.16,{v:.34*big,type:'bandpass',f:500,f2:2600,q:.9,att:.02,wet:.08});nz(a,t+.03,.25,{v:.12*big,type:'highpass',f:2500,q:.5,att:.03});
+      for(let i=0;i<Math.round(6+4*k);i++)bubble(a,t+.08+Math.random()*.45,rand(1200,3200),{v:rand(.03,.08),d:rand(.02,.04),pan:rand(-.3,.3)});return;}
+    nz(a,t,.012,{v:.45*big,type:'highpass',f:3000,q:.6,att:.001});
+    nz(a,t,.16+.06*k,{v:.7*big,type:'bandpass',f:1400/Math.sqrt(k),f2:380,q:.6,att:.004,wet:.12});
+    os(a,t,.2+.05*k,{f:140/Math.sqrt(k),f2:50,v:.42*big,att:.004});os(a,t,.12,{f:300/Math.sqrt(k),f2:140,v:.18*big,att:.003});
+    nz(a,t+.04,.5+.2*k,{v:.2*big,type:'lowpass',f:1600,f2:300,q:.5,att:.04,wet:.15});
+    for(let i=0;i<Math.round(10+6*k);i++)bubble(a,t+.1+Math.random()*(.5+.2*k),rand(700,3000),{v:rand(.04,.1),d:rand(.025,.05),pan:rand(-.35,.35)});},
+  // a fish wallowing at the top between the big runs: an occasional uneven slosh, never a steady beat
+  churn(f){const a=audio();if(!a)return;const now=a.currentTime;if(now<(SFX.chT||0))return;const k=f?clamp(f.len/18,.4,2.2):1;SFX.chT=now+rand(.45,1.1);if(now-(SFX.thT??-1)<.3)return;slosh(a,now+rand(0,.08),k,rand(.35,.7));},
+  // coins: two little metal clinks
+  coin(){const a=audio();if(!a)return;const t=a.currentTime;metal(a,t,2093,{v:.09,d:.16,wet:.08});metal(a,t+.07,2637,{v:.09,d:.3,wet:.1});},
+  // a catch: a short mallet run with a bell on top
+  fanfare(){const a=audio();if(!a)return;const t=a.currentTime;[392,494,587,784].forEach((f,i)=>mallet(a,t+i*.075,f,{v:.12,d:.5}));mallet(a,t+.32,988,{v:.12,d:.9});metal(a,t+.32,1976,{v:.035,d:1.1,wet:.25});},
+  // buttons: a quiet wooden tick, like a tackle-box latch
+  ui(){const a=audio();if(!a)return;const t=a.currentTime;nz(a,t,.014,{v:.16,type:'bandpass',f:2200,q:1.5,att:.001});os(a,t,.035,{f:1100,f2:850,v:.08,att:.001});},
+  // the cast: the rod swishing through the air, then line hissing off the spool for as long as the lure flies
+  cast(p=.6,fly=0){const a=audio();if(!a)return;const t=a.currentTime,k=.5+p;
+    nz(a,t,.2,{v:.22*k,type:'bandpass',f:400,f2:1700,q:1.6,att:.08,wet:.05});
+    if(fly)return;nz(a,t+.1,.45+p*.55,{v:.06*k,type:'highpass',f:4200,q:.5,att:.03});}
 };
+// The reel whir under the clicks: it plays while the handle turns and fades the moment it stops.
+let WHIR=null;
+function reelWhir(){const a=audio();if(!a)return;if(!WHIR||WHIR.ctx!==a){const s=a.createBufferSource();s.buffer=getNoise(a);s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=820;f.Q.value=9;
+    const am=a.createGain();am.gain.value=.8;const lfo=a.createOscillator();lfo.frequency.value=11;const lg=a.createGain();lg.gain.value=.2;lfo.connect(lg);lg.connect(am.gain);
+    const g=a.createGain();g.gain.value=0;s.connect(f);f.connect(am);am.connect(g);route(a,g);s.start();lfo.start();WHIR={ctx:a,g,lfo};}
+  WHIR.g.gain.setTargetAtTime(.1,a.currentTime,.03);WHIR.on=performance.now();}
+function reelWhirIdle(){if(WHIR&&WHIR.ctx===AC&&performance.now()-WHIR.on>90)WHIR.g.gain.setTargetAtTime(0,AC.currentTime,.04);}
+
+// ---------- Ambience: the sound of each place, by time of day, season and weather ----------
+// Continuous beds (lapping water, wind, a brook, river roar, surf, cicadas) are looped noise shaped by filters, nudged
+// a little every second so they never sound like a loop. On top of them, living things call now and then: birds by
+// day, crickets, frogs and owls at night, gulls on the coast, loons on the big lake. Birds sit left or right and at
+// different distances (farther is quieter and wetter). All synthesized; none of it is a recording.
+const AMBP={// beds 0..1, then who lives there by day and by night
+  pond:{lap:.5,wind:.2,cic:.6,day:['robin','robin','chickadee','redwing','redwing','cardinal','dove','crow','woodpecker'],night:['cricket','peeper','bullfrog','owl']},
+  creek:{flow:.6,wind:.15,cic:.4,day:['robin','chickadee','sparrow','cardinal','woodpecker'],night:['cricket','peeper','owl']},
+  lake:{lap:.55,wind:.35,cic:.3,day:['robin','chickadee','crow','sparrow','loon'],night:['cricket','loon','owl']},
+  bayou:{lap:.3,wind:.1,cic:1,day:['redwing','cardinal','dove','crow','woodpecker'],night:['cricket','bullfrog','greenfrog','owl']},
+  river:{lap:.35,roar:.25,wind:.25,cic:.6,day:['robin','cardinal','dove','crow','sparrow'],night:['cricket','bullfrog','owl']},
+  alpine:{lap:.35,wind:.6,cic:0,day:['sparrow','chickadee'],night:[]},
+  amazon:{lap:.25,wind:.05,cic:1,jungle:true,day:['piha','oropendola','parrot'],night:['treefrog','cricket']},
+  kenai:{roar:.6,wind:.3,cic:0,day:['gull','gull','gull','crow','crow','eagle'],night:[]},
+  pier:{surf:.5,wind:.35,cic:0,day:['gull'],night:[]},
+  congo:{roar:1,wind:.1,cic:.8,jungle:true,day:['parrot','oropendola'],night:['treefrog','cricket']},
+  kau:{surf:1,wind:.5,cic:0,day:[],night:[]},
+  pei:{surf:.45,wind:.55,cic:0,day:['gull'],night:[]}};
+const AMBI={on:false,L:null,crk:[],wave:0,gust:0,lapT:0,lvl:0};
+function ambBed(a,f,type,q,extra,lp2){const s=a.createBufferSource();s.buffer=getNoise(a);s.loop=true;s.loopStart=Math.random();const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+  const g=a.createGain();g.gain.value=0;s.connect(fl);let n=fl;if(lp2){const l2=a.createBiquadFilter();l2.type='lowpass';l2.frequency.value=lp2;l2.Q.value=.5;n.connect(l2);n=l2;}if(extra)n=extra(a,n);n.connect(g);route(a,g,{to:'amb'});s.start(0,Math.random()*1.5);return{g,f:fl};}
+function ambBuild(a){const L={ctx:a};
+  L.lap=ambBed(a,420,'lowpass',.6,null,800);L.wind=ambBed(a,520,'bandpass',.6,null,1300);L.flow=ambBed(a,1250,'bandpass',.9,null,3200);L.roar=ambBed(a,750,'lowpass',.4,null,1400);L.surf=ambBed(a,500,'lowpass',.5,null,3000);
+  // cicadas: a narrow band of noise buzzing at about 180 times a second, swelling in and out
+  L.cic=ambBed(a,5400,'bandpass',7,(a,fl)=>{const am=a.createGain();am.gain.value=.5;const o=a.createOscillator();o.frequency.value=180;const og=a.createGain();og.gain.value=.5;o.connect(og);og.connect(am.gain);o.start();fl.connect(am);return am;});
+  return L;}
+// where the place is now: how much of each bed, and how busy the birds, insects and frogs are
+function ambState(){const P=AMBP[S.loc]||AMBP.pond,E=sea(),dk=darkness(),h=skyHour(),rain=S.weather==='rain',snow=rain&&snowing(),fog=S.weather==='fog';
+  const warm=P.jungle?1:clamp((E.temp-.35)/.4,0,1),dawn=Math.max(0,1-Math.abs(h-6.5)/2.5),dusk=Math.max(0,1-Math.abs(h-19.5)/1.6);
+  const day=1-smooth(.25,.75,dk),night=smooth(.45,.85,dk);
+  const wx=snow?.15:rain?.3:fog?.6:1;  // how much the weather quiets the animals
+  return{P,warm,day,night,dawn,dusk,rain,snow,fog,
+    lap:(P.lap||0)*(rain?1.15:1),wind:(P.wind||0)*(rain?1.5:snow?.6:1)*(fog?.5:1),flow:P.flow||0,roar:P.roar||0,surf:P.surf||0,
+    cic:(P.cic||0)*day*(P.jungle?.7:smooth(.7,.95,E.temp))*(rain?.2:1)*(h>9&&h<18.5?1:.15),
+    birds:day*(.35+.65*warm*(P.jungle?1:Math.max(.25,E.temp)))*wx*(1+1.5*dawn)*(1+(E.spring||0)),
+    bugs:night*(P.jungle?1:clamp((E.temp-.5)/.3,0,1))*(snow?0:rain?.4:1),frogs:night*(P.jungle?1:smooth(.45,.7,E.temp))*(rain?1.4:1)*(snow?0:1),
+    peep:night*(E.spring||0)*(snow?0:1)*(rain?1.4:1),loonT:Math.max(dawn,dusk,night*.6)};}
+function ambTick(dt){const a=AC,off=a&&a.__off,want=G.mode==='play'&&!document.hidden&&ambVol()>0;
+  AMBI.on=want;if(!a||(a.state!=='running'&&!off)){if(want)audioOn();return;}if(!AMBI.L||AMBI.L.ctx!==a){if(!want)return;AMBI.L=ambBuild(a);}
+  const L=AMBI.L,B=bus(a),now=a.currentTime,st=want?ambState():null,set=(n,v,tc=.8)=>n.g.gain.setTargetAtTime(v,now,tc);
+  B.amb.gain.setTargetAtTime(want?ambVol()*(G.paused?.35:1):0,now,want?.5:.15);if(!want)return;
+  // lapping water rises and falls a little every half second; a small glug now and then
+  AMBI.lapT-=dt;if(AMBI.lapT<=0){AMBI.lapT=rand(.3,.7);set(L.lap,st.lap*.16*rand(.45,1.2),.25);L.lap.f.frequency.setTargetAtTime(rand(320,600),now,.3);}
+  if(st.lap&&Math.random()<dt*.8*st.lap)bubble(a,now+.02,rand(220,520),{v:.025*st.lap,d:rand(.06,.12),rise:1.4,to:'amb',pan:rand(-.6,.6),wet:.1});
+  // wind comes in gusts
+  AMBI.gust-=dt;if(AMBI.gust<=0){AMBI.gust=rand(1,3);set(L.wind,st.wind*.12*rand(.35,1.3),1.1);L.wind.f.frequency.setTargetAtTime(rand(300,900),now,1.2);}
+  // a brook babbles: a steady trickle with little bubbles
+  set(L.flow,st.flow*.035);if(st.flow&&Math.random()<dt*26*st.flow)bubble(a,now+Math.random()*.05,rand(280,1100),{v:rand(.02,.06)*st.flow,d:rand(.02,.05),to:'amb',pan:rand(-.5,.5),wet:.05});
+  set(L.roar,st.roar*.2);
+  // surf: each wave builds, breaks and washes back out
+  if(st.surf){AMBI.wave-=dt;if(AMBI.wave<=0){const big=S.loc==='kau',per=big?rand(6,9):rand(8,12),v=st.surf*.22*rand(.7,1.1);AMBI.wave=per;const g=L.surf.g.gain,f=L.surf.f.frequency;
+      g.cancelScheduledValues(now);g.setValueAtTime(Math.max(.0001,g.value),now);g.linearRampToValueAtTime(v*.55,now+2.2);g.linearRampToValueAtTime(v,now+2.6);g.linearRampToValueAtTime(v*.2,now+per-.2);
+      f.cancelScheduledValues(now);f.setValueAtTime(f.value,now);f.linearRampToValueAtTime(900,now+2.2);f.linearRampToValueAtTime(big?2400:1600,now+2.6);f.linearRampToValueAtTime(380,now+per-.2);
+      nz(a,now+2.45,big?1.4:.9,{v:v*(big?.6:.35),type:'bandpass',f:big?1400:1800,f2:500,q:.5,att:.15,to:'amb',wet:.2});}}
+  else set(L.surf,0);
+  set(L.cic,st.cic*.05*(.6+.4*Math.sin(now*.4)),1.5);
+  // rain pattering on the water and the leaves
+  if(st.rain&&!st.snow&&Math.random()<dt*35)nz(a,now+Math.random()*.05,.006,{v:rand(.01,.03),type:'highpass',f:rand(2500,6000),q:.8,att:.001,to:'amb',pan:rand(-1,1)});
+  // living things
+  const P=st.P;
+  if(st.birds>.02&&P.day.length&&Math.random()<dt*.3*st.birds){const k=P.day[Math.floor(Math.random()*P.day.length)];if(k!=='loon')CALLS[k](a,now+.05,rand(-.9,.9),rand(.35,1));}
+  if(P.day.includes('loon')||P.night.includes('loon'))if(Math.random()<dt*st.loonT/35)CALLS.loon(a,now+.05,rand(-.8,.8),rand(.5,1));
+  if(P.night.includes('owl')&&Math.random()<dt*st.night/80*(st.rain?.3:1))CALLS.owl(a,now+.05,rand(-.8,.8),rand(.4,.9));
+  if(P.night.includes('bullfrog')&&Math.random()<dt*st.frogs*smooth(.6,.8,sea().temp)/9)CALLS.bullfrog(a,now+.05,rand(-.7,.7),rand(.5,1));
+  if(P.night.includes('greenfrog')&&Math.random()<dt*st.frogs/6)CALLS.greenfrog(a,now+.05,rand(-.7,.7),rand(.5,1));
+  if(P.night.includes('treefrog')&&Math.random()<dt*st.frogs*2)CALLS.treefrog(a,now+.02,rand(-1,1),rand(.3,1));
+  if(P.night.includes('peeper')&&Math.random()<dt*st.peep*14)CALLS.peeper(a,now+.02,rand(-1,1),rand(.3,1));
+  // crickets: each one keeps its own steady beat, faster when it's warm (Dolbear's law)
+  const nC=P.night.includes('cricket')?Math.round(st.bugs*5):0;while(AMBI.crk.length<nC)AMBI.crk.push({next:now+rand(0,1),f:rand(4200,4900),pan:rand(-1,1),v:rand(.3,1)});AMBI.crk.length=Math.min(AMBI.crk.length,nC);
+  const per=60/(40+120*sea().temp);for(const c of AMBI.crk)if(c.next<now+.2){if(c.next<now)c.next=now+.05;CALLS.cricket(a,c.next,c.pan,c.v,c.f);c.next+=per*rand(.94,1.06);}}
+
+// The callers. Each takes (audio, start time, pan, loudness 0..1); quieter ones are farther and get more echo.
+function birdOpts(pan,v,extra){return Object.assign({to:'call',pan,wet:.12+.25*(1-v)},extra);}
+function osAM(a,t,d,f,amf,v,pan,o={}){const n=a.createOscillator();n.frequency.setValueAtTime(f,t);if(o.f2)n.frequency.exponentialRampToValueAtTime(o.f2,t+d);const am=a.createGain();am.gain.value=.5;const l=a.createOscillator();l.frequency.value=amf;const lg=a.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+  const g=envG(a,t,v,o.att||.01,d*.3,d*.7);n.connect(am);am.connect(g);route(a,g,birdOpts(pan,o.vv||.6));n.start(t);l.start(t);n.stop(t+d+.1);l.stop(t+d+.1);}
+// A rough animal voice: a buzzy tone through a nasal band, with a growl (fast flutter) and breath noise.
+// brk: where the pitch jumps (a goose's honk breaks upward); otherwise it slides from f to f2.
+function rasp(a,t,d,f,f2,v,pan,o={}){const n=a.createOscillator();n.type='sawtooth';n.frequency.value=f;n.frequency.setValueAtTime(f,t);
+  if(o.brk){n.frequency.setValueAtTime(f,t+d*o.brk);n.frequency.exponentialRampToValueAtTime(f2,t+d*o.brk+.03);n.frequency.exponentialRampToValueAtTime(f2*.92,t+d);}else n.frequency.exponentialRampToValueAtTime(f2,t+d);
+  const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.bp||1200;bp.Q.value=1.4;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=o.lp||2500;
+  const am=a.createGain();am.gain.value=.65;const l=a.createOscillator();l.type='triangle';l.frequency.value=o.rough||50;const lg=a.createGain();lg.gain.value=.35;l.connect(lg);lg.connect(am.gain);
+  const g=envG(a,t,v,.02,d*.4,d*.55);n.connect(am);am.connect(bp);bp.connect(lp);lp.connect(g);route(a,g,{to:'call',pan,wet:.25});n.start(t);l.start(t);n.stop(t+d+.1);l.stop(t+d+.1);
+  nz(a,t,d*.9,{v:v*.35,type:'bandpass',f:(o.bp||1200)*1.3,q:2,att:.02,to:'call',pan,wet:.25});}
+const CALLS={
+  // American robin: a run of clear caroling phrases, each a quick up-and-down whistle
+  robin(a,t,pan,v){const n=3+Math.floor(Math.random()*4);let x=t;for(let i=0;i<n;i++){const f=rand(2100,2900);os(a,x,.11,birdOpts(pan,v,{f,f2:f*rand(.8,1.25),v:.035*v,att:.02}));os(a,x+.13,.09,birdOpts(pan,v,{f:f*rand(.85,1.1),f2:f*rand(.9,1.2),v:.03*v,att:.015}));x+=rand(.32,.5);}},
+  // black-capped chickadee: "fee-bee", two pure whistles, the second lower
+  chickadee(a,t,pan,v){const f=rand(3800,4000);os(a,t,.26,birdOpts(pan,v,{f,f2:f*.99,v:.03*v,att:.03}));os(a,t+.34,.32,birdOpts(pan,v,{f:f*.88,f2:f*.86,v:.028*v,att:.03}));},
+  // red-winged blackbird: "konk-la-reee", two notes then a rattling trill
+  redwing(a,t,pan,v){os(a,t,.06,birdOpts(pan,v,{f:2000,f2:2300,v:.03*v,att:.01}));os(a,t+.1,.06,birdOpts(pan,v,{f:2700,f2:2500,v:.03*v,att:.01}));osAM(a,t+.2,.6,3300,38,.04*v,pan,{f2:3100,vv:v});},
+  // song sparrow: a few notes and a dry trill
+  sparrow(a,t,pan,v){let x=t;for(let i=0;i<3;i++){os(a,x,.07,birdOpts(pan,v,{f:rand(2600,3200),v:.028*v,att:.01}));x+=.13;}for(let i=0;i<7;i++){os(a,x,.03,birdOpts(pan,v,{f:4200,f2:3600,v:.022*v,att:.004}));x+=.045;}os(a,x+.05,.16,birdOpts(pan,v,{f:3400,f2:2600,v:.025*v,att:.01}));},
+  // northern cardinal: "birdy birdy birdy", slurred whistles falling
+  cardinal(a,t,pan,v){const n=4+Math.floor(Math.random()*3);for(let i=0;i<n;i++)os(a,t+i*.24,.18,birdOpts(pan,v,{f:4200,f2:1900,v:.035*v,att:.02}));},
+  // mourning dove: a soft, low "coo-OO-oo, oo, oo"
+  dove(a,t,pan,v){let x=t;for(const [f,f2,d] of [[480,560,.3],[560,520,.45],[500,470,.35],[470,460,.5],[470,450,.55]]){os(a,x,d,birdOpts(pan,v,{f,f2,v:.05*v,att:.08}));os(a,x,d,birdOpts(pan,v,{f:f*2,f2:f2*2,v:.008*v,att:.08}));x+=d+.12;}},
+  // American crow: a few harsh, raspy caws (rough noise with a growl in it, not a clean tone)
+  crow(a,t,pan,v){const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const x=t+i*rand(.38,.5),d=rand(.2,.28);rasp(a,x,d,rand(560,640),rand(440,500),v*.05,pan,{lp:2600,bp:1250,rough:75});}},
+  // Canada goose: a nasal "ah-HONK" whose pitch breaks upward in the middle
+  goose(a,t,pan,v){const d=rand(.16,.24),f=rand(300,360);rasp(a,t,d,f,f*rand(1.55,1.75),v*.09,pan,{lp:2400,bp:1100,rough:40,brk:.35});},
+  // a woodpecker drumming on a dead tree
+  woodpecker(a,t,pan,v){const n=14+Math.floor(Math.random()*8);let x=t,gap=.045;for(let i=0;i<n;i++){nz(a,x,.02,birdOpts(pan,v,{v:.05*v*(1-i/n*.5),type:'bandpass',f:1300,q:4,att:.001}));x+=gap;gap*=1.01;}},
+  // common loon: the long, rising wail that carries across a lake
+  loon(a,t,pan,v){const n=a.createOscillator(),n2=a.createOscillator(),vib=a.createOscillator(),vg=a.createGain();vib.frequency.value=5.5;vg.gain.value=9;vib.connect(vg);vg.connect(n.frequency);
+    for(const [o,m] of [[n,1],[n2,2]]){o.frequency.setValueAtTime(680*m,t);o.frequency.exponentialRampToValueAtTime(1050*m,t+.9);o.frequency.setValueAtTime(1050*m,t+1.7);o.frequency.exponentialRampToValueAtTime(880*m,t+2.6);}
+    const g=envG(a,t,.05*v,.35,.6,1.7),g2=a.createGain();g2.gain.value=.12;n.connect(g);n2.connect(g2);g2.connect(g);route(a,g,{to:'call',pan,wet:.55});for(const o of[n,n2,vib]){o.start(t);o.stop(t+2.8);}},
+  // barred owl: "who cooks for you, who cooks for you-all"
+  owl(a,t,pan,v){let x=t;for(const [f,f2,d,g] of [[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[430,330,.45,1],[0,0,.45,0],[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[440,300,.7,1]]){if(f)os(a,x,d,birdOpts(pan,v,{f,f2,v:.05*v*g,att:.04,wet:.4}));x+=d+.08;}},
+  // bullfrog: a deep "jug-o-rum", three rough low pulses
+  bullfrog(a,t,pan,v){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.Q.value=1.5;route(a,lp,{to:'call',pan,wet:.15});
+    for(let i=0;i<3;i++){const x=t+i*.75,n=a.createOscillator();n.type='sawtooth';n.frequency.setValueAtTime(125,x);n.frequency.linearRampToValueAtTime(112,x+.45);const am=a.createGain();am.gain.value=.5;const l=a.createOscillator();l.frequency.value=24;const lg=a.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+      const g=envG(a,x,.09*v,.06,.12,.3);n.connect(am);am.connect(g);g.connect(lp);n.start(x);l.start(x);n.stop(x+.6);l.stop(x+.6);}},
+  // green frog: a single plucked "gunk", like a loose banjo string
+  greenfrog(a,t,pan,v){const s=a.createBufferSource();s.buffer=ksBuf(a,196,.4,.985);const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=800;const g=a.createGain();g.gain.value=.12*v;s.connect(fl);fl.connect(g);route(a,g,{to:'call',pan,wet:.15});s.start(t);},
+  // spring peeper: a short rising peep
+  peeper(a,t,pan,v){os(a,t,.1,{f:2700,f2:3150,v:.025*v,att:.01,to:'call',pan,wet:.15});},
+  // tropical tree frogs: little metallic pings and clicks
+  treefrog(a,t,pan,v){const n=1+Math.floor(Math.random()*3),f=rand(1900,3200);for(let i=0;i<n;i++)os(a,t+i*.11,.04,{f,f2:f*1.05,v:.025*v,att:.003,to:'call',pan,wet:.15});},
+  // field cricket: a chirp of four quick pulses
+  cricket(a,t,pan,v,f=4500){for(let i=0;i<4;i++)os(a,t+i*.03,.014,{f,v:.006*v,att:.003,to:'call',pan,wet:.05});},
+  // gulls: a laughing run of nasal "ha" notes
+  gull(a,t,pan,v){const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const x=t+i*.24;os(a,x,.16,birdOpts(pan,v,{type:'sawtooth',f:1400,f2:950,v:.02*v,att:.02,lp:3200}));nz(a,x,.16,birdOpts(pan,v,{v:.025*v,type:'bandpass',f:1700,f2:1200,q:5,att:.02}));}},
+  // bald eagle: a thin, high chittering
+  eagle(a,t,pan,v){let x=t,gap=.12;for(let i=0;i<8;i++){os(a,x,.06,birdOpts(pan,v,{f:3100-i*40,f2:2700,v:.025*v,att:.005}));x+=gap;gap*=.93;}},
+  // screaming piha: the loudest bird in the Amazon, "pee-pee-YO"
+  piha(a,t,pan,v){os(a,t,.22,birdOpts(pan,v,{f:1900,f2:3900,v:.035*v,att:.03}));os(a,t+.5,.4,birdOpts(pan,v,{f:4000,f2:2200,v:.04*v,att:.02}));},
+  // oropendola: a liquid gurgle that ends in a slide
+  oropendola(a,t,pan,v){let x=t;for(let i=0;i<5;i++){bubble(a,x,rand(400,1300),{v:.03*v,d:.07,rise:1.5,to:'call',pan,wet:.2});x+=.07;}os(a,x+.05,.4,birdOpts(pan,v,{f:900,f2:2400,v:.03*v,att:.04}));},
+  // parrots: a harsh squawk or two
+  parrot(a,t,pan,v){for(let i=0;i<1+Math.floor(Math.random()*2);i++){const x=t+i*.35;nz(a,x,.18,birdOpts(pan,v,{v:.04*v,type:'bandpass',f:2200,f2:1600,q:2.5,att:.01}));os(a,x,.18,birdOpts(pan,v,{type:'sawtooth',f:1100,f2:800,v:.02*v,att:.01,lp:3500}));}}};
 // Vibration was removed (iPhones can't vibrate from a web page, so it only ever worked for some players).
 function vib(){}
 
@@ -2131,7 +2400,7 @@ function baitAt(X){const ft=seaBottomFt(X);return smooth(.45,.78,vnoise(X/1600+(
 function tunaBust(f,dt){const B=f.bust;B.t+=dt;const u=Math.min(1,B.t/B.T);f.x+=f.face*f.sp.speed*(B.k==='breach'?.55:.4)*dt;
   if(B.k==='breach'){f.y=SURF+f.L*.1-Math.sin(Math.PI*u)*f.L*.55;f.pitch=-.95*Math.cos(Math.PI*u);if(Math.random()<dt*25)G.parts.push({k:'drop',x:f.x+rand(-f.L*.3,f.L*.3),y:f.y+rand(-4,4),vx:rand(-20,20),vy:rand(-20,10),life:rand(.4,.8),r:rand(1,2)});}
   else{f.y=SURF+f.L*.22-Math.sin(Math.PI*u)*f.L*.13;f.pitch=-.22*Math.cos(Math.PI*u);if(u>.15&&u<.85&&Math.random()<dt*14){ripple(f.x+rand(-f.L*.4,f.L*.4),.7);for(let i=0;i<3;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.45,f.L*.45),y:SURF,vx:rand(-30,30),vy:rand(-70,-25),life:rand(.4,.8),r:rand(1,2)});}}
-  if(u>=1){splash(f.x,B.k==='breach'?1.8:1);if(B.k==='breach')vib(20);f.bust=null;f.pitch=0;f.y=SURF+f.L*.35;newWanderTarget(f);}}
+  if(u>=1){if(B.k==='breach'){splash(f.x,1.8,false);SFX.jump(f,false);}else splash(f.x,1);if(B.k==='breach')vib(20);f.bust=null;f.pitch=0;f.y=SURF+f.L*.35;newWanderTarget(f);}}
 function startBusts(dt){if(!G.sea||period()==='night')return;const sx=G.seaX||0;
   // A giant near a herring cloud now and then charges it: straight through, mouth open, and out the other side.
   for(const f of G.fish){if(!f.sp.giant||f.bust||f.charge||f.state!=='wander'||f.alpha<.9||G.lure.fish===f)continue;
@@ -2139,7 +2408,7 @@ function startBusts(dt){if(!G.sea||period()==='night')return;const sx=G.seaX||0;
   for(const f of G.fish){if(!f.sp.giant||f.bust||f.state!=='wander'||f.alpha<.9||f.y>SURF+80||G.lure.fish===f)continue;
     const onChum=G.sea.chum>.3&&G.sea.chunks.some(k=>Math.abs(k.x-f.x)<50);if(!onChum)continue;
     if(Math.random()<dt*.007){const br=Math.random()<.04;  // now and then, not constantly: most of the time they feed below
-f.bust={k:br?'breach':'roll',t:0,T:br?1.1:1.5};SFX.thrash();
+f.bust={k:br?'breach':'roll',t:0,T:br?1.1:1.5};SFX.thrash(f);
       for(const o of G.fish)if(o!==f&&!o.sp.giant&&o.state!=='fight'&&SEA_BAIT.has(o.sp.id)&&dist(o.x,o.y,f.x,f.y)<90)flee(o,3);}}}
 // ---- Herring clouds ----
 // Herring move in big loose clouds, not a pond's handful of fish. Each cloud is many small fish drawn cheaply (no full
@@ -2214,7 +2483,7 @@ function tunaCharge(f,dt){const C=f.charge,c=C.c,cx=bcX(c);C.t+=dt;const tx=cx+C
   const L=G.lure;if(!C.tried&&L.state==='water'&&!L.fish&&!L.kite&&!L.bare&&LURES[S.lure].sea&&S.lure!=='sabiki'&&Math.hypot(L.x-hx,L.y-hy)<26){C.tried=true;
     let near=0;for(const p of c.pts)if(Math.hypot(cx+p.x-L.x,c.y+p.y-L.y)<35)near++;
     if(Math.random()<(S.lure==='tunalive'?.6:.3)*2/(2+near)){f.charge=null;f.pitch=0;L.fish=f;startFight(f,false);toast(near?'It picked yours out of the herring!':'It charged through and took your bait!','The circle hook turned into the corner of its jaw');return;}}
-  if(c.y<SURF+45&&Math.abs(f.x-cx)<c.r*.6&&!C.boil&&Math.random()<dt*2){C.boil=true;f.charge=null;f.pitch=0;f.bust={k:Math.random()<.06?'breach':'roll',t:0,T:1.3};SFX.thrash();return;}
+  if(c.y<SURF+45&&Math.abs(f.x-cx)<c.r*.6&&!C.boil&&Math.random()<dt*2){C.boil=true;f.charge=null;f.pitch=0;f.bust={k:Math.random()<.06?'breach':'roll',t:0,T:1.3};SFX.thrash(f);return;}
   if(Math.abs(dx)<20||C.t>6){f.charge=null;f.pitch=0;if(C.ate){setLeave(f);f.fast=true;}else newWanderTarget(f);}}
 // The bait rod in a cloud: the herring hit the sabiki on their own. Leave it down and more come on; there's no hook to set.
 // ---- The sabiki string ----
@@ -3012,7 +3281,7 @@ function cast(){spookAtBoat();
   if(kiteOn()){L.state='water';G.sess.casts++;L.bare=false;L.fish=null;L.kite=true;L.x=Math.min(WX-40,DOCKX+340+rand(0,80));landLure();L.y=SURF+1;SFX.plip();return;}
   L.state='flying';L.sk=null;L.leash=null;L.swimAng=null;L.ldr=null;G.sess.casts++;L.bare=false;L.flung=LURES[S.lure].fling&&p>.8&&Math.random()<.4;L.sx=t.x;L.sy=t.y;L.tx=castTarget(p);L.ft=0;L.fd=.45+p*.55;L.arc=40+p*90;L.x=t.x;L.y=t.y;L.fish=null;
   if(curSetup().fly){L.fd=.7+p*.5;L.bl=G.fcLen?G.fcLen*.85:30+p*90;}
-  SFX.cast();
+  SFX.cast(p,curSetup().fly?1:0);
 }
 function landLure(){
   const L=G.lure;L.state='water';G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();toast('The liver flew off the hook','Soft bait. Cast a little gentler');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
@@ -3048,7 +3317,7 @@ function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
   if(L.state==='flying'){L.ft+=dt;const k=Math.min(1,L.ft/L.fd);
     // A fly cast: the loop rolls out ahead and the fly trails on the top leg until the line turns over and lays it down.
     if(curSetup().fly){const t=tip(),u=G.fcCast?clamp((k-.15)/.85,0,1):k;L.lpx=lerp(t.x,L.tx,Math.min(1,u*1.15));L.lpy=lerp(t.y,SURF-5,u);L.lph=3+20*Math.min(1,u*5)*(1-u);L.x=lerp(L.sx-(L.bl||60),L.tx,Math.pow(u,1.7));L.y=Math.min(SURF,L.lpy-L.lph+Math.max(0,u-.85)/.15*L.lph);}
-    else{L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,SURF,k)-Math.sin(k*Math.PI)*L.arc;}if(k>=1)landLure();return;}
+    else{L.x=lerp(L.sx,L.tx,k);L.y=lerp(L.sy,SURF,k)-Math.sin(k*Math.PI)*L.arc;}if(k>=1){landLure();if(curSetup().fly)SFX.plop(.15);else SFX.plop(tackleWeight());}return;}
   if(L.state!=='water'||L.lift)return;
   const bot=bottomAt(L.x)-3;L.moving=false;
   if(G.bob&&L.fish&&L.fish.state==='bite')G.bob.x+=(L.x-G.bob.x)*Math.min(1,dt*1.5);
@@ -3132,7 +3401,7 @@ function snagCheck(dt,bot,heavy){const L=G.lure,sg=LOC().snags||0;if(!sg||L.fish
   if(Math.random()>=p)return false;
   if(Math.random()<.35){L.y-=8;L.onRock=rock;toast('Hung up for a second','It popped free');vib(25);return false;}
   toast(rock?(rock.log?'Snagged in the sunken tree':'Snagged on a rock'):'Snagged',breakOff('snag'));SFX.lose();vib(60);chatter('snap',.5);retrieve();return true;}
-function reelClick(dt){G.clickT-=dt;if(G.clickT<=0){SFX.click();G.clickT=.075;}}
+function reelClick(dt){reelWhir();G.clickT-=dt;if(G.clickT<=0){SFX.click();G.clickT=.075;}}
 
 // ---------------- FISH AI ----------------
 function schoolLead(f){const sc=f.school;if(!sc)return null;for(const m of sc.m)if(!m.dead&&m.state!=='fight'&&m.state!=='leave'&&m.state!=='flee')return m;return null;}
@@ -3353,7 +3622,7 @@ function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   const pull=boltPull(F);F.slip=pull>DL&&DL<1;
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):pull;
   F.tension+=(tg-F.tension)*Math.min(1,dt*6);F.tension=clamp(F.tension,0,1.05);
-  if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.click();G.dragT=.075;}}
+  if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.drag();G.dragT=.075;}}
   if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap(`${boltWhy(F)}. It pulled harder than ${lineTest()} lb line can hold with the drag ${dragName().toLowerCase()}. Ease the drag a notch when the tension goes red`,'Line snapped!');return;}}else F.over=Math.max(0,F.over-dt*2);
   const vmax=sp.speed*1.3*(.6+.4*F.stamina)/BOLT_SLOW,v=vmax*(F.slip?clamp((pull-DL)/pull*1.6,.15,1):.08);
   const tx=clamp(f.x,T.x0,T.x1),ty=T.y,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy);
@@ -3371,10 +3640,10 @@ function nextPhase(F){
   const sp=F.f.sp,tired=.35+.65*F.stamina;
   if(F.phase==='rest'){
     // a jumper only rushes up to leap from fairly shallow water; hooked deep it runs instead, and leaps once you've worked it up
-    if(sp.jumps&&F.f.y<SURF+110&&Math.random()<sp.jumps*(.4+.6*F.stamina)){F.phase='surge';F.phaseT=.75;SFX.thrash();vib(25);}
-    else{F.phase='tell';F.phaseT=sp.erratic?.35:.55;SFX.thrash();vib(25);}}
-  else if(F.phase==='surge'){F.phase='air';F.phaseT=rand(.75,.95);F.airDur=F.phaseT;F.airT=0;F.airSlack=0;F.airX0=F.f.x;F.airDx=rand(-30,30);splash(F.f.x,1.1);vib(40);}
-  else if(F.phase==='air'){splash(F.f.x,1.4);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8);}
+    if(sp.jumps&&F.f.y<SURF+110&&Math.random()<sp.jumps*(.4+.6*F.stamina)){F.phase='surge';F.phaseT=.75;SFX.thrash(F.f);vib(25);}
+    else{F.phase='tell';F.phaseT=sp.erratic?.35:.55;SFX.thrash(F.f);vib(25);}}
+  else if(F.phase==='surge'){F.phase='air';F.phaseT=rand(.75,.95);F.airDur=F.phaseT;F.airT=0;F.airSlack=0;F.airX0=F.f.x;F.airDx=rand(-30,30);splash(F.f.x,1.1,false);SFX.jump(F.f,true);vib(40);}
+  else if(F.phase==='air'){splash(F.f.x,1.4,false);SFX.jump(F.f,false);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8);}
   else if(F.phase==='tell'){F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1);F.thrashT=rand(.3,.8);
     const out=F.f.x-DOCKX,tc=(out<110?0:out>400?.42:.3)*(sp.giant?.35:1);F.dir=(F.f.x>WX-60&&!G.sea)||Math.random()<tc?-1:1;F.ty=fightTy(sp,F.f.x);
     // A tuna runs first; once the runs have taken something out of it, it sounds and fights deep, near the bottom.
@@ -3395,7 +3664,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   // Toothy fish can bite through light line. Heavier line helps; a wire leader stops it.
   {const tz=TEETH[sp.id];if(tz&&!sp.turtle&&!gearOn('leader')){const r=tz*.012*Math.max(0,1-lineTest()/30)*(running||F.phase==='air'?1.6:1);if(Math.random()<r*dt){snap('Toothy fish can cut light line. A wire leader stops it','Bit through the line!');return;}}}
   f.wig+=dt*(running?20:8+F.stamina*4);
-  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8);SFX.thrash();vib(35);if(f.y<SURF+30)splash(f.x,.5);}}
+  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8);SFX.thrash(f);vib(35);if(f.y<SURF+30)splash(f.x,.5);}}
   if(F.thrash>0)F.thrash-=dt;
   // a fish above the everyday range pulls harder, but capped so a record fish is still landable on good tackle
   const size=Math.min(1.6,(f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]));
@@ -3414,7 +3683,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const target=charge?(crank>swim*.9?.18+.1*F.stamina:.02):(reeling?(.14+p*1.5+.2*F.stamina*Math.min(1,wk)):p*.6)+runF,DL=dragLimit();F.slip=target>DL&&DL<1;F.excess=F.slip?target-DL:0;
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):sp.giant&&!charge?Math.max(target,.12):target;
   F.tension+=(tg-F.tension)*Math.min(1,dt*2.6);
-  if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.click();G.dragT=.035;}
+  if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.drag();G.dragT=.035;}
   }
   // Cranking while the drag slips twists the line; stop cranking and the twist eases off.
   if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3){snap('Don\u2019t crank while the drag slips');return;}}
@@ -3449,7 +3718,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     // Near the shore a hooked fish is being dragged up at the surface, so don't push it back out over shallow banks.
     f.y=clamp(f.y,SURF+4,Math.max(SURF+4,fishFloor(f,.45)-3));if(f.x>DOCKX+70)pushFromBank(f);if(F.lx<WX-12)F.lx=f.x;
     f.face=reelPull>swim&&!running?-1:F.dir;
-    if(f.y<SURF+16&&Math.random()<dt*(running||F.thrash>0||F.phase==='surge'?9:3)){for(let i=0;i<5;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.4,f.L*.4),y:SURF,vx:rand(-35,35),vy:rand(-90,-30),life:rand(.4,.8),r:rand(1,2)});ripple(f.x+rand(-8,8),.45);if(Math.random()<.25)SFX.thrash();}
+    if(f.y<SURF+16&&Math.random()<dt*(running||F.thrash>0||F.phase==='surge'?9:3)){for(let i=0;i<5;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.4,f.L*.4),y:SURF,vx:rand(-35,35),vy:rand(-90,-30),life:rand(.4,.8),r:rand(1,2)});ripple(f.x+rand(-8,8),.45);if(Math.random()<.25)SFX.churn(f);}
   }
   if(F.tim&&!F.gut&&F.phase!=='air'){if(timDist(f,F.tim)<6+f.L*.2){F.cutT=(F.cutT||0)+dt;if(F.cutT>.3){cutOff();return;}}else F.cutT=0;}
   const L=G.lure;L.x=f.x+f.face*f.L*.5;L.y=f.y;
@@ -3533,7 +3802,7 @@ if(F.gut){G.pending.gut=true;G.pending.value=Math.max(1,Math.round(value*.35));}
 }
 
 // ---------------- PARTICLES ----------------
-function splash(x,s=1){SFX.splash(s);for(let i=0;i<14*s;i++)G.parts.push({k:'drop',x:x+rand(-4,4),y:SURF,vx:rand(-40,40)*s,vy:rand(-110,-40)*s,life:rand(.5,.9),r:rand(1,2.2)});ripple(x,s);}
+function splash(x,s=1,snd=true){if(snd)SFX.splash(s);for(let i=0;i<14*s;i++)G.parts.push({k:'drop',x:x+rand(-4,4),y:SURF,vx:rand(-40,40)*s,vy:rand(-110,-40)*s,life:rand(.5,.9),r:rand(1,2.2)});ripple(x,s);}
 function ripple(x,s=1){G.ripples.push({x,r:2,max:18+30*s,life:1});}
 function updateAmbient(dt){
   for(const p of G.parts){p.life-=dt;if(p.k==='drop'){p.vy+=320*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>SURF&&p.vy>0)p.life=0;}else if(p.k==='mud'){p.r+=dt*7;p.y-=dt*2;}else if(p.k==='smoke'){p.r+=dt*5;p.y-=dt*9;p.x+=dt*(4+Math.sin(G.t*1.5+p.ph)*5);}else{p.y+=p.vy*dt;p.x+=Math.sin(G.t*3+p.y)*.2;if(p.y<SURF+2)p.life=0;}}
@@ -3714,7 +3983,7 @@ function render(){
 function warmth(h){return clamp(Math.max(1-Math.abs(h-6.4)/1.6,1-Math.abs(h-18.6)/1.6),0,1);}
 // ---------- birds overhead: geese head north in spring and south in fall, high and far off.
 // Which side is north is fixed for each place (LOCS[..].north: -1 left, 1 right). In the Amazon, pairs of macaws cross instead.
-function updateFlock(dt){const F=G.flock;if(F){F.x+=F.dir*F.v*dt;F.t+=dt;if(F.x<-160||F.x>W+160)G.flock=null;return;}
+function updateFlock(dt){const F=G.flock;if(F){F.x+=F.dir*F.v*dt;F.t+=dt;if(F.geese&&F.x>-40&&F.x<W+40&&Math.random()<dt*F.m.length*.35){const A=AC;if(A&&A.state==='running'&&ambVol()>0)CALLS.goose(A,A.currentTime+Math.random()*.1,clamp(F.x/W*2-1,-1,1),rand(.4,.85));}if(F.x<-160||F.x>W+160)G.flock=null;return;}
   if(G.mode!=='play'&&G.mode!=='menu')return;if(darkness()>.55)return;
   const n=LOC().north,si=seasonIdx(),geese=n&&(si===0||si===2);if(!geese&&n!==0)return;
   // brown pelicans only on the Gulf; Hawaiʻi has none. Macaws only in the Amazon (the Congo has no macaws).
@@ -4313,7 +4582,7 @@ const TRAIN_CARS=[['loco','#232325'],['tender','#232325'],['box','#8a3a2a'],['ho
 function trainLen(){return TRAIN_CARS.reduce((a,[k])=>a+(k==='loco'?24:k==='tender'?14:18)+1.6,0);}
 function startTrain(dir){const xe=trackEnd()+60,L=trainLen();G.train={dir,head:dir<0?xe:-150,horn:false};SFX&&0;}
 function updateTrain(dt){const T=G.train;if(!T)return;if(!bridge){G.train=null;return;}T.head+=T.dir*34*dt;const L=trainLen(),xe=trackEnd()+60;
-  if(!T.horn&&(T.dir<0?T.head<bridge.x+bridge.span+300:T.head>bridge.x-300)){T.horn=true;if(S.settings.sound!==false)SFX.horn();}
+  if(!T.horn&&(T.dir<0?T.head<bridge.x+bridge.span+300:T.head>bridge.x-300)){T.horn=true;if(ambVol()>0)SFX.horn();}
   if(T.dir<0?T.head+L<-160:T.head-L>xe)G.train=null;}
 function drawTrain(c,dk,fog){const T=G.train,al=fog?.45:1,K=(cl,a=1)=>rgbStr(mx(mx(cl,'#a9c0c8',.12),'#0d1622',dk*.82),a*al);
   c.save();c.beginPath();c.rect(-400,0,WX*2+800,SURF-5);c.clip();
@@ -5129,8 +5398,7 @@ function drawDock(c,dk){
   let bend=0;if(G.fight)bend=G.fight.tension*18;else if(G.lure.fish&&G.lure.fish.state==='bite')bend=G.input.reel?14:8;
   const mx=(t.hx+t.x)/2+Math.cos(t.ang+Math.PI/2)*bend,my=(t.hy+t.y)/2+Math.sin(t.ang+Math.PI/2)*bend;
   if(netSel()&&G.lure.state==='ready'){if(!G.net)drawNetInHand(c,dk,t.hx,t.hy);}
-  else{c.strokeStyle=rgbStr(mix(LOOKS.rod[lk.rod].col||curSetup().rod,'#0a0806',dk*.6));c.lineWidth=curSetup().w;c.beginPath();c.moveTo(t.hx-8*Math.cos(t.ang),t.hy-8*Math.sin(t.ang));c.quadraticCurveTo(mx,my,t.x,t.y);c.stroke();
-  c.fillStyle='#9aa3a8';c.beginPath();c.arc(t.hx+2,t.hy+3,2.4,0,TAU);c.fill();}
+  else drawRod(c,dk,lk,t.hx-8*Math.cos(t.ang),t.hy-8*Math.sin(t.ang),mx,my,t.x,t.y,t.hx,t.hy,G.sea?G.sea.rig:S.setup,curSetup());
   if(shore==='boat'||shore==='canoe')drawBoat(c,dk,y,true);
   if(shore==='tunaboat')drawTunaBoat(c,dk,y,true);
   if(shore==='pier')drawPierRail(c,dk,y);
@@ -8301,7 +8569,7 @@ function frameGap(now){const scr=currentScreen();if(scr!==lastScr){lastScr=scr;s
   const L=G.lure;if(G.fight||G.charging||G.fc||G.net||G.input.reel||L.state==='flying'||L.state==='hooked')return full;
   if(G.fish.some(f=>f.state==='approach'||f.state==='follow'||f.state==='nibble'||f.state==='bite'))return full;
   return 33.3;}
-function frame(now){audioIdle();const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;
+function frame(now){audioIdle();{const dt=Math.min(.1,(now-(frame.at||now))/1000);frame.at=now;try{ambTick(dt);reelWhirIdle();}catch(e){}}const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;
   if(G.mode==='play'&&!G.paused)update(dt);else if(G.mode==='menu')demoUpdate(dt);
   updateAmbient(dt);updateCam(dt);uiFade(now);render();REAL.frameEnd();requestAnimationFrame(frame);
 }
@@ -8465,7 +8733,7 @@ addEventListener('blur',()=>{G.input.reel=false;if(G.charging)G.charging=false;i
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(G.mode==='play'&&!G.paused)pauseGame();}});
 
 // ---------------- SCREENS ----------------
-const SCREENS=['charter','map','menu','shop','log','help','settings','pause','catch','lurePick','confirm','name','quests','board','notes','lureInfo','install','turtle','notice','statsAsk','statsView','tour','tcatch','guide','guideEntry'];
+const SCREENS=['charter','map','menu','shop','log','help','settings','pause','catch','lurePick','confirm','name','quests','board','notes','lureInfo','install','turtle','notice','statsAsk','statsView','tour','tcatch','guide','guideEntry','maker'];
 function show(id){for(const s of SCREENS)$('#'+s).hidden=s!==id;}
 function open(id){if(G.tour&&['shop','map','quests','charter'].includes(id)){toast('Not during the tournament');return;}G.stack.push(currentScreen());show(id);render_(id);if(id==='map')$('#map').scrollTop=0;SFX.ui();}
 
@@ -8537,11 +8805,11 @@ const TK={cv:null,c:null,next:0,a:null,raf:0,gob:0,gobAt:0};
 const GOB_MP3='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',GOB_ENV='63258974345655334458644676532358864456632234333322222246421110';let gobBuf=null,gobLoading=false;
 function gobLoad(){const a=audio();if(!a||gobBuf||gobLoading)return;gobLoading=true;try{const bin=atob(GOB_MP3),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   a.decodeAudioData(u.buffer,b=>{gobBuf=b;},()=>{gobLoading=false;});}catch(e){gobLoading=false;}}
-function gobble(vol=.9,far=false){const a=audio();if(!a||!S.settings||S.settings.sound===false)return false;if(!gobBuf){gobLoad();return false;}
-  const src=a.createBufferSource(),g=a.createGain(),rate=.94+Math.random()*.12;src.buffer=gobBuf;src.playbackRate.value=rate;g.gain.value=vol;if(far){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;src.connect(lp);lp.connect(g);}else src.connect(g);g.connect(master||a.destination);const t0=a.currentTime+.02;src.start(t0);return{t0,rate,lat:(a.outputLatency||a.baseLatency||0)};}
+function gobble(vol=.9,far=false){const a=audio();if(!a)return false;if(!gobBuf){gobLoad();return false;}
+  const src=a.createBufferSource(),g=a.createGain(),rate=.94+Math.random()*.12;src.buffer=gobBuf;src.playbackRate.value=rate;g.gain.value=vol;if(far){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;src.connect(lp);lp.connect(g);}else src.connect(g);g.connect(bus(a).sfx);const t0=a.currentTime+.02;src.start(t0);return{t0,rate,lat:(a.outputLatency||a.baseLatency||0)};}
 // how far the beak is open for a gobble started by gobble(): from the audio clock when sound is playing, else from wall time
 function gobGape(g,wallMs){let ms=wallMs;if(g&&g.t0!=null&&AC)ms=(AC.currentTime-g.t0-g.lat)*1000*g.rate;const i=Math.floor(ms/16.67);if(i<0||i>=GOB_ENV.length)return 0;return Math.max(0,Math.min(1,(+GOB_ENV[i]-3)/5));}
-function putt(d=0){const a=audio();if(!a||!S.settings||S.settings.sound===false)return;tone(1250,.045,'square',.07,700,d);noise(.03,.06,2400,1.2,d);}
+function putt(d=0){const a=audio();if(!a)return;tone(1250,.045,'square',.07,700,d);noise(.03,.06,2400,1.2,d);}
 // One visit: rise from behind the Go Fishing button, look around with jerky turns and gobble, then notice you:
 // eyes go wide, crown bristles stand up, the snood shrinks, an alarm "putt putt", a stare, and it ducks back down.
 function turkeyFrame(now){TK.raf=0;const scr=currentScreen(),on=turkeyOn(),show=G.mode==='menu'&&scr==='menu'&&on&&!document.hidden;
@@ -9515,14 +9783,49 @@ function sbSync(){if(G.tour||!sbOn()||sbBusy||!S.name||!S.landed||S.dev)return;i
     .then(()=>{S.sbSent[id]=len;S.sbProf=[S.name.slice(0,20),lookStr(),lvlInfo().l].join('|');save();for(const c in sbCache)if(c.startsWith(id))delete sbCache[c];sbBusy=false;setTimeout(sbSync,300);})
     .catch(err=>{sbBusy=false;sbFail(err,id);setTimeout(sbSync,300);});}
 const sbCache={};
-function lookStr(){const lk=look();return`${lk.hat}.${lk.shirt}.${lk.rod}`;}
+function lookStr(){const lk=look();return`${lk.hat}.${lk.shirt}.${lk.rod}.${lk.g}${lk.sk}${lk.hc}.${lk.hs}.${lk.bd}.${lk.gl}`;}
+function lookParse(str){const [h,sh,rd,gx,hs,bd,gl]=String(str||'').split('.');return Object.assign({hat:LOOKS.hat[h]?h:'straw',shirt:LOOKS.shirt[sh]?sh:'denim',rod:LOOKS.rod[rd]?rd:'stock'},charOf(gx?{g:gx[0],sk:gx[1],hc:gx[2],hs,bd,gl}:{}));}
 // A small picture of an angler in their outfit (from the board's "hat.shirt.rod"), for leaderboard rows.
-function anglerIcon(str){const [h,sh,rd]=String(str||'').split('.'),lk={hat:LOOKS.hat[h]?h:'straw',shirt:LOOKS.shirt[sh]?sh:'denim',rod:LOOKS.rod[rd]?rd:'stock'};
-  const c=document.createElement('canvas');c.width=88;c.height=112;c.className='board-av';const x=c.getContext('2d');x.translate(36,106);x.scale(1.95,1.95);
-  x.strokeStyle=LOOKS.rod[lk.rod].col||'#6b4a2a';x.lineWidth=1.6;x.lineCap='round';x.beginPath();x.moveTo(8,-18);x.lineTo(20,-50);x.stroke();
-  drawAnglerBody(x,0,0,0,lk,false);
-  drawAnglerArm(x,0,0,9,-20,0,lk);
+// Leaderboard picture: the angler's head and shoulders as they made them (hat, hair, face), which reads far better
+// at this size than the whole figure did.
+function anglerIcon(str){const lk=lookParse(str);
+  const c=document.createElement('canvas');c.width=88;c.height=112;c.className='board-av';drawPortrait(c.getContext('2d'),88,lk,false,112);
   return c;}
+// Head and shoulders of an angler, for the Log card and the maker: the same drawing as on the bank, close up.
+function anglerPortrait(lk,size,bg=true){const c=document.createElement('canvas'),r=Math.min(3,window.devicePixelRatio||1);c.width=c.height=Math.round(size*r);c.style.width=c.style.height=size+'px';c.className='ang-portrait';
+  drawPortrait(c.getContext('2d'),c.width,lk,bg);return c;}
+function drawPortrait(x,W,lk,bg,H=W){x.clearRect(0,0,W,H);if(bg){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9cc2cc');g.addColorStop(.62,'#6f9aa0');g.addColorStop(.63,'#4e7a72');g.addColorStop(1,'#3a5e56');x.fillStyle=g;x.fillRect(0,0,W,H);}
+  // fit the head and shoulders: from the hat's crown (y-47) down to the chest, wider plates showing a little more chest
+  const k=W/25;x.save();x.translate(W*.44,Math.max(W*.02,(H-W)*.45)+47.4*k);x.scale(k,k);drawAnglerBody(x,0,0,0,lk,false);x.restore();}
+// The character maker: new players come here after their name; anyone can come back from the Log card.
+let makerThen=null;
+function openMaker(then){makerThen=then;$('#mkBack').hidden=!!then;open('maker');}
+const MK_ROWS=[['g','Angler','seg'],['sk','Skin','swatch'],['hs','Hair','seg'],['hc','Hair colour','swatch'],['bd','Facial hair','seg'],['gl','Glasses','seg'],['hat','Hat','ward'],['shirt','Shirt','ward'],['rod','Rod finish','ward']];
+function setChar(k,v){const lk=look();
+  let ch={[k]:v};if(k==='g'&&v!==lk.g){const d=CHAR_DEF[v];ch.hs=d.hs;ch.bd=d.bd;}S.look=Object.assign(lk,ch);save();renderMaker();}
+function renderMaker(){const lk=look(),box=$('#mkOpts');box.innerHTML='';
+  const full=$('#mkFull').getContext('2d'),W=$('#mkFull').width,H=$('#mkFull').height;full.clearRect(0,0,W,H);
+  const g=full.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9cc2cc');g.addColorStop(.74,'#6f9aa0');g.addColorStop(.75,'#5a6a46');g.addColorStop(1,'#3c4a30');full.fillStyle=g;full.fillRect(0,0,W,H);
+  full.save();full.translate(W*.4,H*.94);full.scale(H/56,H/56);{const ra=Math.atan2(-36,12);drawRod(full,0,lk,9-8*Math.cos(ra),-20-8*Math.sin(ra),9+15*Math.cos(ra),-20+15*Math.sin(ra),9+32*Math.cos(ra),-20+32*Math.sin(ra),9,-20,S.setup,curSetup());}
+  drawAnglerBody(full,0,0,0,lk,false);drawAnglerArm(full,0,0,9,-20,0,lk);full.restore();
+  drawPortrait($('#mkFace').getContext('2d'),$('#mkFace').width,lk,true,$('#mkFace').height);
+  const wardHead=document.createElement('div');wardHead.className='mk-ward-head';wardHead.innerHTML='<h3>Wardrobe</h3><span>What you own. The Outfitter in the shop sells the rest.</span>';
+  for(const [key,label,kind] of MK_ROWS){if(kind==='ward'&&key==='hat')box.append(wardHead);
+    if(kind==='ward'){// owned clothes, each with its picture
+      const row=document.createElement('div');row.className='mk-row';row.innerHTML=`<span class="label">${label}</span>`;const opts=document.createElement('div');opts.className='mk-opts ward';
+      for(const [id,it] of Object.entries(LOOKS[key])){if(!ownsLook(key,id))continue;const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',lk[key]===id);b.setAttribute('aria-label',it.name);
+        if(id!=='bare')b.append(lookIcon(key,id));else{const n=document.createElement('i');n.className='nohat';b.append(n);}const t=document.createElement('span');t.textContent=it.name;b.append(t);
+        b.onclick=()=>{SFX.ui();S.look=Object.assign(look(),{[key]:id});save();renderMaker();};opts.append(b);}
+      row.append(opts);box.append(row);continue;}
+    const row=document.createElement('div');row.className='mk-row';row.innerHTML=`<span class="label">${label}</span>`;const opts=document.createElement('div');opts.className='mk-opts '+kind;
+    const items=key==='sk'?CHAR.skin.map((col,i)=>[i,col,'Skin tone '+(i+1)]):key==='hc'?CHAR.hc.map(([col,nm],i)=>[i,col,nm]):Object.entries(CHAR[key]||{}).filter(([id])=>id!=='polar'||(S.owned&&S.owned.shades)||lk.gl==='polar').map(([id,nm])=>[id,null,nm]);
+    for(const [id,col,nm] of items){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(lk[key])===String(id));b.setAttribute('aria-label',nm);
+      if(col){b.style.background=col;b.title=nm;}else b.textContent=nm;b.onclick=()=>{SFX.ui();setChar(key,key==='sk'||key==='hc'?+id:id);};opts.append(b);}
+    row.append(opts);box.append(row);}}
+$('#mkShuffle').onclick=()=>{SFX.ui();const pick=a=>a[Math.floor(Math.random()*a.length)],g=Math.random()<.5?'m':'f',hs=Object.keys(CHAR.hs);
+  S.look=Object.assign(look(),{g,sk:Math.floor(Math.random()*CHAR.skin.length),hc:Math.floor(Math.random()*CHAR.hc.length),
+    hs:g==='f'?pick(['pony','braid','bun','long','long','short']):pick(['short','short','buzz','bald','long']),bd:g==='f'?'none':pick(['none','stubble','stubble','mustache','full']),gl:pick(['none','none','none','glasses','sun'])});save();renderMaker();};
+$('#mkDone').onclick=()=>{SFX.ui();save();const t=makerThen;makerThen=null;if(t){G.stack=[];t();}else back();};
 // ---------------- TOURNAMENTS ----------------
 // Weekly events live on the server (tourney_now / _join / _catch / _claim). Fishing one swaps S for a loaner copy:
 // the event's water, its one rod at stock level, only its baits (never run out), no luck, respect or gadgets, the real
@@ -9614,7 +9917,7 @@ function renderTourCatch(){const c=G.tcatch,T=G.tour;if(!c||!T)return;const tsp=
   else if(c.res){const r=c.res,n=Math.max((T.ev.entrants||0),r.rank);L.push(+r.len_cm<=c.len+.005?'Your new best in this tournament.':`Your best is still ${fLen(+r.len_cm)}.`);L.push(`You’re ${ordinal(r.rank)} of ${n}.`);}
   $('#tcBody').innerHTML=L.map(l=>`<p>${esc(l)}</p>`).join('');}
 $('#tcOk').onclick=()=>{G.tcatch=null;SFX.ui();resume();};
-$('#mTour').onclick=()=>{audio();if(!S.name)askName(()=>open('tour'));else open('tour');};
+$('#mTour').onclick=()=>{audio();if(!S.name)askName(()=>openMaker(()=>open('tour')));else open('tour');};
 $('#pTour').onclick=()=>open('tour');
 
 // Prizes: each finished, unclaimed event pays once (the server marks it claimed), then a card explains it.
@@ -9672,16 +9975,16 @@ function renderBoard(){
     .then(d=>{d=d||{};sbCache[ck]={t:Date.now(),d};show(d);})
     .catch(err=>{const why=err&&err.name==='AbortError'?'timed out':String(err&&err.message||err);if(G.boardSp===cur&&!$('#board').hidden)list.innerHTML=`<div class="board-msg">Couldn’t reach the leaderboard. Check your connection and try again in a bit.<br><small style="opacity:.6">(${esc(why)})</small></div>`;});
 }
-function render_(id){if(id==='shop')renderShop();if(id==='log')renderLog();if(id==='settings')renderSettings();if(id==='menu')renderMenu();if(id==='lurePick')renderLurePick();if(id==='map')renderMap();if(id==='quests')renderQuests();if(id==='board')renderBoard();if(id==='notes')renderNotes();if(id==='lureInfo')renderLureInfo();if(id==='install')renderInstall();if(id==='statsView')renderStatsView();if(id==='tour')renderTour();if(id==='guide')renderGuide();if(id==='guideEntry')renderGuideEntry();}
+function render_(id){if(id==='shop')renderShop();if(id==='log')renderLog();if(id==='settings')renderSettings();if(id==='menu')renderMenu();if(id==='lurePick')renderLurePick();if(id==='map')renderMap();if(id==='quests')renderQuests();if(id==='board')renderBoard();if(id==='notes')renderNotes();if(id==='lureInfo')renderLureInfo();if(id==='install')renderInstall();if(id==='statsView')renderStatsView();if(id==='tour')renderTour();if(id==='guide')renderGuide();if(id==='guideEntry')renderGuideEntry();if(id==='maker')renderMaker();}
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',back));
 function inGameUI(on){$('#hud').hidden=!on;$('#controls').hidden=!on;$('#shopBtn').hidden=!on;$('#questBtn').hidden=!on;if(!on)$('#fightHud').hidden=true;}
 
 function renderMenu(){const n=SPECIES.filter(sp=>S.log[sp.id]).length;$('#mPlay').textContent=S.started?'Continue Fishing':'Go Fishing';
   $('#mTour').hidden=!tourOpen();$('#menuStats').innerHTML=`<span>At <b>${LOC().name}</b></span><span>Level <b>${lvlInfo().l}</b></span><span><b>${S.coins}</b> coins</span><span><b>${n}/${SPECIES.length}</b> species</span>`;}
-$('#mPlay').onclick=()=>{audio();if(!S.name)askName(()=>startGame());else startGame();};
+$('#mPlay').onclick=()=>{audio();if(!S.name)askName(()=>openMaker(()=>startGame()));else startGame();};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let nameThen=null;
-function askName(then){nameThen=then||null;$('#nameInput').value=S.name||'';$('#nameEyebrow').textContent=S.name?'Rename':'New angler';$('#nameGo').textContent=S.name?'Save':'Start fishing';open('name');setTimeout(()=>{try{$('#nameInput').focus();}catch(e){}},60);}
+function askName(then){nameThen=then||null;$('#nameInput').value=S.name||'';$('#nameEyebrow').textContent=S.name?'Rename':'New angler';$('#nameGo').textContent=S.name?'Save':'Next';open('name');setTimeout(()=>{try{$('#nameInput').focus();}catch(e){}},60);}
 $('#nameForm').addEventListener('submit',e=>{e.preventDefault();
   S.name=$('#nameInput').value.trim().replace(/\s+/g,' ').slice(0,16)||'Angler';
   for(const id in LOCS){const Lc=LOCS[id];if(Lc.freeFor&&nameIs(Lc.freeFor)&&!(S.secretsSeen||[]).includes(id)){S.secretsSeen=(S.secretsSeen||[]).concat(id);if(S.carterSeen&&id==='amazon')continue;setTimeout(()=>toast(Lc.name+' is open!','Tap the clock to go. No level or fee needed for you'),900);}}
@@ -9785,14 +10088,12 @@ document.querySelectorAll('#restBtns button').forEach(b=>b.onclick=()=>{
 $('#lureChip').onclick=()=>{if(G.mode!=='play')return;if(G.lure.state!=='ready'||G.fc||G.charging){toast('Reel in first','You can only swap lures with your line out of the water');return;}G.paused=true;G.stack=[];G.tbTab=LURES[S.lure]&&LURES[S.lure].bait?'bait':'lures';open('lurePick');G.stack=[];};
 $('#lurePick [data-close]').onclick=()=>{resume();};
 // A small side view of a rod: blank in its own color and length, cork grip, and the reel that goes with it.
-function rodIcon(id){const u=SETUPS[id],c=document.createElement('canvas');c.width=88;c.height=40;const x=c.getContext('2d');x.scale(2,2);
-  const len=Math.min(40,10+u.len*.33),y0=15,x0=2,x1=x0+len;x.lineCap='round';
-  x.strokeStyle=u.rod;x.lineWidth=Math.max(1,u.w*.55);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y0-7);x.stroke();
-  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=.5;x.beginPath();x.moveTo(x0+2,y0-1);x.lineTo(x1-2,y0-7.4);x.stroke();
-  x.strokeStyle='#b88a52';x.lineWidth=2.6;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+6,y0-1.05);x.stroke();
-  const rx=x0+8,ry=y0-1.3;x.fillStyle='#c9cdd0';if(u.fly){x.beginPath();x.arc(x0+3,y0+2.4,2.4,0,TAU);x.fill();x.fillStyle='#6a6e72';x.beginPath();x.arc(x0+3,y0+2.4,.9,0,TAU);x.fill();}
-  else if(id==='heavy'){x.beginPath();x.ellipse(rx,ry-2,2.6,1.7,0,0,TAU);x.fill();}
-  else{x.fillRect(rx-.4,ry,.9,2.4);x.beginPath();x.ellipse(rx,ry+3.6,u.spool>1000?2.8:2.1,1.6,0,0,TAU);x.fill();}
+function rodIcon(id){return rodArt(id,44,20,'side');}
+// A rod drawn the same way it is in your hands, cropped to the grip, reel and lower blank so the reel reads at icon size.
+// 'side' lies nearly flat for the tacklebox rack; 'square' runs corner to corner for the shop and the rod card.
+function rodArt(id,w,h,mode){const u=SETUPS[id],c=document.createElement('canvas'),r=3;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');
+  const sq=mode==='square',k=sq?w/25:h/17,a=sq?-.72:-.1,hx=sq?9.5:7,hy=sq?16.5:8.2;x.scale(r*k,r*k);
+  drawRod(x,0,{rod:look().rod},hx-8*Math.cos(a),hy-8*Math.sin(a),hx+30*Math.cos(a),hy+30*Math.sin(a),hx+60*Math.cos(a),hy+60*Math.sin(a),hx,hy,id,u);
   return c;}
 let OWN_SRC=null;
 // Your own bait at a glance, one line per container: what's in it, how long it keeps, and what you can do with it.
@@ -9836,7 +10137,7 @@ function renderLurePick(){
     if(S.owned.castnet){const ok=netOK(),card=document.createElement('div');card.className='rackrod'+(ns?' on':'')+(ok?'':' off');
       const top=document.createElement(ns?'div':'button');top.className='rr-top';
       if(!ns){top.setAttribute('aria-label',ok?'Pick up the cast net':'Cast net: not allowed here');top.onclick=()=>{if(!ok){toast('No cast nets here','Legal at Iron Ferry, Tupelo Bayou, Pelican Point and Boyoma');return;}if(G.lure.state!=='ready'){toast('Reel in first');return;}S.netSel=true;G.charging=false;G.fc=null;save();updateHUD(true);refreshControls();SFX.ui();renderLurePick();};}
-      const ic=document.createElement('canvas');ic.width=ic.height=64;ic.className='rr-net';{const x=ic.getContext('2d');x.scale(2,2);x.translate(16,4);x.fillStyle='rgba(226,232,222,.35)';x.strokeStyle='rgba(236,240,232,.85)';x.lineWidth=.8;x.beginPath();x.moveTo(-1.5,0);x.quadraticCurveTo(-11,14,-10,24);x.lineTo(10,24);x.quadraticCurveTo(11,14,1.5,0);x.closePath();x.fill();x.stroke();x.lineWidth=.5;x.beginPath();for(let i=-3;i<=3;i++){x.moveTo(i*.4,1);x.lineTo(i*3,24);}x.stroke();x.fillStyle='#3c3e40';for(let i=0;i<8;i++){x.beginPath();x.arc(-9+i*2.6,24.5,1,0,TAU);x.fill();}}
+      const ic=netIcon();
       const nm=document.createElement('span');nm.className='rr-name';nm.innerHTML='<b>Cast Net</b><small></small>';nm.querySelector('small').textContent=ok?('4\u00bd ft \u00b7 baitfish only'+(ns?' \u00b7 in hand':'')):'Not allowed here';
       const sum=document.createElement('span');sum.className='rr-sum';sum.textContent=gearOn('bucket')?`Bucket ${bucketCount()}/${BUCKET_MAX}`:'No bucket';
       top.append(ic,nm,sum);card.append(top);
@@ -9931,7 +10232,7 @@ function renderShop(){
   }else if(shopTab==='outfit'){renderOutfit(box,row,pill,buyHtml);
   }else if(shopTab==='rods'){
     for(const id of SETUP_ORDER){const u=SETUPS[id],st=(S.setups||{})[id],own=!!(st&&st.owned),lvl=own?st.lvl||0:0;
-      const ic=document.createElement('canvas');ic.width=ic.height=80;const x=ic.getContext('2d');x.strokeStyle=u.rod;x.lineWidth=u.w*1.6;x.lineCap='round';x.beginPath();x.moveTo(8,72);x.lineTo(72,8);x.stroke();x.fillStyle='#9aa3a8';x.beginPath();x.arc(20,60,5,0,TAU);x.fill();
+      const ic=rodArt(id,80,80,'square');ic.style.width=ic.style.height='';
       const acts=[];
       if(!own&&u.resp&&(S.respect||0)<rankNeed(u.resp))acts.push(pill('buy',`Respect: ${u.resp}`,()=>{},true));
       else if(!own)acts.push(pill('buy',buyHtml(u.price),()=>buy(()=>{S.setups[id]={owned:true,lvl:0};if(u.fly)S.lures.dryfly=(S.lures.dryfly>0?S.lures.dryfly:0)+5;switchSetup(id);if(u.fly)toast('Fly rod','Comes with 5 dry flies');},u.price,'rod:'+id),S.coins<u.price));
@@ -9967,11 +10268,12 @@ function renderLog(){
   const n=SPECIES.filter(sp=>S.log[sp.id]).length;
   const li=lvlInfo(),pct=li.need?li.rem/li.need*100:100,best=SPECIES.filter(sp=>S.log[sp.id]).sort((a,b)=>S.log[b.id].best-S.log[a.id].best)[0];
   const st=(k,v,w)=>`<div${w?' class="wide"':''}><span>${k}</span><b>${v}</b></div>`;
-  $('#logSum').innerHTML=`<div class="ang-name"><b>${esc(S.name||'Unnamed angler')}${S.tag?` <small id="myTag" style="font-weight:600;opacity:.55;font-size:11px;margin-left:5px">#${S.tag}</small>`:'<small id="myTag" style="font-weight:600;opacity:.55;font-size:11px;margin-left:5px"></small>'}</b><button class="btn small" id="renameBtn" type="button">${S.name?'Rename':'Set name'}</button></div><div class="ang-top"><div class="ang-lv">Lv ${li.l}</div><div class="ang-xp"><div class="bar"><i style="width:${pct}%"></i></div><span>${li.gated&&li.rem>=li.need?`Level ${li.l+1}: land ${BLUEFIN_FOR_31} bluefin (${bluefinLanded()} of ${BLUEFIN_FOR_31})`:li.need?`${li.rem} / ${li.need} XP to level ${li.l+1}${li.gated?` \u00b7 and ${BLUEFIN_FOR_31} bluefin (${bluefinLanded()})`:''}`:'Max level'}</span></div></div>
+  $('#logSum').innerHTML=`<div class="ang-name"><button class="ang-face" id="angFace" type="button" aria-label="Change how your angler looks"></button><b>${esc(S.name||'Unnamed angler')}${S.tag?` <small id="myTag" style="font-weight:600;opacity:.55;font-size:11px;margin-left:5px">#${S.tag}</small>`:'<small id="myTag" style="font-weight:600;opacity:.55;font-size:11px;margin-left:5px"></small>'}</b><button class="btn small" id="renameBtn" type="button">${S.name?'Rename':'Set name'}</button></div><div class="ang-top"><div class="ang-lv">Lv ${li.l}</div><div class="ang-xp"><div class="bar"><i style="width:${pct}%"></i></div><span>${li.gated&&li.rem>=li.need?`Level ${li.l+1}: land ${BLUEFIN_FOR_31} bluefin (${bluefinLanded()} of ${BLUEFIN_FOR_31})`:li.need?`${li.rem} / ${li.need} XP to level ${li.l+1}${li.gated?` \u00b7 and ${BLUEFIN_FOR_31} bluefin (${bluefinLanded()})`:''}`:'Max level'}</span></div></div>
     <div class="ang-grid">${st('Cast reach',fDist(castReach()*curSetup().reach/10))}${st('Hook set (matched)',Math.round(Math.min(.97,.92*hookSkill())*100)+'%')}${st('Cast accuracy','\u00b1'+Math.round(lerp(18,3,skillT()))+'%')}${st('Species',n+' / '+SPECIES.length)}
     ${st('Fish caught',S.stats.caught)}${st('Released',S.stats.released)}${st('Lines snapped',S.stats.snapped)}${st('Coins earned',S.stats.earned)}${st('Rare-fish luck','+'+Math.round(effLuck()*100)+'%'+(gearOn('whistle')?' (whistle +8%)':''))}${st('Respect',`${rankName()} \u00b7 ${S.respect||0}`)}${st('Quests done',(S.quests&&S.quests.total)||0)}${S.tours&&S.tours.n?st('Tournaments',`${S.tours.n} \u{1F397}\uFE0F${S.tours.wins?' \u00b7 '+S.tours.wins+' \u{1F3C6}':''}`):''}${st('Trophies',(()=>{const t=trophyCounts();return`${t[2]} gold \u00b7 ${t[1]} silver \u00b7 ${t[0]} bronze`;})(),1)}${st('Biggest',best?`${best.name} ${fLen(S.log[best.id].best)}`:'\u2014')}</div>
     <div class="ang-gear">${curSetup().name} (${TIERS[curTier()].name}) \u00b7 ${lineLabel(S.setup)}</div>
     <div class="ang-kit"><span class="label">Gear</span>${['finder','shades','lantern','leader','whistle'].map(id=>{const it=GEAR.gear[id];return`<div class="row"><div><b>${it.name}</b><p>${it.desc}</p></div>${S.owned[id]?`<button class="tog" role="switch" data-kit="${id}" aria-label="${it.name}" aria-checked="${gearOn(id)}"></button>`:`<span class="kit-shop"><span class="coin"></span>${it.price} in shop</span>`}</div>`;}).join('')}</div>`;
+  $('#angFace').append(anglerPortrait(look(),56));$('#angFace').onclick=()=>{SFX.ui();openMaker(null);};
   $('#renameBtn').onclick=()=>askName(null);sbTag(t=>{const m=$('#myTag');if(m)m.textContent='#'+t;});
   $('#logSum').querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{const id=b.dataset.kit;S.settings[id]=!gearOn(id);save();SFX.ui();renderLog();renderSettings();});
   const grid=$('#logGrid');grid.innerHTML='';
@@ -10737,7 +11039,7 @@ function renderRodInfo(){const id=G.riId,u=SETUPS[id],inf=RINFO[id]||{},st=(S.se
     <div class="li-sec"><h3>Upgrades</h3><table class="ri-tab"><tr><th></th>${[0,1,2].map(col).join('')}</tr>${rows.map(([n,f])=>`<tr><td class="rl">${n}</td>${[0,1,2].map(t=>cell(t,f(t))).join('')}</tr>`).join('')}</table>
       <p class="ri-note">Stronger line means big fish make shorter runs and you can set the drag tighter. Faster cranking gains line quicker, and a smoother drag gives line without jerks that pop light line.</p></div>
     <div class="li-sec"><h3>Line on the reel</h3><p>About ${cap} at every tier. Better reels hold the same amount of the stronger line. Run out and the fish is gone.</p></div>`;
-  const ic=document.createElement('canvas');ic.width=ic.height=96;const x=ic.getContext('2d');x.strokeStyle=u.rod;x.lineWidth=u.w*1.8;x.lineCap='round';x.beginPath();x.moveTo(10,86);x.lineTo(86,10);x.stroke();x.fillStyle='#9aa3a8';x.beginPath();x.arc(24,72,6,0,TAU);x.fill();
+  const ic=rodArt(id,96,96,'square');
   $('#liIc').replaceWith(ic);}
 // ---------- add to home screen ----------
 // Shown only when the game is open in a browser tab. iPhone/iPad get the step-by-step guide (Safari has no install button);
@@ -10762,6 +11064,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.32", "Make your angler", ["Play as a fisherman or a fisherwoman", "Pick skin tone, hair, hair colour, facial hair and glasses", "New anglers make theirs after picking a name", "Tap your angler’s picture in the Angler Log to change it", "Clothes you own move to your wardrobe on the angler screen; the Outfitter sells only what you don’t have", "No Hat in the wardrobe, and the Polarized Shades are a choice of glasses", "Leaderboards show each angler as they made them", "Every hat redrawn to fit, the vest now shows the shirt under it, and fuller beards", "Rods redrawn with cork grips, guides, thread wraps and the right reel for each setup", "The cast net flies lower, swings back on the wind-up, and comes out of the water at your size, hanging from your hand", "The cast net’s lead line settles along the bottom, even on a slope", "New sounds for the cast, the lure landing, the reel, the drag, bites, hooksets, splashes and catches", "Every place has its own nature sounds: water, wind, birds, crickets, frogs, owls, loons, gulls and surf", "Geese honk as they fly over in spring and fall", "Sound effects and nature sounds each have their own volume slider in Settings", "Jumping fish tear out of the water and crash back in, louder for bigger fish"]],
   ["v1.31", "The Kaʻū Giant", ["The Kaʻū Giant turns up at night now; it almost never did", "Schools move on now and then, so new fish keep arriving", "The stats page lists the new flies"]],
   ["v1.30b", "Fixes", ["Bait left sitting on the bottom rarely snags now; snags come from reeling and current", "The moon no longer shows through Mauna Loa in fog"]],
   ["v1.30", "Flies and the Field Guide", ["Fifteen new flies, from the Parachute Adams to the Crazy Charlie", "Saltwater flies for redfish, bonefish, sheepshead and jacks", "Hoppers work best late summer, egg flies when the salmon spawn", "Flies have their own shop tab", "The fly box splits into Dries, Nymphs, Streamers and Top & salt", "New Field Guide in the pause menu: fish, wildlife, tackle and places", "Fish pages fill in when you catch one, wildlife when you fish its place, tackle when you buy it", "Tap a fish in the Fish Log to open its page", "Highline Lake’s goat is now a bighorn ram", "Pelicans no longer fly over Hawaiʻi, and macaws stay in the Amazon"]],
@@ -10825,11 +11128,12 @@ const NOTES=[
   ["v0.74", "Big fish", ["Adjustable drag in fights"]]];
 function renderNotes(){$('#notesList').innerHTML=NOTES.map(([v,t,l])=>`<div class="note-v"><b>${v}</b><span>${t}</span></div><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');}
 $('#mNotes').onclick=()=>{SFX.ui();open('notes');};
-function renderSettings(){$('#sStats').setAttribute('aria-checked',S.settings.stats===true);{const v=Math.round(sfxVol()*100);$('#sVol').value=v;$('#sVolV').textContent=v?v+'%':'Off';}$('#sChat').setAttribute('aria-checked',S.settings.chatter!==false);$('#sBatt').setAttribute('aria-checked',S.settings.batt===true);$('#sUnits').setAttribute('aria-checked',S.settings.units==='metric');$('#sLefty').setAttribute('aria-checked',S.settings.lefty);$('#sHints').setAttribute('aria-checked',S.settings.hints);$('#sFinder').setAttribute('aria-checked',!!S.owned.finder&&S.settings.finder!==false);$('#sFinder').disabled=!S.owned.finder;}
+function renderSettings(){$('#sStats').setAttribute('aria-checked',S.settings.stats===true);{const v=Math.round(sfxVol()*100);$('#sVol').value=v;$('#sVolV').textContent=v?v+'%':'Off';}{const v=Math.round(ambVol()/.9*100);$('#sAmb').value=v;$('#sAmbV').textContent=v?v+'%':'Off';}$('#sChat').setAttribute('aria-checked',S.settings.chatter!==false);$('#sBatt').setAttribute('aria-checked',S.settings.batt===true);$('#sUnits').setAttribute('aria-checked',S.settings.units==='metric');$('#sLefty').setAttribute('aria-checked',S.settings.lefty);$('#sHints').setAttribute('aria-checked',S.settings.hints);$('#sFinder').setAttribute('aria-checked',!!S.owned.finder&&S.settings.finder!==false);$('#sFinder').disabled=!S.owned.finder;}
 $('#sStats').onclick=()=>{S.settings.stats=S.settings.stats!==true;save();renderSettings();SFX.ui();};
 $('#sStatsView').onclick=()=>{SFX.ui();open('statsView');};
-$('#sVol').oninput=e=>{const v=+e.target.value;S.settings.vol=v;S.settings.sound=v>0;$('#sVolV').textContent=v?v+'%':'Off';if(master)master.gain.value=.69*v/100;if(!v&&rainGain)rainGain.gain.value=0;};
+$('#sVol').oninput=e=>{const v=+e.target.value;S.settings.vol=v;S.settings.sound=true;$('#sVolV').textContent=v?v+'%':'Off';if(BUS.sfx)BUS.sfx.gain.value=v/100;};
 $('#sVol').onchange=()=>{save();SFX.plip();};
+$('#sAmb').oninput=e=>{const v=+e.target.value;S.settings.amb=v;$('#sAmbV').textContent=v?v+'%':'Off';if(BUS.amb)BUS.amb.gain.value=ambVol();if(!v&&rainGain)rainGain.gain.value=0;};$('#sAmb').onchange=()=>save();
 $('#sLefty').onclick=()=>{S.settings.lefty=!S.settings.lefty;save();renderSettings();refreshControls();SFX.ui();};
 $('#sUnits').onclick=()=>{S.settings.units=S.settings.units==='metric'?'imperial':'metric';save();renderSettings();SFX.ui();};
 $('#sBatt').onclick=()=>{S.settings.batt=S.settings.batt!==true;save();resize();renderSettings();SFX.ui();};
@@ -10882,7 +11186,7 @@ function finishCatch(sold){const P=G.pending;if(!P)return;const rp0=sold?0:respe
   const qd=(P.quest||[]).filter(h=>h.done);if(qd.length)setTimeout(()=>{toast('Quest complete!',qd.map(h=>`${qTitle(h.q)} · +${h.q.reward} coins`).join(' · '));SFX.coin();},1300);updateQuestBtn();}
 
 // ---------- Cast net: throw over a school of baitfish near the bank, let it sink, haul it in ----------
-const NET_R_FT=4.5,NET_MAXDEP_FT=16,NET_SINK_FT=2.6;
+const NET_R_FT=4.5,NET_MAXDEP_FT=16,NET_SINK_FT=2.6,NET_HAND_R=30;  // the net's radius at the angler's scale, about 4½ ft beside a 6 ft angler
 function netOK(){return gearOn('castnet')&&!!LOC().castnet;}
 // The net is picked in the tackle box like a rod; with it in hand, CAST becomes THROW.
 function netSel(){return!!S.netSel&&netOK();}
@@ -10890,24 +11194,30 @@ function throwNet(p){// Each spot's water is drawn to its own depth scale, so a 
   // pier. The net is drawn the same size everywhere instead, as it would look in about 16 feet of water.
   const ppf=pxPerFt(),R=NET_R_FT*(GROUND-SURF)/(5*3.281),hx=44,hy=dockY()-30,reach=castReach()*.32,tx=clamp(DOCKX+R+8+p*reach,DOCKX+R+4,WX-R-10);
   G.net={ph:'fly',t:0,T:.55+p*.25,x0:hx,y0:hy,tx,R,w:R,cx:tx,lead:SURF,got:[],spin:rand(-1,1)};SFX.ui();refreshControls();}
+// The lead line settles onto the bottom all the way across, so on a slope the net keeps sinking until its deep side
+// lands too (each stretch of lead stops where it touches); it never goes deeper than a hand line reaches.
+function netFloor(N){let d=-1e9;for(let x=N.cx-N.R;x<=N.cx+N.R;x+=3)d=Math.max(d,bottomAt(x)-1);return Math.min(d,SURF+NET_MAXDEP_FT*pxPerFt());}
 function netZone(N){const horn=Math.max(SURF,N.lead-N.R*1.05);return{horn,inside:(x,y)=>{if(y<horn-2||y>N.lead+3)return false;const u=(y-horn)/Math.max(1,N.lead-horn);return Math.abs(x-N.cx)<lerp(N.w*.12,N.w,u);}};}
 function updateNet(dt){
   const N=G.net;if(!N)return;N.t+=dt;const ppf=pxPerFt();
   if(N.ph==='fly'){if(N.t>=N.T){N.ph='sink';N.t=0;splash(N.cx,.8);for(let i=-2;i<=2;i++)ripple(N.cx+i*N.R*.45,.5);
       // fish under the falling net bolt; the quick ones and the ones near the edge mostly get out
-      const floor=Math.min(bottomAt(N.cx)-1,SURF+NET_MAXDEP_FT*ppf);N.pen=[];
+      const floor=netFloor(N);N.pen=[];
       for(const f of G.fish){if(f.dead||f.sp.turtle||f.state==='fight'||G.lure.fish===f)continue;const dx=Math.abs(f.x-N.cx);if(dx>N.R*1.6||f.y>floor+4)continue;
         const inside=dx<N.R&&!f.sp.legend&&f.len<=50;f.netEsc=!NET_OK.has(f.sp.id);f.escaped=false;const p=inside?clamp(.04+f.sp.speed/1000+Math.pow(dx/N.R,2)*.45,.04,.6):1;
         if(Math.random()<p){flee(f,6);f.tx=clamp(N.cx+Math.sign(f.x-N.cx||1)*(N.R*2+40),fxMin(),WX-10);}else N.pen.push(f);}}
     return;}
-  if(N.ph==='sink'){const floor=Math.min(bottomAt(N.cx)-1,SURF+NET_MAXDEP_FT*ppf);N.lead=Math.min(floor,N.lead+NET_SINK_FT*ppf*dt*(1+Math.min(1,N.t)));
+  if(N.ph==='sink'){const floor=netFloor(N);N.lead=Math.min(floor,N.lead+NET_SINK_FT*ppf*dt*(1+Math.min(1,N.t)));
     // the fish still under it get herded in as the lead line drops past them
     if(N.lead>=floor-.5){N.ph='close';N.t=0;
       for(const f of N.pen){if(f.dead||f.state==='fight'||G.lure.fish===f)continue;
         f.dead=true;N.got.push({sp:f.sp,len:f.len,L:f.L,dx:clamp((f.x-N.cx)/N.R,-.8,.8),dy:clamp((f.y-N.lead)/N.R,-.9,0),face:f.face||1,ph:Math.random()*6});}N.pen=[];}
     return;}
   if(N.ph==='close'){N.w=N.R*lerp(1,.22,Math.min(1,N.t/.7));if(N.t>=.7){N.ph='haul';N.t=0;N.from={x:N.cx,y:N.lead};}return;}
-  if(N.ph==='haul'){const u=Math.min(1,N.t/1.5),e=u*u*(3-2*u);N.cx=lerp(N.from.x,N.x0+8,e);N.lead=lerp(N.from.y,N.y0+10,e)-Math.sin(e*Math.PI)*N.R*.3;
+  if(N.ph==='haul'){const u=Math.min(1,N.t/1.5),e=u*u*(3-2*u),ks=NET_HAND_R/N.R;
+    // Out of the water the bag shrinks to the angler's own scale (the water is drawn deeper than the bank), and it
+    // ends hanging from the hand by its horn, closed lead line at the bottom, the way a lifted net hangs.
+    N.k=lerp(1,ks,smooth(.4,.95,e));N.cx=lerp(N.from.x,N.x0+9,e);N.lead=lerp(N.from.y,N.y0+N.R*.9*ks,e)-Math.sin(e*Math.PI)*N.R*.3;
     if(N.lead<SURF&&!N.dripped){N.dripped=true;splash(N.cx,.4);}
     if(u>=1)finishNet();}}
 // Fish the net fell around are held by the mesh: once the falling net reaches a fish it carries it down with it,
@@ -10938,36 +11248,50 @@ function finishNet(){const N=G.net;G.net=null;refreshControls();if(!N)return;con
   const bits=[];if(live)bits.push(`${live} in the bucket`);if(cut)bits.push(`${strips} strips of cut bait`);if(back)bits.push(`${back} let go`);
   const why=full?'Bucket full':noRoom?(gearOn('cooler')?'Cooler full':'Bag full'):back&&!gearOn('bucket')&&N.got.some(g=>LIVE_OK.has(g.sp.id))?'No bait bucket':'';if(why)bits.push(why);
   SFX.coin();toast(title,bits.join(' \u00b7 '),5000);}
+// The cast net as it hangs from your hand before a throw: hand-line loop, the horn, the bell of mesh with its folds,
+// and the lead line along the bottom.
+function netIcon(){const c=document.createElement('canvas'),r=3;c.width=44*r;c.height=32*r;c.className='rr-net';const x=c.getContext('2d');x.scale(r,r);x.lineCap='round';x.lineJoin='round';
+  const cx=22,top=5.5,bot=28.5,bell=t=>lerp(1.4,10.5,Math.pow(t,.8))+Math.sin(t*Math.PI)*1.2;
+  x.strokeStyle='#d8d2c2';x.lineWidth=.8;x.beginPath();x.ellipse(cx,2.6,2.6,1.7,0,0,TAU);x.stroke();  // hand-line loop
+  const path=()=>{x.beginPath();x.moveTo(cx-1.4,top);for(let i=0;i<=12;i++){const t=i/12;x.lineTo(cx-bell(t),lerp(top,bot,t));}for(let i=0;i<=8;i++){const u=i/8;x.lineTo(cx-10.5+21*u,bot+Math.sin(u*Math.PI)*1.6);}for(let i=12;i>=0;i--){const t=i/12;x.lineTo(cx+bell(t),lerp(top,bot,t));}x.closePath();};
+  x.fillStyle='rgba(226,232,222,.2)';path();x.fill();
+  x.save();path();x.clip();x.strokeStyle='rgba(236,240,232,.42)';x.lineWidth=.3;x.beginPath();for(let k=-30;k<30;k+=2.9){x.moveTo(cx+k,top);x.lineTo(cx+k+26,bot+4);x.moveTo(cx+k,top);x.lineTo(cx+k-26,bot+4);}x.stroke();
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=.6;x.beginPath();for(const f of[-.55,-.15,.3,.7]){x.moveTo(cx+f*2,top+2);x.quadraticCurveTo(cx+f*7,lerp(top,bot,.5),cx+f*10,bot);}x.stroke();x.restore();  // folds
+  x.strokeStyle='rgba(240,242,236,.9)';x.lineWidth=.6;path();x.stroke();
+  x.fillStyle='#8a9096';x.fillRect(cx-1.4,top-1.6,2.8,2.4);  // the horn
+  x.fillStyle='#3c3e40';for(let i=0;i<=9;i++){const u=i/9;x.beginPath();x.ellipse(cx-10.5+21*u,bot+Math.sin(u*Math.PI)*1.6,1.15,.85,0,0,TAU);x.fill();}
+  return c;}
 // The folded net hanging from the hand, lead line gathered at the bottom; it swings back as you wind up.
-function drawNetInHand(c,dk,hx,hy){const a=1-dk*.5,sw=G.charging?-Math.min(1,G.power)*.9:Math.sin(G.t*1.4)*.05,len=22;
+function drawNetInHand(c,dk,hx,hy){const a=1-dk*.5,sw=G.charging?Math.min(1,G.power)*.9:Math.sin(G.t*1.4)*.05,len=22;
   c.save();c.translate(hx+2,hy+2);c.rotate(sw);c.fillStyle=`rgba(226,232,222,${.22*a})`;c.strokeStyle=`rgba(236,240,232,${.6*a})`;c.lineWidth=.5;
   c.beginPath();c.moveTo(-1.5,0);c.quadraticCurveTo(-6,len*.55,-5,len);c.lineTo(5,len);c.quadraticCurveTo(6,len*.55,1.5,0);c.closePath();c.fill();c.stroke();
   c.strokeStyle=`rgba(226,232,222,${.45*a})`;c.lineWidth=.35;c.beginPath();for(let i=-2;i<=2;i++){c.moveTo(i*.5,1);c.lineTo(i*2.2,len);}c.stroke();
   c.fillStyle=`rgba(60,62,64,${.9*a})`;for(let i=0;i<6;i++){c.beginPath();c.ellipse(-4.5+i*1.8,len+.6,.9,.7,0,0,TAU);c.fill();}c.restore();}
 function drawNet(c,dk){const N=G.net;if(!N)return;const a=1-dk*.5,mesh=`rgba(226,232,222,${.42*a})`,edge=`rgba(236,240,232,${.7*a})`,lead=`rgba(60,62,64,${.9*a})`,hx=N.x0,hy=N.y0;
   c.save();c.lineCap='round';
-  if(N.ph==='fly'){const u=Math.min(1,N.t/N.T),x=lerp(hx,N.tx,u),y=lerp(hy,SURF,u)-Math.sin(u*Math.PI)*(30+N.R),w=lerp(2,N.R,Math.min(1,u*1.5)),h=w*.28;
+  if(N.ph==='fly'){const u=Math.min(1,N.t/N.T),x=lerp(hx,N.tx,u),y=lerp(hy,SURF,u)-Math.sin(u*Math.PI)*(16+N.R*.1),w=Math.max(2,N.R*lerp(NET_HAND_R/N.R*.5,1,u*u)),h=w*.28;
     c.strokeStyle=`rgba(230,230,220,${.6*a})`;c.lineWidth=.6;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+x)/2,Math.min(hy,y)-8,x,y-h);c.stroke();
     c.save();c.translate(x,y);c.rotate(N.spin*.15*(1-u));c.fillStyle=`rgba(226,232,222,${.12*a})`;c.beginPath();c.ellipse(0,0,w,h,0,0,TAU);c.fill();
     c.strokeStyle=mesh;c.lineWidth=.4;c.beginPath();for(let i=-4;i<=4;i++){c.moveTo(0,-h);c.lineTo(i/4*w,Math.sqrt(Math.max(0,1-(i/4)**2))*h*.9);}c.stroke();
     c.fillStyle=lead;for(let i=0;i<14;i++){const t=i/14*TAU;c.beginPath();c.arc(Math.cos(t)*w,Math.sin(t)*h,.9,0,TAU);c.fill();}c.restore();c.restore();return;}
-  const Z=netZone(N),horn=N.ph==='haul'?N.lead-N.R*.9:Z.horn,w=N.w,cx=N.cx,ly=N.lead;
+  const Z=netZone(N),k=N.ph==='haul'?N.k||1:1,horn=N.ph==='haul'?N.lead-N.R*.9*k:Z.horn,w=N.w*k,cx=N.cx,ly=N.lead;
   // hand line from the angler to the horn at the top of the net
-  c.strokeStyle=`rgba(230,230,220,${.6*a})`;c.lineWidth=.6;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+cx)/2,Math.max(hy,SURF-4)+6,cx,horn);c.stroke();
+  c.strokeStyle=`rgba(230,230,220,${.6*a})`;c.lineWidth=.6;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+cx)/2,N.ph==='haul'?lerp(Math.max(hy,SURF-4)+6,(hy+horn)/2,1-k):Math.max(hy,SURF-4)+6,cx,horn);c.stroke();
   // the caught fish, flapping inside the bag
-  for(const g of N.got){const t=G.t,j=g.ph;c.save();c.translate(cx+g.dx*w*.8+Math.sin(t*17+j)*1.4,ly+Math.max(-N.R*.9,g.dy*N.R)*(w/N.R)-2+Math.cos(t*21+j*1.7)*1.1);
+  for(const g of N.got){const t=G.t,j=g.ph;c.save();{const fx=cx+g.dx*w*.8+Math.sin(t*17+j)*1.4*k;let fy=ly+Math.max(-N.R*.9,g.dy*N.R)*(N.w/N.R)*k-2*k+Math.cos(t*21+j*1.7)*1.1*k;if(N.ph!=='haul')fy=Math.min(fy,bottomAt(fx)-g.L*.25-1);c.translate(fx,fy);}if(k<1)c.scale(Math.max(k,.4),Math.max(k,.4));
     c.rotate(Math.sin(t*23+j)*.55+Math.sin(t*7+j)*.3);drawFish(c,g.sp,g.L,Math.sin(t*2.3+j*3)>.75?-g.face:g.face,t*42+j,1,false);c.restore();}
   const inner=(N.ph==='sink'?(N.pen||[]).filter(f=>!f.dead):[]),t=G.t,span=Math.max(1,ly-horn);
   const wall=(sd,y)=>{const u=clamp((y-horn)/span,0,1);let x=lerp(w*.12,w,u),b=0;for(const f of inner){if(f.y<horn||f.y>ly)continue;const d=Math.abs(f.y-y),reach=f.L*.45;if(d>reach)continue;
       const edge=Math.abs(f.x-cx)+f.L*.45;b=Math.max(b,(edge-x+2)*(1-d/reach));}return cx+sd*(x+Math.max(0,Math.min(6,b))+Math.sin(y*.35+t*3+sd)*.5*u);};
   const bag=()=>{c.beginPath();if(N.ph==='sink'){c.moveTo(wall(-1,ly),ly);for(let i=7;i>=0;i--){const y=lerp(horn,ly,i/8);c.lineTo(wall(-1,y),y);}c.lineTo(cx+w*.12,horn);for(let i=1;i<=8;i++){const y=lerp(horn,ly,i/8);c.lineTo(wall(1,y),y);}}
+    else if(N.ph==='close'){const ld=x=>Math.min(ly,bottomAt(x)-1);c.moveTo(cx-w,ld(cx-w));c.lineTo(cx-w*.12,horn);c.lineTo(cx+w*.12,horn);c.lineTo(cx+w,ld(cx+w));for(let x=cx+w;x>=cx-w;x-=3)c.lineTo(x,ld(x));c.closePath();return;}
     else{c.moveTo(cx-w,ly);c.lineTo(cx-w*.12,horn);c.lineTo(cx+w*.12,horn);c.lineTo(cx+w,ly);}
     if(N.ph==='sink'){const r=wall(1,ly),l=wall(-1,ly);for(let x=r;x>=l;x-=3)c.lineTo(x,Math.min(ly+Math.sin(x*.18+t*4)*.7,bottomAt(x)-1));}else c.quadraticCurveTo(cx,ly+w*(.35+Math.min(.25,N.got.length*.03)),cx-w,ly);c.closePath();};
   if(N.ph!=='haul'){c.beginPath();c.moveTo(cx-N.R*1.5,SURF-60);for(let x=cx-N.R*1.5;x<=cx+N.R*1.5;x+=3)c.lineTo(x,bottomAt(x)+.5);c.lineTo(cx+N.R*1.5,SURF-60);c.closePath();c.save();c.clip();}
   c.fillStyle=`rgba(226,232,222,${.1*a})`;bag();c.fill();
   c.save();bag();c.clip();c.strokeStyle=mesh;c.lineWidth=.4;c.beginPath();for(let k=-N.R*3;k<N.R*3;k+=2.4){c.moveTo(cx+k,horn-2);c.lineTo(cx+k+(ly-horn)*.9+4,ly+N.R);c.moveTo(cx+k,horn-2);c.lineTo(cx+k-(ly-horn)*.9-4,ly+N.R);}c.stroke();c.restore();
   c.strokeStyle=edge;c.lineWidth=.5;bag();c.stroke();
-  c.fillStyle=lead;const n=Math.max(4,Math.round(w/2.6));for(let i=0;i<=n;i++){const x=cx-w+i/n*2*w,y=N.ph==='sink'?Math.min(ly,bottomAt(x)-1):ly+Math.sin(i/n*Math.PI)*w*.3;c.beginPath();c.ellipse(x,y,1.1,.8,0,0,TAU);c.fill();}
+  c.fillStyle=lead;const n=Math.max(4,Math.round(w/2.6));for(let i=0;i<=n;i++){const x=cx-w+i/n*2*w,y=N.ph==='sink'||N.ph==='close'?Math.min(ly,bottomAt(x)-1):ly+Math.sin(i/n*Math.PI)*w*.3;c.beginPath();c.ellipse(x,y,1.1,.8,0,0,TAU);c.fill();}
   if(N.ph!=='haul')c.restore();
   c.fillStyle=`rgba(200,200,190,${.8*a})`;c.beginPath();c.arc(cx,horn,1.3,0,TAU);c.fill();
   if(N.ph==='haul'&&ly<SURF+2){for(let i=0;i<2;i++)if(Math.random()<.4)G.parts.push({k:'drop',x:cx+rand(-w,w),y:ly+2,vx:rand(-6,6),vy:rand(10,30),life:.5,r:rand(.8,1.6)});}
@@ -11177,7 +11501,8 @@ function renderQuests(){const Q=ensureQuests();Q.seen=true;updateQuestBtn();save
 // ---------------- OUTFITTER ----------------
 // Cosmetics only: no effect on fishing. Some are earned by finishing quests.
 const LOOKS={
-  hat:{straw:{name:'Straw Hat',price:0,col:'#c98a2e',desc:'Old faithful.'},
+  hat:{bare:{name:'No Hat',price:0,col:'#000000',desc:'Just your hair and the sky.'},
+    straw:{name:'Straw Hat',price:0,col:'#c98a2e',desc:'Old faithful.'},
     cap:{name:'Ball Cap',price:150,col:'#b8342a',desc:'Bill forward, all business.'},
     bucket:{name:'Bucket Hat',price:250,col:'#6f7a3e',desc:'Keeps off the sun and the rain.'},
     beanie:{name:'Knit Beanie',price:300,col:'#e07a2a',desc:'For cold mornings on the water.'},
@@ -11194,15 +11519,29 @@ const LOOKS={
     flannel:{name:'Red Flannel',price:120,col:'#a8322a',pat:'check',desc:'A classic.'},
     orange:{name:'Hunter Orange',price:150,col:'#e8742a',desc:'Nobody will miss you on the bank.'},
     camo:{name:'Camo Jacket',price:200,col:'#5d6a3a',pat:'camo',desc:'The fish still see you.'},
-    vest:{name:'Fishing Vest',price:200,resp:'Regular',col:'#a89a6a',pat:'pockets',desc:'A pocket for every fly box.'},
+    vest:{name:'Fishing Vest',price:200,resp:'Regular',col:'#a89a6a',pat:'vest',under:'#6f88a0',desc:'A pocket for every fly box.'},
     wool:{name:'Wool Plaid',price:300,resp:'Local',col:'#2f4a6a',pat:'check',desc:'Warm on a cold creek at dawn.'},
-    guideshirt:{name:'Guide\u2019s Shirt',price:500,resp:'Old Hand',col:'#6f7c55',pat:'pockets',desc:'Worn by the people other anglers ask for advice.'},
+    guideshirt:{name:'Guide\u2019s Shirt',price:500,resp:'Old Hand',col:'#6f7c55',pat:'guide',desc:'Worn by the people other anglers ask for advice.'},
     island:{name:'Island Shirt',price:350,col:'#2a9a9a',pat:'flowers',desc:'Vacation mode.'}},
   rod:{stock:{name:'Stock Finish',price:0,col:null,desc:'Whatever the rod came with.'},
     bamboo:{name:'Bamboo Wrap',price:500,col:'#c9a45a',desc:'Warm and old-timey.'},
     cane:{name:'Split-Cane Finish',price:900,resp:'Guide',col:'#b07a3a',desc:'Glowing amber cane, like the old masters fished.'},
     gold:{name:'Golden Rod',price:3000,quests:25,col:'#f0c43a',desc:'For the angler who has done it all.'}}};
-function look(){const L=S.look||{};return{hat:LOOKS.hat[L.hat]?L.hat:'straw',shirt:LOOKS.shirt[L.shirt]?L.shirt:'denim',rod:LOOKS.rod[L.rod]?L.rod:'stock'};}
+// The angler's own looks, picked in the character maker: fisherman or fisherwoman, skin tone, hair style and colour,
+// facial hair and glasses. Looks only; nothing here changes fishing. The defaults draw the original fisherman.
+const CHAR={g:{m:'Fisherman',f:'Fisherwoman'},
+  skin:['#f4d3bc','#e0a98a','#c88c66','#a46c46','#7a4c30','#4e3020'],
+  hs:{short:'Short',buzz:'Buzzed',bald:'Bald',long:'Long',pony:'Ponytail',braid:'Braid',bun:'Bun'},
+  hc:[['#1c1814','Black'],['#3a2a1e','Dark brown'],['#5a3e2a','Brown'],['#7a3e22','Auburn'],['#a8522a','Red'],['#c8a060','Blond'],['#8e8a84','Grey'],['#e2e0da','White']],
+  bd:{none:'None',stubble:'Stubble',mustache:'Moustache',full:'Full beard'},
+  gl:{none:'None',glasses:'Glasses',sun:'Sunglasses',polar:'Polarized'}};
+const CHAR_DEF={m:{g:'m',sk:1,hs:'short',hc:2,bd:'stubble',gl:'none'},f:{g:'f',sk:1,hs:'pony',hc:2,bd:'none',gl:'none'}};
+function charOf(L){L=L||{};const g=CHAR.g[L.g]?L.g:'m',d=CHAR_DEF[g],ix=(v,n,dv)=>Number.isInteger(+v)&&+v>=0&&+v<n?+v:dv;
+  return{g,sk:ix(L.sk,CHAR.skin.length,d.sk),hs:CHAR.hs[L.hs]?L.hs:d.hs,hc:ix(L.hc,CHAR.hc.length,d.hc),bd:CHAR.bd[L.bd]?L.bd:d.bd,gl:CHAR.gl[L.gl]?L.gl:d.gl};}
+function look(){let L=S.look||{};
+  // anglers who wore the Polarized Shades before glasses were a choice keep wearing them
+  if(L.gl==null&&S.owned&&S.owned.shades&&typeof gearOn==='function'&&gearOn('shades'))L=Object.assign({},L,{gl:'polar'});
+  return Object.assign({hat:LOOKS.hat[L.hat]?L.hat:'straw',shirt:LOOKS.shirt[L.shirt]?L.shirt:'denim',rod:LOOKS.rod[L.rod]?L.rod:'stock'},charOf(L),LOOKS.hat[L.hat0]?{hat0:L.hat0}:{});}
 function ownsLook(slot,id){const it=LOOKS[slot][id];return(it.price===0&&!it.gift)||!!(S.owned&&S.owned['look_'+slot+'_'+id]);}
 // The angler, standing on the bank facing the water (to the right). Drawn with real proportions and light from the
 // upper right: boots, trousers with a bent front knee, a shirt with shoulders, collar and belt (the chosen pattern
@@ -11213,7 +11552,7 @@ const ANGLER_SKIN='#e0a98a',ANGLER_PANTS='#4a5a3a';
 const toneHex=(h,k)=>'#'+hexRgb(h).map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('');
 function drawAnglerBody(c,ax,y,dk,lk,short){
   const D=(col,k=.7)=>rgbStr(mix(col,'#141c26',dk*k)),sh=LOOKS.shirt[lk.shirt],top=y-32,waist=y-16-(short?4:0),h=waist-top+1;
-  const skin=D(ANGLER_SKIN),skinDk=D(toneHex(ANGLER_SKIN,-.18)),pants=D(ANGLER_PANTS),pantsDk=D(toneHex(ANGLER_PANTS,-.32)),pantsHi=D(toneHex(ANGLER_PANTS,.14));
+  const SK=CHAR.skin[lk.sk]||ANGLER_SKIN,fem=lk.g==='f',HC=(CHAR.hc[lk.hc]||CHAR.hc[2])[0],skin=D(SK),skinDk=D(toneHex(SK,-.18)),pants=D(ANGLER_PANTS),pantsDk=D(toneHex(ANGLER_PANTS,-.32)),pantsHi=D(toneHex(ANGLER_PANTS,.14));
   const boot=D('#4a3322'),bootDk=D('#2c1e14'),sole=D('#1a1410'),bootHi=D('#7a5a3c');
   const P=(pts)=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();};
   // legs: the far leg straight and in shade; the near leg a little forward with a soft bend at the knee. Work trousers
@@ -11233,7 +11572,10 @@ function drawAnglerBody(c,ax,y,dk,lk,short){
       c.fillStyle=bootHi;c.globalAlpha=far?.35:.7;c.fillRect(bx+.6,y-4.2,3.2*ws,.55);c.beginPath();c.ellipse(bx+5.8*ws,y-2.1,1,.45,-.2,0,TAU);c.fill();c.globalAlpha=1;
       if(!far){c.fillStyle=D('#c8b58a');for(let i=0;i<3;i++)c.fillRect(bx+3.9*ws,y-4.1+i*.9,.9,.35);}}}
   // shirt: shoulders, the chest a little toward the water, tucked in and blousing over the belt; lit from the right
-  const torso=()=>{c.beginPath();c.moveTo(ax-6.1,waist);c.quadraticCurveTo(ax-6.9,waist-6,ax-6.6,top+4);c.quadraticCurveTo(ax-6.4,top+.4,ax-2.5,top);c.lineTo(ax+2.8,top);c.quadraticCurveTo(ax+6.6,top+.6,ax+7,top+4.5);
+  // the fisherwoman: narrower shoulders, a bust under the shirt and a nipped waist above the belt
+  const torso=fem?()=>{c.beginPath();c.moveTo(ax-5.8,waist);c.quadraticCurveTo(ax-6.5,waist-6,ax-6.1,top+4);c.quadraticCurveTo(ax-5.9,top+.4,ax-2.3,top);c.lineTo(ax+2.4,top);c.quadraticCurveTo(ax+5.6,top+.6,ax+6,top+3.6);
+    c.quadraticCurveTo(ax+8,top+5.8,ax+7.4,top+8.6);c.quadraticCurveTo(ax+6.8,top+10.4,ax+5.9,top+11);c.quadraticCurveTo(ax+5.4,waist-2.6,ax+5.8,waist-1);c.lineTo(ax+6,waist);c.closePath();}
+    :()=>{c.beginPath();c.moveTo(ax-6.1,waist);c.quadraticCurveTo(ax-6.9,waist-6,ax-6.6,top+4);c.quadraticCurveTo(ax-6.4,top+.4,ax-2.5,top);c.lineTo(ax+2.8,top);c.quadraticCurveTo(ax+6.6,top+.6,ax+7,top+4.5);
     c.quadraticCurveTo(ax+7.6,top+9,ax+6.8,waist-2.4);c.quadraticCurveTo(ax+6.6,waist-.6,ax+6.1,waist);c.closePath();};
   const g=c.createLinearGradient(ax-7,0,ax+7.5,0);g.addColorStop(0,D(toneHex(sh.col,-.3)));g.addColorStop(.5,D(sh.col));g.addColorStop(1,D(toneHex(sh.col,.14)));c.fillStyle=g;torso();c.fill();
   c.save();torso();c.clip();
@@ -11242,10 +11584,28 @@ function drawAnglerBody(c,ax,y,dk,lk,short){
     c.fillStyle='rgba(255,240,220,.16)';for(const dx of[-3.1,.9,4.9])c.fillRect(ax+dx,top,.45,h+1);for(const dy of[5.6,10])c.fillRect(ax-7,top+dy,15,.45);}
   else if(sh.pat==='camo'){for(const [dx,dy,r,ang,cl] of [[-3.5,3,3.3,.4,'rgba(42,48,22,.7)'],[3,9,3.4,-.6,'rgba(152,134,84,.55)'],[-2,13,2.8,.9,'rgba(42,48,22,.65)'],[4.5,2.4,2.4,.2,'rgba(152,134,84,.5)'],[.4,6.6,2,1.4,'rgba(84,70,36,.6)'],[-5.4,8.6,1.8,0,'rgba(152,134,84,.45)'],[5,13.4,1.6,.7,'rgba(84,70,36,.55)']]){
       c.fillStyle=cl;c.beginPath();c.ellipse(ax+dx,top+dy,r,r*.55,ang,0,TAU);c.ellipse(ax+dx+r*.6,top+dy+r*.3,r*.6,r*.4,ang+1,0,TAU);c.fill();}}
-  else if(sh.pat==='pockets'){// a fishing vest over the shirt: open front, four bellows pockets with flaps, a D-ring and a fly patch
-    c.fillStyle='rgba(0,0,0,.2)';c.fillRect(ax+1.2,top,1.2,h+1);
-    for(const [dx,dy] of[[-5.4,3.4],[2.6,3.4],[-5.4,9],[2.6,9]]){c.fillStyle='rgba(0,0,0,.16)';c.fillRect(ax+dx,top+dy,4,4);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(ax+dx,top+dy,4,1.2);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(ax+dx,top+dy+1.2,4,.35);}
-    c.strokeStyle=D('#9aa0a4');c.lineWidth=.5;c.beginPath();c.arc(ax+5.6,top+2.2,.8,0,TAU);c.stroke();c.fillStyle=D('#5a4a36');c.fillRect(ax-4.6,top+1,2.6,1.6);}
+  else if(sh.pat==='vest'){// a fishing vest over a chambray shirt: the shirt shows at the open neck; on the vest's front a
+    // bellows chest pocket and a big lower pocket with flaps, a retractor on the chest, a D-ring at the shoulder, and a
+    // sheepskin fly patch on the side with a couple of flies in it
+    const un=sh.under,ug=c.createLinearGradient(ax-7,0,ax+7.5,0);ug.addColorStop(0,D(toneHex(un,-.3)));ug.addColorStop(.5,D(un));ug.addColorStop(1,D(toneHex(un,.14)));c.fillStyle=ug;c.fillRect(ax-8,top-1,17,h+2);
+    const vg=c.createLinearGradient(ax-7,0,ax+7.5,0);vg.addColorStop(0,D(toneHex(sh.col,-.3)));vg.addColorStop(.5,D(sh.col));vg.addColorStop(1,D(toneHex(sh.col,.14)));c.fillStyle=vg;
+    c.beginPath();c.rect(ax-8,top-1,17,h+2);c.moveTo(ax+.6,top-1);c.lineTo(ax+8,top-1);c.lineTo(ax+8,top+8.2);c.lineTo(ax+5.6,top+5);c.quadraticCurveTo(ax+3,top+2.4,ax+.6,top-1);c.fill('evenodd');
+    c.strokeStyle=D(toneHex(sh.col,-.4));c.lineWidth=.5;c.beginPath();c.moveTo(ax+.6,top-1);c.quadraticCurveTo(ax+3,top+2.4,ax+5.6,top+5);c.lineTo(ax+8,top+8.2);c.stroke();
+    const pocket=(x0,y0,w2,h2)=>{c.fillStyle=D(toneHex(sh.col,-.08));c.fillRect(x0,y0,w2,h2);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x0,y0+h2-.4,w2,.4);c.fillRect(x0,y0,.35,h2);
+      c.fillStyle=D(toneHex(sh.col,.1));c.beginPath();c.moveTo(x0-.2,y0);c.lineTo(x0+w2+.2,y0);c.lineTo(x0+w2+.2,y0+1.4);c.quadraticCurveTo(x0+w2/2,y0+2,x0-.2,y0+1.4);c.closePath();c.fill();
+      c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=.25;c.setLineDash([.4,.35]);c.strokeRect(x0+.3,y0+.3,w2-.6,h2-.7);c.setLineDash([]);};
+    pocket(ax+1.4,top+5.6,3,3.6);pocket(ax+.6,top+10.2,4.6,4);
+    c.strokeStyle=D('#9aa0a4');c.lineWidth=.45;c.beginPath();c.arc(ax-.2,top+1.6,.75,0,TAU);c.stroke();
+    c.fillStyle=D('#2a2a2c');c.beginPath();c.arc(ax+5.6,top+7.4,.6,0,TAU);c.fill();c.strokeStyle=D('#c8ccd0');c.lineWidth=.2;c.beginPath();c.moveTo(ax+5.6,top+8);c.lineTo(ax+5.4,top+9.6);c.stroke();
+    c.fillStyle=D('#ece4d0');c.beginPath();c.ellipse(ax-3.4,top+3.6,1.8,1.2,-.1,0,TAU);c.fill();c.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<6;i++){c.beginPath();c.arc(ax-4.6+i*.5,top+3.4+(i%2)*.6,.3,0,TAU);c.fill();}
+    for(const [dx,cl] of[[-4,'#c9a46a'],[-2.6,'#d8463a']]){c.fillStyle=D(cl);c.beginPath();c.ellipse(ax+dx,top+3.4,.6,.35,-.5,0,TAU);c.fill();}}
+  else if(sh.pat==='guide'){// a vented guide's shirt: epaulette at the shoulder, a flapped chest pocket with a rod tab, a
+    // vented yoke across the back, buttons down the front
+    c.fillStyle='rgba(0,0,0,.18)';c.fillRect(ax-7,top+2.6,7,.5);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(ax-7,top+.4,7,2.2);
+    c.fillStyle=D(toneHex(sh.col,-.12));c.fillRect(ax-1.8,top+.2,4.6,1.1);c.fillStyle=D('#d8d0c0');c.beginPath();c.arc(ax+2.2,top+.75,.3,0,TAU);c.fill();
+    c.fillStyle=D(toneHex(sh.col,-.06));c.fillRect(ax+2.4,top+4.6,3.6,3.8);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(ax+2.4,top+8,3.6,.4);
+    c.fillStyle=D(toneHex(sh.col,.08));c.beginPath();c.moveTo(ax+2.2,top+4.4);c.lineTo(ax+6.2,top+4.4);c.lineTo(ax+6.2,top+5.8);c.lineTo(ax+4.2,top+6.4);c.lineTo(ax+2.2,top+5.8);c.closePath();c.fill();
+    c.fillStyle=D('#d8d0c0');c.beginPath();c.arc(ax+4.2,top+5.7,.3,0,TAU);c.fill();c.fillStyle=D(toneHex(sh.col,-.2));c.fillRect(ax+5.6,top+3.4,.7,1.6);}
   else if(sh.pat==='flowers'){for(const [dx,dy] of [[-3,4],[3,9],[-2,13],[4,2],[-4.6,9],[1,6],[5.4,13]]){c.fillStyle=D('#fff0c8',.5);for(let k=0;k<5;k++){const a=k*TAU/5;c.beginPath();c.arc(ax+dx+Math.cos(a)*.9,top+dy+Math.sin(a)*.9,.65,0,TAU);c.fill();}c.fillStyle=D('#e8b040',.5);c.beginPath();c.arc(ax+dx,top+dy,.4,0,TAU);c.fill();}
     c.fillStyle='rgba(20,70,40,.35)';for(const [dx,dy] of [[0,11],[-5,5],[5,6]]){c.beginPath();c.ellipse(ax+dx,top+dy,1.6,.6,.7,0,TAU);c.fill();}}
   else{// plain shirts: a chest pocket with a buttoned flap and a stitched yoke, in contrast thread on the denim
@@ -11255,36 +11615,123 @@ function drawAnglerBody(c,ax,y,dk,lk,short){
   // folds, the button placket, shade under the chest, blousing over the belt, the belt and buckle
   c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=.6;c.beginPath();c.moveTo(ax-3,top+6);c.quadraticCurveTo(ax-4,top+11,ax-3.5,waist-1);c.moveTo(ax+4.8,top+9);c.quadraticCurveTo(ax+4,top+12,ax+4.4,waist-1);c.stroke();
   c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=.5;c.beginPath();c.moveTo(ax+1.4,top+1.5);c.lineTo(ax+1.6,waist-1);c.stroke();
-  if(sh.pat!=='pockets'){c.fillStyle=D('#e8e2d4',.6);for(let i=0;i<3;i++){c.beginPath();c.arc(ax+1.9,top+4+i*4,.32,0,TAU);c.fill();}}
+  if(sh.pat!=='vest'){c.fillStyle=D('#e8e2d4',.6);for(let i=0;i<3;i++){c.beginPath();c.arc(ax+1.9,top+4+i*4,.32,0,TAU);c.fill();}}
   const vg=c.createLinearGradient(0,top,0,waist);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.7,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=vg;c.fillRect(ax-8,top,16,h+1);
   c.fillStyle='rgba(255,255,255,.1)';c.beginPath();c.ellipse(ax+4.6,top+3,2.2,1.2,-.3,0,TAU);c.fill();
   c.fillStyle=D('#3a2c1e');c.fillRect(ax-7,waist-1.9,15,1.9);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(ax-7,waist-1.9,15,.4);
   c.strokeStyle=D('#c8ac70');c.lineWidth=.45;c.strokeRect(ax+2,waist-1.75,1.9,1.55);
   c.restore();
   // collar: two points, the far one in shade
-  c.fillStyle=D(toneHex(sh.col,-.22));c.beginPath();c.moveTo(ax-2.8,top-.2);c.lineTo(ax-1.2,top+2.2);c.lineTo(ax+.2,top+.9);c.lineTo(ax-1.4,top-.8);c.closePath();c.fill();
-  c.fillStyle=D(toneHex(sh.col,-.08));c.beginPath();c.moveTo(ax+3.4,top-.3);c.lineTo(ax+1.2,top+2.8);c.lineTo(ax+.2,top+.9);c.lineTo(ax+1.8,top-.9);c.closePath();c.fill();
-  // neck and head in profile: shadow under the jaw, a day's stubble, a touch of colour in the cheek
+  const colc=sh.under||sh.col;c.fillStyle=D(toneHex(colc,-.22));c.beginPath();c.moveTo(ax-2.8,top-.2);c.lineTo(ax-1.2,top+2.2);c.lineTo(ax+.2,top+.9);c.lineTo(ax-1.4,top-.8);c.closePath();c.fill();
+  c.fillStyle=D(toneHex(colc,-.08));c.beginPath();c.moveTo(ax+3.4,top-.3);c.lineTo(ax+1.2,top+2.8);c.lineTo(ax+.2,top+.9);c.lineTo(ax+1.8,top-.9);c.closePath();c.fill();
+  // hair that hangs down the back (long, braid) goes behind the head and over the shirt
+  const H=D(HC),Hdk=D(toneHex(HC,-.35)),Hhi=D(toneHex(HC,.22)),hairPath=(P)=>{c.beginPath();c.moveTo(ax+P[0][0],y+P[0][1]);for(let i=1;i<P.length;i++){const p=P[i];if(p.length>2)c.quadraticCurveTo(ax+p[0],y+p[1],ax+p[2],y+p[3]);else c.lineTo(ax+p[0],y+p[1]);}c.closePath();};
+  const strands=(n,x0,y0,x1,y1,bend,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<n;i++){const t=(i+.5)/n,sx=x0+t*1.6,ex=x1+t*1.6;c.moveTo(ax+sx,y+y0);c.quadraticCurveTo(ax+(sx+ex)/2+bend,y+(y0+y1)/2,ax+ex,y+y1);}c.stroke();};
+  if(lk.hs==='long'){const P=lk.hat==='bare'?[[-1,-44.8],[-6.2,-44.4,-6.9,-38.6],[-7.6,-31.4,-7.3,-27.2],[-5.6,-26.2,-3.6,-27],[-3,-30,-3.4,-33.6],[-3.2,-38,-1,-44.8]]:[[-3.4,-41.4],[-6.4,-39.2,-7,-35.4],[-7.4,-31,-7.2,-27.2],[-5.6,-26.2,-3.6,-27],[-3,-30,-3.4,-33.6],[-3.2,-37.6,-3.4,-41.4]];
+    c.fillStyle=H;hairPath(P);c.fill();c.save();hairPath(P);c.clip();const gl=c.createLinearGradient(ax-7.4,0,ax-3,0);gl.addColorStop(0,'rgba(0,0,0,.3)');gl.addColorStop(.6,'rgba(255,255,255,.06)');gl.addColorStop(1,'rgba(0,0,0,.15)');c.fillStyle=gl;c.fillRect(ax-8,y-42,6,16);
+    strands(5,-6.6,-39,-6.8,-27.4,-.8,Hdk,.35);strands(3,-5.8,-39.6,-5.6,-29,-.6,Hhi,.3);c.restore();}
+  if(lk.hs==='braid'){// a three-strand plait down the back, tied off with a tuft
+    // each twist is a pair of slanted lobes, left and right, overlapping the one above, narrowing to the tie
+    const N=9;c.fillStyle=Hdk;c.beginPath();for(let i=0;i<=N;i++){const t=i/N,bx=ax-5.8-Math.sin(t*1.7)*1.1,by=y-38.2+t*10.6,w=lerp(1.6,1,t);c.ellipse(bx,by,w,.9,0,0,TAU);}c.fill();
+    for(let i=0;i<N;i++){const t=(i+.5)/N,bx=ax-5.8-Math.sin(t*1.7)*1.1,by=y-38.2+t*10.6,w=lerp(1.5,.95,t);
+      for(const sd of[-1,1]){const cx=bx+sd*w*.42,cy=by+(sd>0?.5:0);c.fillStyle=sd<0?H:D(toneHex(HC,-.12));c.beginPath();c.ellipse(cx,cy,w*.62,.78,sd*.7,0,TAU);c.fill();
+        c.strokeStyle=Hhi;c.lineWidth=.22;c.beginPath();c.ellipse(cx,cy,w*.4,.42,sd*.7,Math.PI*1.1,Math.PI*1.8);c.stroke();}}
+    const tx=ax-5.8-Math.sin(1.7)*1.1;c.fillStyle=D('#3a3a44');c.fillRect(tx-.9,y-27.8,1.8,.8);c.fillStyle=H;c.beginPath();c.moveTo(tx-.7,y-27);c.quadraticCurveTo(tx-1.4,y-25.6,tx-1,y-24.4);c.lineTo(tx+.2,y-25.2);c.quadraticCurveTo(tx+.9,y-26,tx+.8,y-27);c.closePath();c.fill();}
+  // neck and head in profile: shadow under the jaw, a touch of colour in the cheek
   c.fillStyle=skinDk;c.fillRect(ax-1.6,top-3,3.8,3.4);c.fillStyle='rgba(60,30,20,.25)';c.fillRect(ax-1.6,top-3,3.8,1.2);
-  const hg=c.createRadialGradient(ax+2.4,y-40,1,ax,y-38,7);hg.addColorStop(0,D(toneHex(ANGLER_SKIN,.1)));hg.addColorStop(1,skinDk);c.fillStyle=hg;
-  const head=()=>{c.beginPath();c.moveTo(ax-5.6,y-38);c.arc(ax,y-38.4,5.7,Math.PI,Math.PI*1.95);c.lineTo(ax+5.9,y-37.4);c.lineTo(ax+7.1,y-35.9);c.quadraticCurveTo(ax+6.9,y-35.4,ax+5.8,y-35.5);
+  const hg=c.createRadialGradient(ax+2.4,y-40,1,ax,y-38,7);hg.addColorStop(0,D(toneHex(SK,.1)));hg.addColorStop(1,skinDk);c.fillStyle=hg;
+  // her nose is shorter and the jaw and chin softer
+  const head=fem?()=>{c.beginPath();c.moveTo(ax-5.6,y-38);c.arc(ax,y-38.4,5.7,Math.PI,Math.PI*1.95);c.lineTo(ax+5.8,y-37.4);c.lineTo(ax+6.6,y-36.1);c.quadraticCurveTo(ax+6.4,y-35.6,ax+5.6,y-35.7);
+      c.quadraticCurveTo(ax+5.7,y-34.8,ax+5.1,y-34.3);c.quadraticCurveTo(ax+4.5,y-32.8,ax+2.4,y-32.7);c.lineTo(ax-.4,y-32.9);c.quadraticCurveTo(ax-5,y-33.8,ax-5.6,y-38);c.closePath();}
+    :()=>{c.beginPath();c.moveTo(ax-5.6,y-38);c.arc(ax,y-38.4,5.7,Math.PI,Math.PI*1.95);c.lineTo(ax+5.9,y-37.4);c.lineTo(ax+7.1,y-35.9);c.quadraticCurveTo(ax+6.9,y-35.4,ax+5.8,y-35.5);
     c.quadraticCurveTo(ax+5.9,y-34.6,ax+5.2,y-34.1);c.quadraticCurveTo(ax+4.8,y-32.5,ax+2.6,y-32.3);c.lineTo(ax-.6,y-32.6);c.quadraticCurveTo(ax-5.2,y-33.6,ax-5.6,y-38);c.closePath();};
   head();c.fill();
   c.save();head();c.clip();
-  c.fillStyle='rgba(70,45,30,.22)';c.beginPath();c.moveTo(ax-2.6,y-35.6);c.quadraticCurveTo(ax+1,y-34.6,ax+5.8,y-35.2);c.lineTo(ax+6,y-31);c.lineTo(ax-3,y-31);c.closePath();c.fill();  // stubble
-  c.fillStyle='rgba(205,95,80,.18)';c.beginPath();c.ellipse(ax+3.2,y-36.4,1.6,1.1,0,0,TAU);c.fill();  // weathered cheek
+  if(lk.bd==='stubble'){{const [r,g,b]=hexRgb(toneHex(HC,-.2));c.fillStyle=`rgba(${r},${g},${b},.3)`;}c.beginPath();c.moveTo(ax-2.6,y-35.6);c.quadraticCurveTo(ax+1,y-34.6,ax+5.8,y-35.2);c.lineTo(ax+6,y-31);c.lineTo(ax-3,y-31);c.closePath();c.fill();}
+  if(lk.bd==='full'){// a full beard: first a soft stubble edge on the cheek (inside the face), the beard itself after
+    // a soft stubble edge first, a touch wider, so the beard grows out of the cheek instead of sitting on it
+    {const [r1,g1,b1]=hexRgb(toneHex(HC,-.1));c.fillStyle=`rgba(${r1},${g1},${b1},.32)`;c.beginPath();c.moveTo(ax-.6,y-40.8);c.lineTo(ax+1.3,y-40.6);c.quadraticCurveTo(ax+1.2,y-37.6,ax+2.4,y-36.8);c.quadraticCurveTo(ax+3.6,y-36.2,ax+4.6,y-36.3);c.quadraticCurveTo(ax+5.6,y-36.3,ax+6.4,y-35.9);c.lineTo(ax+6.6,y-31);c.lineTo(ax-3.4,y-31);c.quadraticCurveTo(ax-1.2,y-33.6,ax-.9,y-36.4);c.closePath();c.fill();}
+  }
+  c.fillStyle=fem?'rgba(215,100,95,.2)':'rgba(205,95,80,.18)';c.beginPath();c.ellipse(ax+3.2,y-36.4,1.6,1.1,0,0,TAU);c.fill();  // cheek
   c.restore();
-  c.fillStyle=D('#5a3e2a');c.beginPath();c.moveTo(ax-5.7,y-39);c.quadraticCurveTo(ax-6.3,y-35.5,ax-3.6,y-34.2);c.lineTo(ax-3.2,y-36.4);c.quadraticCurveTo(ax-4.2,y-38,ax-3.4,y-40.5);c.closePath();c.fill();  // hair at the back
-  c.fillStyle=D('#7a5a40');c.beginPath();c.moveTo(ax-.2,y-40.6);c.lineTo(ax-.6,y-37.8);c.lineTo(ax+.6,y-40.4);c.closePath();c.fill();  // sideburn
-  c.fillStyle=skinDk;c.beginPath();c.ellipse(ax-1.6,y-37.6,1.3,1.8,0,0,TAU);c.fill();c.strokeStyle='rgba(80,40,30,.4)';c.lineWidth=.5;c.beginPath();c.arc(ax-1.6,y-37.6,.8,-1.2,1.6);c.stroke();  // ear
+  if(lk.bd==='full'){// the beard: down from the sideburn in front of the ear, along the cheek to the moustache, full over
+    // the chin and rounding under the jaw to the neck; shaded darker underneath, combed strands flowing down and forward,
+    // a few wisps at the edge, and the lips showing through
+    const BP=()=>{c.beginPath();c.moveTo(ax-.5,y-40.5);c.lineTo(ax+.8,y-40.3);c.quadraticCurveTo(ax+.7,y-37.6,ax+1.9,y-36.5);c.quadraticCurveTo(ax+3,y-35.6,ax+4,y-35.6);
+      c.quadraticCurveTo(ax+5.4,y-35.8,ax+6.1,y-35.4);c.quadraticCurveTo(ax+6.8,y-34.2,ax+6.5,y-33);c.quadraticCurveTo(ax+6.3,y-31.4,ax+4.8,y-30.6);c.quadraticCurveTo(ax+2.6,y-30.2,ax+.8,y-31);
+      c.quadraticCurveTo(ax-1,y-31.8,ax-1.6,y-33.2);c.quadraticCurveTo(ax-1,y-35,ax-.8,y-36.8);c.closePath();};
+    const bg=c.createLinearGradient(0,y-40,0,y-30.4);bg.addColorStop(0,D(toneHex(HC,.08)));bg.addColorStop(.6,H);bg.addColorStop(1,D(toneHex(HC,-.3)));c.fillStyle=bg;BP();c.fill();
+    c.save();BP();c.clip();c.lineCap='round';
+    for(const [n,col,w,al,sd] of[[26,Hdk,.3,.55,11],[16,Hhi,.25,.4,23]]){c.strokeStyle=col;c.lineWidth=w;c.globalAlpha=al;c.beginPath();
+      for(let i=0;i<n;i++){const u=hash2(i,sd),v=hash2(i,sd+1),x0=ax-1+u*7.2,y0=y-39.6+v*7.6,l=1.2+hash2(i,sd+2)*1.4;c.moveTo(x0,y0);c.quadraticCurveTo(x0+.25,y0+l*.6,x0+.4+u*.3,y0+l);}c.stroke();}c.globalAlpha=1;c.restore();
+    c.strokeStyle=H;c.lineWidth=.3;c.beginPath();for(const [x0,y0,dx] of[[5.6,-30.8,.3],[4.2,-30.4,0],[2.6,-30.4,-.2]]){c.moveTo(ax+x0,y+y0);c.lineTo(ax+x0+dx,y+y0+.7);}c.stroke();
+    c.fillStyle='rgba(150,70,60,.55)';c.beginPath();c.moveTo(ax+4.3,y-34.4);c.quadraticCurveTo(ax+5,y-34.7,ax+5.7,y-34.5);c.quadraticCurveTo(ax+5,y-34,ax+4.3,y-34.4);c.fill();}
+  // under a hat, the hair on the side of the head shows between the hat's edge and the ear: from the temple back over
+  // the ear to the nape, so no bare scalp shows below the brim (bald and buzzed have their own)
+  if(lk.hat!=='bare'&&lk.hs!=='bald'&&lk.hs!=='buzz'){c.save();head();c.clip();c.fillStyle=H;c.beginPath();c.moveTo(ax+2.2,y-43.6);c.lineTo(ax+2,y-41.6);
+    c.quadraticCurveTo(ax+1.5,y-40.6,ax+.9,y-40.2);c.quadraticCurveTo(ax+.2,y-39.9,ax-.4,y-39.6);c.quadraticCurveTo(ax-1.6,y-39.9,ax-2.9,y-39.6);c.quadraticCurveTo(ax-4.4,y-39,ax-5.4,y-37.4);c.lineTo(ax-7,y-37);c.lineTo(ax-7,y-44);c.closePath();c.fill();
+    c.globalAlpha=.7;strands(5,-4.6,-43.4,-4.8,-39.6,-.6,Hdk,.28);strands(3,-.8,-43.4,-1.6,-40,-.4,Hhi,.24);c.globalAlpha=1;c.restore();}
+  // hair under the hat at the back, by style
+  if(lk.hs==='short'){c.fillStyle=H;c.beginPath();c.moveTo(ax-5.7,y-39);c.quadraticCurveTo(ax-6.3,y-35.5,ax-3.6,y-34.2);c.lineTo(ax-3.2,y-36.4);c.quadraticCurveTo(ax-4.2,y-38,ax-3.4,y-40.5);c.closePath();c.fill();}
+  else if(lk.hs==='buzz'){// buzzed: a short even stubble over the whole scalp, kept inside the skull's outline, with a clean
+    // hairline at the temple, round the ear and at the nape; a fine stipple keeps it from looking painted on
+    const scalp=()=>{c.beginPath();c.moveTo(ax-5.9,y-38.6);c.bezierCurveTo(ax-6.4,y-42.4,ax-4.2,y-44.6,ax-.4,y-44.6);c.bezierCurveTo(ax+2.6,y-44.6,ax+4.4,y-43.4,ax+4.9,y-41.8);
+      c.quadraticCurveTo(ax+3.2,y-42.2,ax+1.6,y-41.8);c.quadraticCurveTo(ax+.4,y-41.4,ax+.2,y-40);c.quadraticCurveTo(ax-.4,y-39.4,ax-.6,y-39.6);c.quadraticCurveTo(ax-2.6,y-40.4,ax-3.4,y-38.6);c.quadraticCurveTo(ax-3.8,y-36,ax-4,y-34.6);c.lineTo(ax-5,y-35.2);c.closePath();};
+    c.save();head();c.clip();const [r0,g0,b0]=hexRgb(toneHex(HC,-.1));c.fillStyle=`rgba(${r0},${g0},${b0},.62)`;scalp();c.fill();
+    c.save();scalp();c.clip();c.fillStyle=`rgba(${r0},${g0},${b0},.55)`;for(let i=0;i<110;i++){const px=ax-6+hash2(i,71)*11,py=y-45+hash2(i,72)*10.6;c.fillRect(px,py,.26,.26);}c.restore();
+    const hl=c.createLinearGradient(0,y-45,0,y-40);hl.addColorStop(0,'rgba(255,255,255,.12)');hl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hl;scalp();c.fill();c.restore();}
+  else if(lk.hs==='bald'){// a horseshoe fringe: from just in front of the ear, back round the head above it, down to the nape
+    c.save();head();c.clip();c.fillStyle=H;c.globalAlpha=.7;c.beginPath();c.moveTo(ax+.3,y-40);c.quadraticCurveTo(ax-2.2,y-41.6,ax-4.6,y-40.6);c.quadraticCurveTo(ax-6.2,y-39.4,ax-6,y-36.6);c.lineTo(ax-4.4,y-34.4);
+      c.quadraticCurveTo(ax-4.6,y-37.6,ax-3.6,y-39);c.quadraticCurveTo(ax-1.8,y-40,ax+.2,y-39.2);c.closePath();c.fill();c.globalAlpha=1;
+      c.globalAlpha=.45;strands(5,-5.6,-40.4,-5.2,-35.6,-.5,Hdk,.25);c.globalAlpha=1;c.restore();}
+  else{// long, ponytail, braid, bun: hair pulled back over the ear
+    c.fillStyle=H;c.beginPath();c.moveTo(ax-5.8,y-40.6);c.quadraticCurveTo(ax-6.6,y-36.6,ax-4.4,y-34.6);c.lineTo(ax-2.6,y-35.6);c.quadraticCurveTo(ax-1.2,y-37.6,ax+.4,y-40.4);c.closePath();c.fill();
+    strands(4,-5,-40.4,-4.6,-35.4,-.6,Hdk,.3);strands(3,-2.8,-40.4,-3.6,-36,-.3,Hhi,.28);}
+  if(lk.hs==='pony'){// gathered at the back and tied, swinging down behind the neck
+    const P=[[-5.2,-40.6],[-8.2,-40.8,-9.8,-37.6],[-10.8,-34.6,-10.2,-30.8],[-9.6,-29.4,-9.1,-31.4],[-8.8,-34.6,-7,-37.2],[-6.2,-38,-5.4,-38.2]];
+    c.fillStyle=H;hairPath(P);c.fill();c.save();hairPath(P);c.clip();strands(4,-9.2,-39,-10,-31,-.8,Hdk,.3);strands(2,-7.4,-39.6,-9.2,-33,-.4,Hhi,.28);c.restore();
+    c.fillStyle=D('#3a3a44');c.beginPath();c.ellipse(ax-5.9,y-39.2,.7,1.1,.3,0,TAU);c.fill();}
+  if(lk.hs==='bun'&&lk.hat!=='bare'){c.fillStyle=H;c.beginPath();c.arc(ax-6.4,y-39.6,2.5,0,TAU);c.fill();c.strokeStyle=Hdk;c.lineWidth=.35;c.beginPath();c.arc(ax-6.4,y-39.6,1.5,-.5,2.6);c.moveTo(ax-8,y-40.4);c.quadraticCurveTo(ax-6.4,y-38.4,ax-4.8,y-40.6);c.stroke();
+    c.strokeStyle=Hhi;c.lineWidth=.3;c.beginPath();c.arc(ax-6.6,y-40.2,1.6,3.6,5);c.stroke();}
+  if(lk.hs==='short'){c.fillStyle=D(toneHex(HC,.25));c.beginPath();c.moveTo(ax-.2,y-40.6);c.lineTo(ax-.6,y-37.8);c.lineTo(ax+.6,y-40.4);c.closePath();c.fill();c.globalAlpha=1;}  // sideburn
+  if(!['long','pony','braid','bun'].includes(lk.hs)||lk.hs==='bun'||lk.hs==='pony'||lk.hs==='braid'){c.fillStyle=skinDk;c.beginPath();c.ellipse(ax-1.6,y-37.6,1.3,1.8,0,0,TAU);c.fill();c.strokeStyle='rgba(80,40,30,.4)';c.lineWidth=.5;c.beginPath();c.arc(ax-1.6,y-37.6,.8,-1.2,1.6);c.stroke();}  // ear (long hair covers it)
   c.fillStyle=D('#f0e8e0',.6);c.beginPath();c.ellipse(ax+3.5,y-38.9,.9,.55,0,0,TAU);c.fill();c.fillStyle=D('#2a1c14');c.beginPath();c.ellipse(ax+3.8,y-38.9,.55,.55,0,0,TAU);c.fill();  // eye
   c.strokeStyle='rgba(90,50,35,.5)';c.lineWidth=.4;c.beginPath();c.moveTo(ax+2.6,y-38.2);c.quadraticCurveTo(ax+3.6,y-37.7,ax+4.5,y-38.3);c.stroke();  // lower lid
-  c.strokeStyle=D('#5a3a26');c.lineWidth=.7;c.beginPath();c.moveTo(ax+2.3,y-40.2);c.quadraticCurveTo(ax+3.6,y-40.7,ax+4.8,y-40.1);c.stroke();  // brow
-  c.fillStyle='rgba(90,40,30,.45)';c.beginPath();c.ellipse(ax+6.1,y-35.9,.45,.3,0,0,TAU);c.fill();  // nostril
-  c.strokeStyle='rgba(120,60,50,.55)';c.lineWidth=.5;c.beginPath();c.moveTo(ax+4.2,y-34.5);c.quadraticCurveTo(ax+4.9,y-34.4,ax+5.4,y-34.8);c.stroke();  // mouth
-  // polarized shades, when owned and switched on: a wraparound lens with a blue-green mirror sheen, a dark frame, the
+  const BR=D(toneHex(HC,HC>'#a'?-.35:-.1));
+  if(fem){c.strokeStyle=D('#1e1410');c.lineWidth=.45;c.beginPath();c.moveTo(ax+2.8,y-39.4);c.quadraticCurveTo(ax+3.8,y-39.8,ax+4.7,y-39.3);c.lineTo(ax+5.1,y-39.7);c.stroke();  // lashes
+    c.strokeStyle=BR;c.lineWidth=.45;c.beginPath();c.moveTo(ax+2.4,y-40.3);c.quadraticCurveTo(ax+3.8,y-41.1,ax+4.9,y-40.4);c.stroke();}
+  else{c.strokeStyle=BR;c.lineWidth=.7;c.beginPath();c.moveTo(ax+2.3,y-40.2);c.quadraticCurveTo(ax+3.6,y-40.7,ax+4.8,y-40.1);c.stroke();}  // brow
+  c.fillStyle='rgba(90,40,30,.45)';c.beginPath();c.ellipse(ax+(fem?5.7:6.1),y-35.9,.45,.3,0,0,TAU);c.fill();  // nostril
+  if(fem){c.fillStyle='rgba(185,85,85,.55)';c.beginPath();c.moveTo(ax+4,y-34.6);c.quadraticCurveTo(ax+4.9,y-35,ax+5.5,y-34.8);c.quadraticCurveTo(ax+5,y-34.1,ax+4,y-34.6);c.fill();}
+  else if(lk.bd!=='full'&&lk.bd!=='mustache'){c.strokeStyle='rgba(120,60,50,.55)';c.lineWidth=.5;c.beginPath();c.moveTo(ax+4.2,y-34.5);c.quadraticCurveTo(ax+4.9,y-34.4,ax+5.4,y-34.8);c.stroke();}  // mouth
+  if(lk.bd==='mustache'||lk.bd==='full'){c.fillStyle=H;c.beginPath();c.moveTo(ax+3.4,y-34.6);c.quadraticCurveTo(ax+4.6,y-35.6,ax+5.9,y-35.4);c.quadraticCurveTo(ax+6,y-34.4,ax+5.4,y-34.1);c.quadraticCurveTo(ax+4.4,y-34.6,ax+3.4,y-34.6);c.fill();
+    c.strokeStyle=Hdk;c.lineWidth=.2;c.globalAlpha=.6;c.beginPath();for(let i=0;i<5;i++){c.moveTo(ax+3.8+i*.45,y-35.3+(i%2)*.1);c.quadraticCurveTo(ax+3.9+i*.45,y-34.9,ax+3.7+i*.45,y-34.4);}c.stroke();c.globalAlpha=1;}
+  // No hat: the hair on top of the head, by style. Short hair is cut a little ruffled at the front; long styles are
+  // combed back from a side part toward the tie or bun; buzzed is a shadow over the skull; bald shows a shine.
+  if(lk.hat==='bare'){const cr=()=>{c.beginPath();c.moveTo(ax-5.9,y-38.4);c.bezierCurveTo(ax-6.4,y-42,ax-4.4,y-45.2,ax-.6,y-45.1);c.bezierCurveTo(ax+2.6,y-45.2,ax+4.9,y-43.6,ax+5.3,y-41.6);
+      c.quadraticCurveTo(ax+4.4,y-42.4,ax+3.1,y-42.2);c.quadraticCurveTo(ax+1.4,y-42.1,ax+.4,y-41.2);c.lineTo(ax+.1,y-40.2);c.lineTo(ax-1,y-40.4);c.quadraticCurveTo(ax-3.6,y-41,ax-4.6,y-38.2);c.closePath();};
+    if(lk.hs==='bald'){c.fillStyle='rgba(255,240,225,.35)';c.beginPath();c.ellipse(ax+1,y-42.6,2.2,.9,-.2,0,TAU);c.fill();}
+    else if(lk.hs==='buzz'){}  // the buzz is already drawn over the whole scalp
+    else{c.fillStyle=H;cr();c.fill();c.save();cr();c.clip();
+      const sh2=c.createLinearGradient(0,y-45.4,0,y-39);sh2.addColorStop(0,'rgba(255,255,255,.18)');sh2.addColorStop(.5,'rgba(0,0,0,0)');sh2.addColorStop(1,'rgba(0,0,0,.25)');c.fillStyle=sh2;c.fillRect(ax-7,y-46,13,8);
+      // strands combed along the skull: arcs from the front of the head back and down
+      const comb=(n,f0,f1,col,w,al,seed)=>{c.strokeStyle=col;c.lineWidth=w;c.globalAlpha=al;c.beginPath();for(let i=0;i<n;i++){const t=(i+.5)/n,r=lerp(f0,f1,t)+(hash2(i,seed)-.5)*.5,a0=-1.25+hash2(i,seed+1)*.35,a1=Math.PI+.1+hash2(i,seed+2)*.5;
+        const P0=[ax+Math.cos(a0)*r*1.02+.6,y-38.4+Math.sin(a0)*r],P1=[ax+Math.cos(a1)*r,y-38.4+Math.sin(a1)*r*.95];c.moveTo(P0[0],P0[1]);c.bezierCurveTo(ax+.4,y-38.4-r*1.1,ax-r*.95,y-38.4-r*.9,P1[0],P1[1]);}c.stroke();c.globalAlpha=1;};
+      if(lk.hs==='short'){comb(6,3,6.4,Hdk,.3,.6,81);comb(3,4,6,Hhi,.25,.4,91);}
+      else{comb(7,2.6,6.6,Hdk,.3,.65,83);comb(4,3.6,6.2,Hhi,.25,.42,93);}
+      c.restore();
+      if(lk.hs==='short'){c.fillStyle=H;c.beginPath();c.moveTo(ax+2.6,y-44.6);c.quadraticCurveTo(ax+5,y-44.8,ax+5.8,y-42.2);c.quadraticCurveTo(ax+4.6,y-43,ax+3.6,y-42.9);c.closePath();c.fill();}  // a tuft over the brow
+      if(lk.hs==='bun'){c.fillStyle=H;c.beginPath();c.arc(ax-5,y-43.2,2.5,0,TAU);c.fill();c.strokeStyle=Hdk;c.lineWidth=.35;c.beginPath();c.arc(ax-5,y-43.2,1.5,-.5,2.6);c.stroke();c.strokeStyle=Hhi;c.lineWidth=.3;c.beginPath();c.arc(ax-5.2,y-43.8,1.6,3.6,5);c.stroke();}}}
+  // glasses: a thin wire frame round the eye and an arm back to the ear; sunglasses get a dark lens
+  if(lk.gl==='glasses'||lk.gl==='sun'){c.strokeStyle=D(lk.gl==='sun'?'#1c1c1e':'#3a3026');c.lineWidth=.4;c.beginPath();c.moveTo(ax+2,y-39.2);c.lineTo(ax-1,y-38.4);c.stroke();
+    const fr=()=>{c.beginPath();c.ellipse(ax+3.8,y-38.9,1.75,1.3,0,0,TAU);};
+    if(lk.gl==='sun'){const lg2=c.createLinearGradient(0,y-40.2,0,y-37.6);lg2.addColorStop(0,D('#141416'));lg2.addColorStop(1,D('#3a3a40'));c.fillStyle=lg2;fr();c.fill();
+      c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=.3;c.beginPath();c.moveTo(ax+3,y-39.6);c.lineTo(ax+3.9,y-38.6);c.stroke();}
+    else{c.fillStyle='rgba(200,230,240,.12)';fr();c.fill();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(ax+3.1,y-39.5,.5,.25,-.5,0,TAU);c.fill();}
+    c.strokeStyle=D(lk.gl==='sun'?'#1c1c1e':'#3a3026');c.lineWidth=.45;fr();c.stroke();c.beginPath();c.moveTo(ax+5.5,y-39.2);c.lineTo(ax+6,y-38.6);c.stroke();}
+  // polarized shades, when picked as the angler's glasses: a wraparound lens with a blue-green mirror sheen, a dark frame, the
   // arm running back to the ear, and a retainer cord hanging behind the neck
-  if(typeof gearOn==='function'&&gearOn('shades')){
+  if(lk.gl==='polar'){
     c.strokeStyle=D('#2a2a2c');c.lineWidth=.7;c.beginPath();c.moveTo(ax+2,y-39.5);c.lineTo(ax-.9,y-38.6);c.stroke();
     c.strokeStyle=D('#2e3a40');c.lineWidth=.45;c.beginPath();c.moveTo(ax-1.1,y-38.5);c.quadraticCurveTo(ax-4.6,y-37,ax-4.5,y-33);c.stroke();
     const lens=()=>{c.beginPath();c.moveTo(ax+1.8,y-40);c.lineTo(ax+5.6,y-40.2);c.quadraticCurveTo(ax+6.4,y-40,ax+6.1,y-38.6);c.quadraticCurveTo(ax+5.6,y-37.2,ax+4,y-37.3);c.quadraticCurveTo(ax+2.2,y-37.4,ax+1.8,y-38.6);c.closePath();};
@@ -11292,9 +11739,57 @@ function drawAnglerBody(c,ax,y,dk,lk,short){
     c.strokeStyle=D('#1c1c1e');c.lineWidth=.55;lens();c.stroke();c.fillStyle=D('#1c1c1e');c.fillRect(ax+1.6,y-40.4,4.4,.75);
     c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.35;c.beginPath();c.moveTo(ax+3.4,y-39.6);c.lineTo(ax+4.8,y-38.2);c.stroke();}
   drawHat(c,lk.hat,ax,y,D);}
+// The rod in the angler's hands: a tapered blank following the bend, a cork grip and fore-grip, a reel seat, guides
+// with thread wraps that shrink toward the tip, and the right reel for the rod: a spinning reel hanging under it, a
+// baitcaster or a conventional reel on top, or a fly reel at the butt. The rod finish from the Outfitter colours the
+// blank (bamboo and cane get node wraps; gold gets a bright sheen).
+const ROD_REEL={medium:'spin',ultra:'spin',pier:'spin',seajig:'spin',heavy:'bait',cat:'conv',seabottom:'conv',tuna130:'conv',fly:'fly'};
+function drawRod(c,dk,lk,bx,by,cx,cy,tx,ty,hx,hy,sid,su){
+  const D=(col,k=.6)=>rgbStr(mix(col,'#0a0806',dk*k)),fin=LOOKS.rod[lk.rod],blank=fin.col||su.rod,W=su.w,reel=ROD_REEL[sid]||'spin';
+  const P=t=>{const u=1-t;return[u*u*bx+2*u*t*cx+t*t*tx,u*u*by+2*u*t*cy+t*t*ty];},T=t=>{const u=1-t,dx=2*u*(cx-bx)+2*t*(tx-cx),dy=2*u*(cy-by)+2*t*(ty-cy),l=Math.hypot(dx,dy)||1;return[dx/l,dy/l];};
+  const L=Math.hypot(tx-bx,ty-by)||1,th=clamp(8/L,.02,.4);  // how far along the hand sits
+  const wAt=t=>t<th+.06?W*1.15:lerp(W*.95,Math.max(.45,W*.18),Math.pow((t-th-.06)/(1-th-.06),.85));
+  const side=reel==='bait'||reel==='conv'?-1:1;  // guides and reel: under the rod for spinning and fly, on top for casting reels
+  // blank: drawn as short segments, each a little thinner toward the tip; a lit edge along the top
+  const GW=Math.min(W*1.9+.6,W*1.2+2.4),N=28;c.lineCap='round';for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,[x0,y0]=P(t0),[x1,y1]=P(t1);c.strokeStyle=D(blank);c.lineWidth=wAt(t0);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();}
+  c.strokeStyle=lk.rod==='gold'?D('#fff6c8',.7):'rgba(255,255,255,.28)';c.lineWidth=Math.max(.25,W*.18);c.beginPath();for(let i=0;i<=N;i++){const t=i/N;if(t<th+.08)continue;const [x,y]=P(t),[dx,dy]=T(t),o=wAt(t)*.28;i&&t>th+.09?c.lineTo(x+dy*o,y-dx*o):c.moveTo(x+dy*o,y-dx*o);}c.stroke();
+  if(lk.rod==='bamboo'||lk.rod==='cane'){c.strokeStyle=D(lk.rod==='cane'?'#5a3010':'#6a4418');for(const t of[.32,.46,.6,.72,.83]){const [x,y]=P(t),[dx,dy]=T(t),w=wAt(t)*.75;c.lineWidth=.7;c.beginPath();c.moveTo(x-dy*w,y+dx*w);c.lineTo(x+dy*w,y-dx*w);c.stroke();}}
+  // cork grip behind the hand and a short fore-grip ahead of it, with ring texture; a butt cap
+  const seg=(t0,t1,col,w)=>{const [x0,y0]=P(t0),[x1,y1]=P(t1);c.lineCap='butt';c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();};
+  seg(0,th*.95,D('#b88a52'),GW);seg(th*1.05,th+.07,D('#c09058'),GW*.85);
+  c.strokeStyle=D('#8a6236');c.lineWidth=.3;for(const [a0,a1] of[[0,th*.95],[th*1.05,th+.07]])for(let t=a0+.012;t<a1;t+=.02){const [x,y]=P(t),[dx,dy]=T(t),w=GW/2;c.beginPath();c.moveTo(x-dy*w,y+dx*w);c.lineTo(x+dy*w,y-dx*w);c.stroke();}
+  {const e=1.4/L;seg(-e,.004,D('#2a2420'),GW+.1);const [x,y]=P(-e),[dx,dy]=T(0);c.fillStyle=D('#2a2420');c.beginPath();c.ellipse(x,y,(GW+.1)/2,.6,Math.atan2(dy,dx)+Math.PI/2,0,TAU);c.fill();}
+  // guides: a thread wrap, a small ring standing off the blank; the tip-top at the end
+  const thread=lk.rod==='gold'?'#6a4a0c':lk.rod==='bamboo'||lk.rod==='cane'?'#7a1c14':{medium:'#7a1c14',ultra:'#2a4a6a',heavy:'#9a7a2a',cat:'#9a7a2a',fly:'#2a4a2a',pier:'#c8c8c8',seajig:'#c84a1c',seabottom:'#9a7a2a',tuna130:'#c8a030'}[sid]||'#1c1a18';
+  for(const t of[th+.2,th+.34,th+.47,.79,.88,.95]){if(t>=1)continue;const [x,y]=P(t),[dx,dy]=T(t),nx=-dy*side,ny=dx*side,w=wAt(t),r=lerp(1.25,.55,t)*(reel==='fly'?.75:1),fl=r*.9;
+    c.lineCap='butt';c.strokeStyle=D('#6a7076');c.lineWidth=.35;c.beginPath();c.moveTo(x-dx*fl+nx*w*.4,y-dy*fl+ny*w*.4);c.lineTo(x+nx*(w*.5+r*.9),y+ny*(w*.5+r*.9));c.lineTo(x+dx*fl+nx*w*.4,y+dy*fl+ny*w*.4);c.stroke();  // guide frame
+    c.strokeStyle=D(thread);c.lineWidth=w+.3;c.beginPath();c.moveTo(x-dx*fl*1.1,y-dy*fl*1.1);c.lineTo(x-dx*fl*.6,y-dy*fl*.6);c.moveTo(x+dx*fl*.6,y+dy*fl*.6);c.lineTo(x+dx*fl*1.1,y+dy*fl*1.1);c.stroke();  // thread wraps over the feet
+    const gx=x+nx*(w*.5+r*1.35),gy=y+ny*(w*.5+r*1.35);c.strokeStyle=D('#2a2c30');c.lineWidth=.45;c.beginPath();c.arc(gx,gy,r*.5,0,TAU);c.stroke();c.strokeStyle=D('#dfe4e8');c.lineWidth=.2;c.beginPath();c.arc(gx,gy,r*.32,0,TAU);c.stroke();}
+  {const [x,y]=P(1);c.fillStyle=D('#b8bec4');c.beginPath();c.arc(x,y,.55,0,TAU);c.fill();}
+  // reel seat at the hand, then the reel
+  const [sx,sy]=P(th+.035),[dx,dy]=T(th+.035),nx=-dy*side,ny=dx*side;seg(th*.99,th+.065,D('#4a4e54'),W*1.05+.3);seg(th+.055,th+.065,D('#8a9096'),W*1.2+.4);
+  const ang=Math.atan2(dy,dx);c.save();
+  if(reel==='spin'){const big=sid==='pier'||sid==='seajig'?1.45:sid==='ultra'?.95:1.15;c.translate(sx+nx*(W*.6),sy+ny*(W*.6));c.rotate(ang);c.scale(big,side*big);
+    c.fillStyle=D('#3a3e44');c.fillRect(-.5,0,1,2.4);  // stem
+    c.fillStyle=D('#2a2e34');c.beginPath();c.ellipse(-.6,3.6,2.3,1.7,0,0,TAU);c.fill();  // body
+    c.fillStyle=D('#8a9298');c.beginPath();c.ellipse(1.7,3.6,1.2,1.9,0,0,TAU);c.fill();c.fillStyle=D('#c8ccd0');c.fillRect(1.4,2,.9,3.2);  // spool and its rim
+    c.strokeStyle=D('#c8ccd0');c.lineWidth=.35;c.beginPath();c.ellipse(1.9,3.6,1.6,2.4,0,-1.4,1.4);c.stroke();  // bail
+    c.strokeStyle=D('#1c1e22');c.lineWidth=.5;c.beginPath();c.moveTo(-.8,3.6);c.lineTo(-2.4,5.6);c.stroke();c.fillStyle=D('#c8a050');c.beginPath();c.ellipse(-2.6,5.9,.6,.4,0,0,TAU);c.fill();}  // crank and knob
+  else if(reel==='bait'){c.translate(sx+nx*(W*.55),sy+ny*(W*.55));c.rotate(ang);c.scale(1.3,side*1.3);
+    c.fillStyle=D('#2a2e34');c.beginPath();c.ellipse(.4,1.5,2.6,1.4,0,0,TAU);c.fill();c.fillStyle=D('#8a2a24');c.beginPath();c.ellipse(.4,1.5,1.3,.9,0,0,TAU);c.fill();
+    c.strokeStyle=D('#1c1e22');c.lineWidth=.45;c.beginPath();c.moveTo(.4,1.5);c.lineTo(-1.6,3.2);c.moveTo(.4,1.5);c.lineTo(2.2,3);c.stroke();c.fillStyle=D('#c8c0b0');for(const [kx,ky] of[[-1.8,3.4],[2.4,3.2]]){c.beginPath();c.ellipse(kx,ky,.55,.4,0,0,TAU);c.fill();}}
+  else if(reel==='conv'){const big=sid==='tuna130'?1.7:sid==='seabottom'?1.3:1.05,gold=sid==='tuna130';c.translate(sx+nx*(W*.55),sy+ny*(W*.55));c.rotate(ang);c.scale(big,side*big);
+    c.fillStyle=D(gold?'#c8a030':'#2a2e34');c.fillRect(-2.2,.5,4.4,2.8);c.fillStyle=D(gold?'#e8c860':'#5a6068');c.fillRect(-2.2,.5,4.4,.6);
+    c.fillStyle=D(gold?'#8a6a18':'#1c1e22');c.beginPath();c.ellipse(-2.2,1.9,.5,1.4,0,0,TAU);c.ellipse(2.2,1.9,.5,1.4,0,0,TAU);c.fill();
+    c.strokeStyle=D('#1c1e22');c.lineWidth=.5;c.beginPath();c.moveTo(2.2,1.9);c.lineTo(3.6,3.4);c.stroke();c.fillStyle=D('#c8c0b0');c.beginPath();c.ellipse(3.8,3.6,.6,.45,0,0,TAU);c.fill();
+    c.fillStyle=D('#b8bec4');c.beginPath();for(let k=0;k<6;k++){const a2=k*TAU/6;c.moveTo(2.6+Math.cos(a2)*.7,1.9+Math.sin(a2)*.7);c.arc(2.6,1.9,.35,a2,a2+.5);}c.fill();}  // star drag
+  else if(reel==='fly'){const [fx,fy]=P(th*.35);c.restore();c.save();c.translate(fx+nx*(W*.6),fy+ny*(W*.6));c.rotate(ang);c.scale(1,side);
+    c.fillStyle=D('#3a3e44');c.fillRect(-.5,0,1,1);c.fillStyle=D('#2a2e34');c.beginPath();c.arc(0,3,2.4,0,TAU);c.fill();c.strokeStyle=D('#8a9298');c.lineWidth=.35;c.beginPath();c.arc(0,3,1.6,0,TAU);c.stroke();
+    c.fillStyle=D('#c8c0b0');c.beginPath();c.arc(.9,3.8,.45,0,TAU);c.fill();c.fillStyle=D('#c8ccd0');for(let k=0;k<3;k++){c.beginPath();c.arc(Math.cos(k*2.1)*1.1,3+Math.sin(k*2.1)*1.1,.35,0,TAU);c.fill();}}
+  c.restore();c.lineCap='butt';}
 // The rod arm: shoulder, elbow, forearm (sleeve rolled to the elbow) and a hand closed around the grip, thumb on top.
 // The far arm reaches out past the chest to the reel: only its rolled cuff, forearm and hand show.
-function drawAnglerArm(c,ax,y,hx,hy,dk,lk,reel){const D=(col,k=.7)=>rgbStr(mix(col,'#141c26',dk*k)),sh=LOOKS.shirt[lk.shirt],shc=sh.col;
+function drawAnglerArm(c,ax,y,hx,hy,dk,lk,reel){const D=(col,k=.7)=>rgbStr(mix(col,'#141c26',dk*k)),sh=LOOKS.shirt[lk.shirt],shc=sh.under||sh.col;const SK=CHAR.skin[lk.sk]||ANGLER_SKIN;
   // elbow from the arm's real lengths (upper arm 8.5, forearm 9): bends down and back, as when holding a rod at the chest
   const elbow=(sx,sy,tx,ty,lu,lf)=>{const dx=tx-sx,dy=ty-sy,d=Math.min(Math.hypot(dx,dy),lu+lf-.01)||1,a=Math.atan2(dy,dx),k=Math.acos(clamp((lu*lu+d*d-lf*lf)/(2*lu*d),-1,1));return[sx+Math.cos(a+k)*lu,sy+Math.sin(a+k)*lu];};
   const sx=ax+3,sy=y-29,[ex,ey]=elbow(sx,sy,hx,hy,8.5,9);c.lineCap='round';c.lineJoin='round';
@@ -11303,9 +11798,9 @@ function drawAnglerArm(c,ax,y,hx,hy,dk,lk,reel){const D=(col,k=.7)=>rgbStr(mix(c
     c.save();c.beginPath();c.rect(ax-40,y-80,100,100);c.moveTo(ax-6.1,waist);c.quadraticCurveTo(ax-6.9,waist-6,ax-6.6,top+4);c.quadraticCurveTo(ax-6.4,top+.4,ax-2.5,top);c.lineTo(ax+2.8,top);c.quadraticCurveTo(ax+6.6,top+.6,ax+7,top+4.5);
     c.quadraticCurveTo(ax+7.6,top+9,ax+6.8,waist-2.4);c.quadraticCurveTo(ax+6.6,waist-.6,ax+6.1,waist);c.closePath();c.clip('evenodd');
     c.strokeStyle=D(toneHex(shc,-.38));c.lineWidth=3.6;c.beginPath();c.moveTo(fsx,fsy);c.lineTo(fex,fey);c.stroke();
-    c.strokeStyle=D(toneHex(ANGLER_SKIN,-.3));c.lineWidth=2.6;c.beginPath();c.moveTo(fex,fey);c.lineTo(rx,ry);c.stroke();
+    c.strokeStyle=D(toneHex(SK,-.3));c.lineWidth=2.6;c.beginPath();c.moveTo(fex,fey);c.lineTo(rx,ry);c.stroke();
     c.strokeStyle=D(toneHex(shc,-.3));c.lineWidth=3.9;c.beginPath();c.moveTo(lerp(fex,fsx,.14),lerp(fey,fsy,.14));c.lineTo(fex,fey);c.stroke();c.restore();
-    c.fillStyle=D(toneHex(ANGLER_SKIN,-.22));c.beginPath();c.ellipse(rx,ry,1.9,1.6,.4,0,TAU);c.fill();
+    c.fillStyle=D(toneHex(SK,-.22));c.beginPath();c.ellipse(rx,ry,1.9,1.6,.4,0,TAU);c.fill();
     c.strokeStyle='rgba(70,35,25,.45)';c.lineWidth=.4;c.beginPath();c.moveTo(rx-.8,ry-1);c.lineTo(rx+.4,ry+.9);c.stroke();}
   // sleeve: tapered from a full shoulder to the rolled cuff, lit along the top, a fold at the inside of the elbow
   const nx=-(ey-sy),ny=ex-sx,nl=Math.hypot(nx,ny)||1,ux=nx/nl,uy=ny/nl;
@@ -11313,31 +11808,87 @@ function drawAnglerArm(c,ax,y,hx,hy,dk,lk,reel){const D=(col,k=.7)=>rgbStr(mix(c
   c.beginPath();c.arc(sx,sy,2.5,0,TAU);c.fill();
   if(sh.pat==='check'){c.save();c.beginPath();c.moveTo(sx-ux*2.5,sy-uy*2.5);c.lineTo(sx+ux*2.4,sy+uy*2.4);c.lineTo(ex+ux*1.8,ey+uy*1.8);c.lineTo(ex-ux*1.9,ey-uy*1.9);c.closePath();c.clip();
     c.fillStyle='rgba(15,8,8,.28)';for(let t=.15;t<1;t+=.35){const px=lerp(sx,ex,t),py=lerp(sy,ey,t);c.fillRect(px-3,py-.9,6,1.8);}c.restore();}
+  if(sh.pat==='camo'||sh.pat==='flowers'){c.save();c.beginPath();c.moveTo(sx-ux*2.5,sy-uy*2.5);c.lineTo(sx+ux*2.4,sy+uy*2.4);c.lineTo(ex+ux*1.8,ey+uy*1.8);c.lineTo(ex-ux*1.9,ey-uy*1.9);c.closePath();c.arc(sx,sy,2.5,0,TAU);c.clip();
+    for(const [t,o,k] of[[.12,-.8,0],[.45,.9,1],[.75,-.4,2]]){const px=lerp(sx,ex,t)+ux*o,py=lerp(sy,ey,t)+uy*o;
+      if(sh.pat==='camo'){c.fillStyle=['rgba(42,48,22,.7)','rgba(152,134,84,.55)','rgba(84,70,36,.6)'][k];c.beginPath();c.ellipse(px,py,2.2,1.2,.6+k,0,TAU);c.fill();}
+      else if(k<2){c.fillStyle=D('#fff0c8',.5);for(let q=0;q<5;q++){const a2=q*TAU/5;c.beginPath();c.arc(px+Math.cos(a2)*.8,py+Math.sin(a2)*.8,.55,0,TAU);c.fill();}c.fillStyle=D('#e8b040',.5);c.beginPath();c.arc(px,py,.35,0,TAU);c.fill();}}
+    c.restore();}
   c.strokeStyle=D(toneHex(shc,-.3));c.lineWidth=1;c.beginPath();c.moveTo(sx-ux*1.6,sy-uy*1.6+.6);c.lineTo(ex-ux*1.3,ey-uy*1.3);c.stroke();
   c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=.8;c.beginPath();c.moveTo(sx+ux*1.6,sy+uy*1.6);c.lineTo(ex+ux*1.1,ey+uy*1.1);c.stroke();
   c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.45;c.beginPath();c.moveTo(lerp(sx,ex,.7)-ux,lerp(sy,ey,.7)-uy);c.quadraticCurveTo(lerp(sx,ex,.82),lerp(sy,ey,.82)+.4,lerp(sx,ex,.9)+ux*.6,lerp(sy,ey,.9)+uy*.6);c.stroke();
   // forearm: skin, a little thicker at the elbow, with the shadow side underneath
-  c.strokeStyle=D(toneHex(ANGLER_SKIN,-.12));c.lineWidth=3;c.beginPath();c.moveTo(ex,ey);c.lineTo(hx,hy);c.stroke();
-  c.strokeStyle=D(ANGLER_SKIN);c.lineWidth=1.6;c.beginPath();c.moveTo(ex+.3,ey-.6);c.lineTo(hx+.2,hy-.7);c.stroke();
+  c.strokeStyle=D(toneHex(SK,-.12));c.lineWidth=3;c.beginPath();c.moveTo(ex,ey);c.lineTo(hx,hy);c.stroke();
+  c.strokeStyle=D(SK);c.lineWidth=1.6;c.beginPath();c.moveTo(ex+.3,ey-.6);c.lineTo(hx+.2,hy-.7);c.stroke();
   c.strokeStyle=D(toneHex(shc,-.12));c.lineWidth=4.2;c.beginPath();c.moveTo(lerp(ex,sx,.16),lerp(ey,sy,.16));c.lineTo(ex,ey);c.stroke();  // rolled cuff
   c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.4;c.beginPath();c.moveTo(lerp(ex,sx,.08)-ux*2,lerp(ey,sy,.08)-uy*2);c.lineTo(lerp(ex,sx,.08)+ux*2,lerp(ey,sy,.08)+uy*2);c.stroke();
   // hand: a fist round the grip, knuckles toward us, thumb laid along the top
-  c.fillStyle=D(toneHex(ANGLER_SKIN,-.06));c.beginPath();c.ellipse(hx,hy,2.4,2,.6,0,TAU);c.fill();
-  c.fillStyle=D(toneHex(ANGLER_SKIN,.08));c.beginPath();c.ellipse(hx+.9,hy-1.2,1.4,.7,-.9,0,TAU);c.fill();
+  c.fillStyle=D(toneHex(SK,-.06));c.beginPath();c.ellipse(hx,hy,2.4,2,.6,0,TAU);c.fill();
+  c.fillStyle=D(toneHex(SK,.08));c.beginPath();c.ellipse(hx+.9,hy-1.2,1.4,.7,-.9,0,TAU);c.fill();
   c.strokeStyle='rgba(90,50,40,.45)';c.lineWidth=.4;c.beginPath();for(let i=0;i<3;i++){c.moveTo(hx-1.4+i*.9,hy+.2+i*.5);c.lineTo(hx-.9+i*.9,hy+1.2+i*.5);}c.stroke();
   c.lineCap='butt';c.lineJoin='miter';}
-function drawHat(c,id,ax,y,D){const col=D(LOOKS.hat[id].col),dark='rgba(0,0,0,.3)';c.fillStyle=col;
+function drawHat(c,id,ax,y,D){if(id==='bare')return;const col=D(LOOKS.hat[id].col),dark='rgba(0,0,0,.3)';c.fillStyle=col;
   const poly=pts=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill();};
-  if(id==='cap'){c.beginPath();c.ellipse(ax,y-42,6.6,5.4,0,Math.PI,0);c.fill();c.fillRect(ax+2,y-43,10,2.2);c.fillStyle=dark;c.fillRect(ax+2,y-41.6,10,.8);}
-  else if(id==='bucket'||id==='lucky'||id==='flyhat'){poly([ax-5,y-49,ax+5,y-49,ax+6.5,y-43,ax+9.5,y-40,ax-9.5,y-40,ax-6.5,y-43]);c.fillStyle=dark;c.fillRect(ax-6.5,y-44,13,1.4);
-    if(id==='lucky'){c.fillStyle=D('#d8382a');c.beginPath();c.arc(ax-3.5,y-46.5,1.7,Math.PI,0);c.fill();c.fillStyle=D('#ffffff');c.beginPath();c.arc(ax-3.5,y-46.5,1.7,0,Math.PI);c.fill();
-      c.fillStyle=D('#e8c040');c.beginPath();c.ellipse(ax+2.5,y-46.5,1.3,2.2,.4,0,TAU);c.fill();c.strokeStyle=D('#9aa3a8');c.lineWidth=.7;c.beginPath();c.arc(ax+5.5,y-44,1.4,0,Math.PI);c.stroke();}
-    if(id==='flyhat'){for(const [dx,cl] of [[-4,'#c9a46a'],[-1,'#e8d03a'],[2.5,'#8a5a32'],[5,'#d8463a']]){c.fillStyle=D(cl);c.beginPath();c.ellipse(ax+dx,y-44.6,1.2,.8,-.5,0,TAU);c.fill();}}}
-  else if(id==='beanie'){c.beginPath();c.ellipse(ax,y-41,6.9,7,0,Math.PI,0);c.fill();c.fillStyle=dark;c.fillRect(ax-7,y-43.5,14,3);c.fillStyle=D('#f4e6c8');c.beginPath();c.arc(ax,y-48.5,2.4,0,TAU);c.fill();}
-  else if(id==='tweed'){c.beginPath();c.ellipse(ax-.5,y-42.5,7,3.6,0,Math.PI,0);c.fill();poly([ax+1,y-44.5,ax+11,y-43,ax+10.5,y-41.6,ax+1,y-42]);c.fillStyle=dark;c.fillRect(ax-7,y-43,14,.9);}
-  else if(id==='cowboy'||id==='legendhat'){c.beginPath();c.moveTo(ax-5,y-42.5);c.lineTo(ax-5.6,y-50);c.quadraticCurveTo(ax,y-47,ax+5.6,y-50);c.lineTo(ax+5,y-42.5);c.closePath();c.fill();
-    c.beginPath();c.moveTo(ax-12,y-45);c.quadraticCurveTo(ax-8,y-41.5,ax,y-42);c.quadraticCurveTo(ax+8,y-41.5,ax+12,y-45);c.quadraticCurveTo(ax+8,y-39.5,ax,y-40);c.quadraticCurveTo(ax-8,y-39.5,ax-12,y-45);c.fill();
-    c.fillStyle=id==='legendhat'?D('#e0b030'):dark;c.fillRect(ax-5.2,y-44,10.4,1.4);}
+  // shapes in head coordinates (x from the head's centre, y up from the feet), smooth through points, [x,y,1] a corner
+  const R=P=>P.map(p=>[ax+p[0],y+p[1],p[2]]);const sh=(P,f)=>{GA.path(c,R(P));c.fillStyle=f;c.fill();};
+  const lit=(P,base,k=.22)=>{const g=c.createLinearGradient(ax+7,y-49,ax-7,y-40);g.addColorStop(0,D(toneHex(base,k)));g.addColorStop(.55,D(base));g.addColorStop(1,D(toneHex(base,-.3)));sh(P,g);};
+  const inside=(P,fn)=>{c.save();GA.path(c,R(P));c.clip();fn();c.restore();};
+  const base=LOOKS.hat[id].col;
+  if(id==='cap'){// ball cap: a six-panel crown hugging the head, lower at the back, a curved bill, a button on top
+    const crown=[[-6.2,-39.8,1],[-6.5,-43.2],[-4.2,-46.4],[.2,-47.1],[4.2,-45.8],[5.9,-42.6],[5.8,-41.4,1],[0,-41.6],[-4,-40.8]];
+    lit(crown,base);inside(crown,()=>{c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=.35;c.beginPath();c.moveTo(ax+.2,y-47);c.quadraticCurveTo(ax+3.4,y-44.6,ax+4.8,y-41.4);c.moveTo(ax+.2,y-47);c.quadraticCurveTo(ax-2.6,y-44.4,ax-3.4,y-40.8);c.stroke();
+      c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(ax-4.8,y-41.4,1.4,.7,-.4,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.ellipse(ax+1.8,y-45.6,2.6,1,-.35,0,TAU);c.fill();});  // panel seams, the strap opening, sheen
+    c.fillStyle=D(toneHex(base,-.1));c.beginPath();c.ellipse(ax+.2,y-47.1,.8,.42,0,0,TAU);c.fill();  // button
+    sh([[4.4,-43,1],[8,-43.3],[11,-42.6],[12,-41.6],[11.6,-41.1],[8.4,-41.4],[4.6,-41.2,1]],D(toneHex(base,.05)));  // bill, curved down at the front
+    sh([[4.6,-41.3,1],[8.4,-41.4],[11.6,-41.1],[11.8,-40.8],[11,-40.4],[8,-40.6],[4.6,-40.6,1]],D(toneHex(base,-.45)));  // its underside
+    c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=.3;c.setLineDash([.5,.4]);c.beginPath();c.moveTo(ax+5.2,y-42.2);c.quadraticCurveTo(ax+8.6,y-42.4,ax+11.4,y-41.6);c.stroke();c.setLineDash([]);return;}
+  if(id==='bucket'||id==='lucky'||id==='flyhat'){// bucket hat: a soft crown, the brim sloping down all round with rows of stitching
+    const brim=[[-9.8,-39.6,1],[-6.4,-42.8],[0,-43.4],[6.6,-42.8],[10,-39.6,1],[6,-39.8],[0,-40.2],[-6,-39.8]],crown=[[-5.8,-42.6,1],[-5.6,-46.4],[-3.8,-48.4],[0,-48.7],[3.8,-48.3],[5.6,-46.4],[5.9,-42.6,1]];
+    lit(brim,base,.1);inside(brim,()=>{c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=.3;for(const k of[.35,.65]){c.beginPath();c.moveTo(ax-6.4-k*3.2,y-42.6+k*2.8);c.quadraticCurveTo(ax,y-43.6+k*3.1,ax+6.6+k*3.2,y-42.6+k*2.8);c.stroke();}
+      c.fillStyle='rgba(0,0,0,.2)';c.fillRect(ax-11,y-40.4,22,1);});
+    lit(crown,base);inside(crown,()=>{c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.ellipse(ax+2.4,y-47,2.6,1,-.2,0,TAU);c.fill();c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=.3;c.beginPath();c.moveTo(ax-.4,y-48.6);c.quadraticCurveTo(ax-.8,y-45.6,ax-.6,y-43);c.stroke();});
+    c.fillStyle=D(toneHex(base,-.35));c.beginPath();c.moveTo(ax-5.9,y-44.4);c.quadraticCurveTo(ax,y-45.2,ax+5.9,y-44.4);c.lineTo(ax+6,y-43);c.quadraticCurveTo(ax,y-43.6,ax-6,y-43);c.closePath();c.fill();  // band
+    c.fillStyle='rgba(220,220,210,.7)';for(const dx of[-4.2,4.4]){c.beginPath();c.arc(ax+dx,y-46.4,.35,0,TAU);c.fill();}  // vent eyelets
+    if(id==='lucky'){// old lures hooked into the crown: a red-and-white bobber, a gold spoon, a spinner blade
+      c.fillStyle=D('#d8382a');c.beginPath();c.arc(ax-3.2,y-46.4,1.5,Math.PI,0);c.fill();c.fillStyle=D('#f4f2ec');c.beginPath();c.arc(ax-3.2,y-46.4,1.5,0,Math.PI);c.fill();c.fillStyle=D('#2a2a2a');c.fillRect(ax-3.35,y-48.4,.3,.7);
+      c.fillStyle=D('#e8c040');c.beginPath();c.ellipse(ax+1.6,y-46.6,1,1.9,.45,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(ax+1.3,y-47.2,.35,.8,.45,0,TAU);c.fill();
+      c.fillStyle=D('#b8c0c6');c.beginPath();c.ellipse(ax+4.4,y-45.6,.7,1.2,-.5,0,TAU);c.fill();c.strokeStyle=D('#8a9096');c.lineWidth=.3;c.beginPath();c.moveTo(ax+4.4,y-46.8);c.lineTo(ax+4.9,y-44.2);c.stroke();}
+    if(id==='flyhat'){// flies hooked into the band
+      for(const [dx,cl,hk] of [[-4,'#c9a46a','#5a4a36'],[-1.3,'#e8d03a','#8a3a2a'],[1.6,'#8a5a32','#2a2a2a'],[4.3,'#d8463a','#e8e0d0']]){c.fillStyle=D(cl);c.beginPath();c.ellipse(ax+dx,y-44.2,1.1,.7,-.5,0,TAU);c.fill();
+        c.strokeStyle=D(hk);c.lineWidth=.3;c.beginPath();c.moveTo(ax+dx-.9,y-44.7);c.lineTo(ax+dx-1.6,y-45.6);c.stroke();c.fillStyle=D(hk);c.beginPath();c.arc(ax+dx+.9,y-44,.3,0,TAU);c.fill();}}
+    return;}
+  if(id==='beanie'){// knit watch cap: ribbed, a folded cuff over the ears, a pom-pom on top
+    const body=[[-6.3,-40,1],[-6.6,-43.6],[-4.8,-46.8],[-.6,-48],[3.6,-47.2],[5.9,-44.4],[6.1,-41.6,1],[0,-41.9]];
+    lit(body,base);inside(body,()=>{c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.35;for(let i=-6;i<=6;i+=1.1){c.beginPath();c.moveTo(ax+i*.6-1,y-47.6);c.quadraticCurveTo(ax+i*.9,y-45,ax+i,y-42);c.stroke();}});
+    const cuff=[[-6.5,-43.2,1],[0,-44.4],[6.2,-43.9,1],[6.3,-41.3,1],[0,-41.6],[-6.4,-39.9,1]];lit(cuff,toneHex(base,-.12));
+    inside(cuff,()=>{c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.4;for(let i=-6.2;i<=6.2;i+=.75){c.beginPath();c.moveTo(ax+i,y-44.4);c.lineTo(ax+i,y-39.8);c.stroke();}c.fillStyle='rgba(0,0,0,.15)';c.fillRect(ax-7,y-41.4,14,1.6);});
+    for(const [dx,dy,r,k] of[[-.6,-49.4,1.9,0],[-1.6,-49.9,1.2,.1],[.4,-50.1,1.2,.15],[-.6,-50.6,1.1,.25],[-1.4,-48.8,1,-.15],[.5,-48.9,1.1,-.1]]){c.fillStyle=D(toneHex('#f4e6c8',k));c.beginPath();c.arc(ax+dx,y+dy,r,0,TAU);c.fill();}
+    return;}
+  if(id==='tweed'){// flat cap: a low crown pulled forward over a short stiff brim, in herringbone tweed
+    const capP=[[-6.3,-40.4,1],[-6.6,-43.4],[-4.4,-45.4],[1.4,-45.8],[6.4,-44.6],[9.8,-43],[10.2,-42.2,1],[6,-41.9],[0,-41.5]];
+    lit(capP,base);inside(capP,()=>{c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.3;for(let i=-8;i<12;i+=1.1){c.beginPath();c.moveTo(ax+i,y-46);c.lineTo(ax+i+.7,y-44.6);c.lineTo(ax+i,y-43.2);c.lineTo(ax+i+.7,y-41.8);c.lineTo(ax+i,y-40.4);c.stroke();}
+      c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.moveTo(ax+4,y-42.2);c.quadraticCurveTo(ax+7,y-42.6,ax+10.2,y-42.2);c.lineTo(ax+10,y-41.6);c.lineTo(ax+4,y-41.6);c.fill();
+      c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.ellipse(ax+1,y-45,3.6,.7,-.08,0,TAU);c.fill();});
+    c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.35;c.beginPath();c.moveTo(ax+4.2,y-44.8);c.quadraticCurveTo(ax+5,y-43.4,ax+4.6,y-42.1);c.stroke();return;}  // the seam where the top snaps to the brim
+  if(id==='skipper'){// captain's cap: a white top wider than the band, a black band and a shiny black visor with gold braid
+    sh([[-6.1,-41.2,1],[-6.3,-44.2,1],[6.2,-44.6,1],[6,-41.7,1]],D('#1d2328'));
+    const top=[[-6.4,-44,1],[-8,-47.6],[-6,-49.2],[2,-49.6],[7.6,-48.6],[6.6,-44.4,1]];lit(top,base,.04);
+    inside(top,()=>{c.fillStyle='rgba(0,0,0,.12)';c.fillRect(ax-9,y-45.6,18,1.6);c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.ellipse(ax+1.4,y-48.6,4,.6,-.05,0,TAU);c.fill();});
+    sh([[4.8,-42,1],[8.4,-41.8],[11,-40.6],[11.2,-40.1,1],[7.8,-40.6],[4.8,-41,1]],D('#121518'));c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(ax+8,y-41.4,1.6,.3,.2,0,TAU);c.fill();
+    c.strokeStyle=D('#e0b030');c.lineWidth=.5;c.beginPath();c.moveTo(ax-5.8,y-42.4);c.quadraticCurveTo(ax,y-42.2,ax+6,y-42.7);c.stroke();
+    c.fillStyle=D('#e0b030');c.beginPath();c.ellipse(ax+2.6,y-46.4,1.3,1,0,0,TAU);c.fill();c.fillStyle=D('#2a4a7a');c.beginPath();c.ellipse(ax+2.6,y-46.4,.6,.5,0,0,TAU);c.fill();return;}
+  if(id==='cowboy'||id==='legendhat'){// cattleman: a tall crown with a centre crease and pinched front, a brim curled up at the sides
+    const brim=[[-12.2,-44.4,1],[-8.4,-42.4],[0,-42.6],[8.4,-42.4],[12.2,-44.4,1],[9,-40.6],[0,-40.2],[-9,-40.6]];lit(brim,base,.12);
+    inside(brim,()=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.moveTo(ax-12,y-41.4);c.quadraticCurveTo(ax,y-39.4,ax+12,y-41.4);c.lineTo(ax+12,y-39);c.lineTo(ax-12,y-39);c.fill();});
+    const crown=[[-5.4,-42.8,1],[-6,-47.4],[-5.2,-50.4],[-2.4,-49.4],[0,-48.6],[2.4,-49.6],[5.2,-50.6],[6,-47.4],[5.5,-42.8,1]];lit(crown,base);
+    inside(crown,()=>{c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.4;c.beginPath();c.moveTo(ax+.1,y-48.6);c.quadraticCurveTo(ax+.4,y-46.6,ax,y-45.4);c.stroke();c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.ellipse(ax+3.4,y-48.2,1.4,1.8,.2,0,TAU);c.fill();});
+    c.fillStyle=id==='legendhat'?D('#e0b030'):D(toneHex(base,-.45));c.beginPath();c.moveTo(ax-5.6,y-44.6);c.quadraticCurveTo(ax,y-45.2,ax+5.7,y-44.6);c.lineTo(ax+5.6,y-43.2);c.quadraticCurveTo(ax,y-43.8,ax-5.5,y-43.2);c.closePath();c.fill();
+    if(id==='legendhat'){c.fillStyle='rgba(255,250,210,.6)';c.fillRect(ax-1,y-44.6,2,1.2);}return;}
+  if(id==='guidehat'){// guide's wide-brim: faded canvas, a flat crown, a wide stiff brim, a leather band with a chin cord
+    const brim=[[-11.4,-41,1],[-7,-42.8],[0,-42.9],[7,-42.8],[11.6,-41,1],[7,-39.8],[0,-40],[-7,-39.8]],crown=[[-5.8,-42.6,1],[-6,-47],[-3.6,-48.2],[0,-47.8],[3.8,-48.3],[6.1,-47],[6,-42.6,1]];
+    lit(brim,base,.12);lit(crown,base);inside(crown,()=>{c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.ellipse(ax+2.6,y-46.6,2,1,0,0,TAU);c.fill();c.fillStyle='rgba(120,100,60,.2)';c.beginPath();c.ellipse(ax-3,y-44.4,2.4,1.2,0,0,TAU);c.fill();});
+    inside(brim,()=>{c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.3;c.beginPath();c.moveTo(ax-10,y-40.8);c.quadraticCurveTo(ax,y-42.4,ax+10,y-40.8);c.stroke();});
+    c.fillStyle=D('#5a3e24');c.beginPath();c.moveTo(ax-6,y-44.2);c.quadraticCurveTo(ax,y-44.8,ax+6,y-44.2);c.lineTo(ax+6,y-42.8);c.quadraticCurveTo(ax,y-43.4,ax-6,y-42.8);c.closePath();c.fill();
+    c.strokeStyle=D('#3a2a1a');c.lineWidth=.3;c.beginPath();c.moveTo(ax-5.8,y-41);c.quadraticCurveTo(ax-4,y-35,ax+2,y-32.6);c.stroke();return;}
   else if(id==='pilgrim'){// capotain: tall crown narrowing a little to a flat top, a flat brim, a band with a square buckle
     c.beginPath();c.moveTo(ax-11.5,y-41.2);c.quadraticCurveTo(ax,y-43.4,ax+11.5,y-41.2);c.quadraticCurveTo(ax,y-39.2,ax-11.5,y-41.2);c.closePath();c.fill();
     poly([ax-6.4,y-42,ax-5.3,y-52.5,ax+5.3,y-52.5,ax+6.4,y-42]);c.beginPath();c.ellipse(ax,y-52.5,5.3,1.3,0,0,TAU);c.fill();
@@ -11355,33 +11906,29 @@ function drawHat(c,id,ax,y,D){const col=D(LOOKS.hat[id].col),dark='rgba(0,0,0,.3
     c.fillStyle=D('#5a2e18');c.beginPath();c.moveTo(ax-6.3,y-43.9);c.quadraticCurveTo(ax,y-43,ax+6.3,y-43.9);c.lineTo(ax+6.2,y-42.4);c.quadraticCurveTo(ax,y-41.6,ax-6.2,y-42.4);c.closePath();c.fill();  // band
     c.strokeStyle='rgba(120,70,20,.5)';c.lineWidth=.4;brim();c.stroke();}}
 function lookIcon(slot,id){const c=document.createElement('canvas');c.width=c.height=80;const x=c.getContext('2d');
-  if(slot==='rod'){// a close look at the rod: the blank in its finish, thread wraps at the guides, cork grip and reel
-    const col=LOOKS.rod[id].col||curSetup().rod,a=-Math.PI*.28,p=t=>[10+t*64*Math.cos(a),66+t*64*Math.sin(a)];x.lineCap='round';
-    const [x0,y0]=p(0),[x1,y1]=p(1);x.strokeStyle=col;x.lineWidth=7;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
-    x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.6;x.beginPath();x.moveTo(...p(.3).map((v,i)=>v-(i?1.2:0)));x.lineTo(...p(.97).map((v,i)=>v-(i?1.2:0)));x.stroke();
-    if(id==='bamboo'||id==='cane'){x.lineCap='butt';x.strokeStyle='rgba(90,55,20,.7)';x.lineWidth=8;for(const t of [.4,.58,.74,.88]){const [px,py]=p(t);x.beginPath();x.moveTo(px-1.2*Math.cos(a),py-1.2*Math.sin(a));x.lineTo(px+.6*Math.cos(a),py+.6*Math.sin(a));x.stroke();}}
-    if(id==='gold'){x.strokeStyle='rgba(255,250,210,.8)';x.lineWidth=1.3;x.beginPath();x.moveTo(...p(.35));x.lineTo(...p(.55));x.stroke();}
-    x.lineCap='butt';x.strokeStyle=id==='gold'?'#7a5a10':'#2a2420';x.lineWidth=8.5;for(const t of [.5,.68,.84,.96]){const [px,py]=p(t);x.beginPath();x.moveTo(px-.8*Math.cos(a),py-.8*Math.sin(a));x.lineTo(px+.8*Math.cos(a),py+.8*Math.sin(a));x.stroke();}
-    x.lineCap='round';x.strokeStyle='#b88a52';x.lineWidth=10;x.beginPath();x.moveTo(x0,y0);x.lineTo(...p(.22));x.stroke();
-    const [rx,ry]=p(.27);x.fillStyle='#c9cdd0';x.fillRect(rx-1,ry,2,5);x.beginPath();x.ellipse(rx,ry+8,5,3.4,0,0,TAU);x.fill();x.fillStyle='#8a9096';x.beginPath();x.ellipse(rx,ry+8,2,1.4,0,0,TAU);x.fill();
+  if(slot==='rod'){// a close look at the rod: grip, reel and the lower blank in its finish, running off the corner
+    const sid=G.sea?G.sea.rig:S.setup,su=curSetup(),a=-.72,hx=9,hy=19;x.scale(3.2,3.2);
+    drawRod(x,0,{rod:id},hx-8*Math.cos(a),hy-8*Math.sin(a),hx+30*Math.cos(a),hy+30*Math.sin(a),hx+60*Math.cos(a),hy+60*Math.sin(a),hx,hy,sid,su);
     return c;}
   const lk=Object.assign(look(),{[slot]:id});if(slot==='hat'){x.translate(40,150);x.scale(2.6,2.6);}else if(slot==='shirt'){x.translate(40,92);x.scale(2.1,2.1);}else{x.translate(30,74);x.scale(1.25,1.25);}
   drawAnglerBody(x,0,0,0,lk,false);
   drawAnglerArm(x,0,0,10,-22,0,lk);
-  if(slot==='rod'){x.strokeStyle=LOOKS.rod[id].col||curSetup().rod;x.lineWidth=2.4;x.beginPath();x.moveTo(6,-18);x.lineTo(30,-56);x.stroke();}
-  return c;}
+    return c;}
+// The Outfitter only sells what you don't have yet. Anything you own (bought, earned, a gift, or the free starters)
+// lives in your wardrobe on the angler screen, which is where you change what you wear.
 function renderOutfit(box,row,pill,buyHtml){
-  const done=(S.quests&&S.quests.total)||0,cur=look();
+  const done=(S.quests&&S.quests.total)||0,top=document.createElement('div');top.className='panel outfit-top';
+  top.innerHTML='<span>Change what your angler wears from your wardrobe.</span>';const wb=document.createElement('button');wb.className='btn small';wb.type='button';wb.textContent='Wardrobe';
+  wb.onclick=()=>{SFX.ui();openMaker(null);};top.append(wb);box.append(top);
   for(const [slot,label] of [['hat','Hats'],['shirt','Shirts'],['rod','Rod finish']]){
+    const left=Object.entries(LOOKS[slot]).filter(([id,it])=>!ownsLook(slot,id)&&!it.gift);
     const h=document.createElement('div');h.className='label shop-sub';h.textContent=label;box.append(h);
-    for(const [id,it] of Object.entries(LOOKS[slot])){let a;if(it.gift&&!ownsLook(slot,id))continue;
-      const isRod=slot==='rod';
-      if(cur[slot]===id)a=pill('on',isRod?'On your rods':'Wearing',()=>{},true);
-      else if(ownsLook(slot,id))a=pill('equip',isRod?'Apply':'Wear',()=>{S.look=Object.assign(look(),{[slot]:id});save();SFX.ui();renderShop();});
-      else if(it.quests&&done<it.quests)a=pill('buy',`${done}/${it.quests} quests`,()=>{},true);
+    if(!left.length){const p=document.createElement('p');p.className='outfit-none';p.textContent=`You own every ${label==='Rod finish'?'rod finish':label.toLowerCase().replace(/s$/,'')}.`;box.append(p);continue;}
+    for(const [id,it] of left){let a;
+      if(it.quests&&done<it.quests)a=pill('buy',`${done}/${it.quests} quests`,()=>{},true);
       else if(it.resp&&(S.respect||0)<rankNeed(it.resp))a=pill('buy',`Respect: ${it.resp}`,()=>{},true);
-      else a=pill('buy',buyHtml(it.price),()=>buy(()=>{S.owned['look_'+slot+'_'+id]=1;S.look=Object.assign(look(),{[slot]:id});},it.price,'look:'+slot+':'+id),S.coins<it.price);
-      row(lookIcon(slot,id),it.name,it.desc,it.gift?`${it.gift}`:it.quests?`Unlocks after ${it.quests} quests`:it.resp?`Earned at ${it.resp} respect`:'',[a]);}}}
+      else a=pill('buy',buyHtml(it.price),()=>buy(()=>{S.owned['look_'+slot+'_'+id]=1;S.look=Object.assign(look(),{[slot]:id});setTimeout(()=>toast(`Wearing the ${it.name}`,'It’s in your wardrobe now'),200);},it.price,'look:'+slot+':'+id),S.coins<it.price);
+      row(lookIcon(slot,id),it.name,it.desc,it.quests?`Unlocks after ${it.quests} quests`:it.resp?`Earned at ${it.resp} respect`:'',[a]);}}}
 
 document.querySelectorAll('.ver-tag').forEach(e=>e.textContent='Snag & Brag '+VERSION);
 
