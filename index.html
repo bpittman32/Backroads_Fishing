@@ -1334,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.32a';
+const VERSION='v1.33a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1918,7 +1918,7 @@ function bus(a){if(BUS.ctx===a)return BUS;BUS.ctx=a;
   // one echo per bus, so each slider turns its own echo down with it
   for(const [k,b] of [['verb',BUS.sfx],['verbA',BUS.amb]]){const cv=a.createConvolver();cv.buffer=ir;const vo=a.createGain();vo.gain.value=.55;cv.connect(vo);vo.connect(b);BUS[k]=cv;}
   return BUS;}
-function ambVol(){const v=S.settings.amb;return(v==null?(S.settings.sound===false?0:60):v)/100*.9;}
+function ambVol(){const v=S.settings.amb;return(v==null?(S.settings.sound===false?0:30):v)/100*.9;}
 // route a node to a bus, with some of it sent to the echo; pan -1..1 places it left or right
 function route(a,node,{wet=0,pan=0,to='sfx'}={}){const B=bus(a);let n=node;if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);n=p;}
   n.connect(B[to]);if(wet){const w=a.createGain();w.gain.value=wet;n.connect(w);w.connect(to==='sfx'?B.verb:B.verbA);}}
@@ -3574,8 +3574,11 @@ function updateFish(f,dt){
   if(eng){const an=f.aim||0,sn=Math.sin(an),cs=Math.cos(an),hh=f.L*(SHAPES[f.sp.shape]||{h:.2}).h*.3;let fl=Infinity;
     for(const u of [-.5,-.25,0,.25,.5]){const x=f.x+f.face*u*f.L*cs,m=u>.3?hh*.4:hh;fl=Math.min(fl,bottomAt(x)-m-u*f.L*sn);}
     f.y=clamp(f.y,SURF+2,Math.max(SURF+2,fl));}
-  else f.y=clamp(f.y,f.breath!=null?SURF+f.L*.12:f.crawl&&Math.abs(f.y-fishFloor(f,.45))<10?fishFloor(f,.45)-1:SURF+5+f.L*SHAPES[f.sp.shape].h*.4,Math.max(SURF+6,fishFloor(f,.45)-3));
-  pushFromBank(f);
+  // The bottom always wins: over a shelf too shallow for a big fish, the "stay under the surface" floor used to beat it
+  // and pushed the fish into the rock (a big tigerfish at Boyoma). Now it rides as high as it must and heads for deeper water.
+  else{const fl=fishFloor(f,.45),hi=Math.max(SURF+6,fl-3),lo=f.breath!=null?SURF+f.L*.12:f.crawl&&Math.abs(f.y-fl)<10?fl-1:SURF+5+f.L*SHAPES[f.sp.shape].h*.4;
+    f.y=clamp(f.y,Math.min(lo,hi),hi);if(lo>hi&&f.state!=='fight'){const d=bottomAt(f.x+f.L)>bottomAt(f.x-f.L)?1:-1;f.x+=d*20*dt;if(f.tx==null||Math.sign(f.tx-f.x)!==d)f.tx=f.x+d*60;}}
+  pushFromBank(f);if(!eng)f.y=Math.min(f.y,Math.max(SURF+6,fishFloor(f,.45)-3));  // pushing off the bank moves it sideways: settle it over the new spot
   // Riding up or down a steep bank shouldn't add speed: if following the bottom moved the fish farther than it swims,
   // pull the step back along its path and settle it on the bottom again.
   {const mx=(Math.hypot(f.vx,f.vy)+6)*dt*1.1,mvd=Math.hypot(f.x-x0,f.y-y0);if(mvd>mx&&mvd>.5){const kk=mx/mvd;f.x=x0+(f.x-x0)*kk;f.y=y0+(f.y-y0)*kk;
@@ -3989,7 +3992,8 @@ function updateFlock(dt){const F=G.flock;if(F){F.x+=F.dir*F.v*dt;F.t+=dt;if(F.ge
   // brown pelicans only on the Gulf; Hawaiʻi has none. Macaws only in the Amazon (the Congo has no macaws).
   if(LOC().salt){if(S.loc!=='pier'||Math.random()>dt/70)return;const dir=Math.random()<.5?1:-1,cnt=3+Math.floor(Math.random()*4),m=[];for(let i=0;i<cnt;i++)m.push({b:i*11+rand(-1,1),o:i*.9+rand(-.4,.4),ph:i*.7});
     G.flock={x:dir>0?-60:W+60,y:SURF*rand(.55,.78),dir,v:rand(16,22),t:0,m,pel:true};return;}
-  if(!geese&&S.loc!=='amazon')return;if(Math.random()>dt/(geese?100:120))return;
+  // geese pass over a southern bayou only now and then (a few winter there; most go farther)
+  if(!geese&&S.loc!=='amazon')return;if(Math.random()>dt/(geese?(S.loc==='bayou'?500:100):120))return;
   const dir=geese?(si===0?n:-n):(Math.random()<.5?1:-1),cnt=geese?7+Math.floor(Math.random()*10):2+Math.floor(Math.random()*2);
   const m=[];for(let i=0;i<cnt;i++){const side=i===0?0:(i%2?1:-1),rank=Math.ceil(i/2)+(Math.random()<.15?1:0);m.push({b:rank*7.5+rand(-1,1),o:side*rank*3.6+rand(-.6,.6),ph:Math.random()*6});}
   G.flock={x:dir>0?-60:W+60,y:SURF*rand(.12,.42),dir,v:geese?rand(20,28):rand(30,40),t:0,m,geese,col:geese?null:(Math.random()<.5?['#d8302a','#f2c53b']:['#2f7fd0','#f2c53b'])};}
@@ -11064,6 +11068,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.33", "Leaderboard fix", ["Personal bests reach the leaderboard again (any missed ones are sent on launch)", "Nature sounds start at 30% volume", "Geese only rarely fly over the bayou", "Fixed a big fish sometimes sinking into the riverbed at Boyoma Falls"]],
   ["v1.32", "Make your angler", ["Play as a fisherman or a fisherwoman", "Pick skin tone, hair, hair colour, facial hair and glasses", "New anglers make theirs after picking a name", "Tap your angler’s picture in the Angler Log to change it", "Clothes you own move to your wardrobe on the angler screen; the Outfitter sells only what you don’t have", "No Hat in the wardrobe, and the Polarized Shades are a choice of glasses", "Leaderboards show each angler as they made them", "Every hat redrawn to fit, the vest now shows the shirt under it, and fuller beards", "Rods redrawn with cork grips, guides, thread wraps and the right reel for each setup", "The cast net flies lower, swings back on the wind-up, and comes out of the water at your size, hanging from your hand", "The cast net’s lead line settles along the bottom, even on a slope", "New sounds for the cast, the lure landing, the reel, the drag, bites, hooksets, splashes and catches", "Every place has its own nature sounds: water, wind, birds, crickets, frogs, owls, loons, gulls and surf", "Geese honk as they fly over in spring and fall", "Sound effects and nature sounds each have their own volume slider in Settings", "Jumping fish tear out of the water and crash back in, louder for bigger fish"]],
   ["v1.31", "The Kaʻū Giant", ["The Kaʻū Giant turns up at night now; it almost never did", "Schools move on now and then, so new fish keep arriving", "The stats page lists the new flies"]],
   ["v1.30b", "Fixes", ["Bait left sitting on the bottom rarely snags now; snags come from reeling and current", "The moon no longer shows through Mauna Loa in fog"]],
