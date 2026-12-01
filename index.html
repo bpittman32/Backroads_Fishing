@@ -1334,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.33a';
+const VERSION='v1.34a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1873,7 +1873,9 @@ const KEY='mossback-pond-v1';
 const DEF=()=>({v:1,coins:60,yday:4,rod:'willow',reel:'tin',line:'l4',owned:{willow:1,tin:1,l4:1,h10:1,none:1},hook:'h10',sinker:'none',variant:{},xp:0,loc:'pond',unlocked:{},lures:{worm:-1,spinner:1},lure:'worm',log:{},minutes:360,weather:'clear',wtimer:220,luck:0,started:false,
   settings:{sound:true,lefty:false,hints:true,finder:true,units:'imperial'},stats:{caught:0,earned:0,released:0,snapped:0}});
 let S;
-function adopt(o){const d=DEF();S=Object.assign(d,o||{});S.settings=Object.assign(d.settings,(o&&o.settings)||{});S.stats=Object.assign(d.stats,(o&&o.stats)||{});S.owned=Object.assign(d.owned,(o&&o.owned)||{});S.lures=Object.assign({worm:-1},(o&&o.lures)||d.lures);if(!LURES[S.lure])S.lure='worm';if(o&&o.xp==null)S.xp=Math.round((S.stats.caught||0)*20);if(!S.setups){S.setups={medium:{owned:true,lvl:0}};S.setup='medium';if(o){let ref=0;const old={carbon:180,heart:750,swift:150,tourney:550,l8:80,l14:260,l25:650};for(const k in old)if(S.owned[k]){ref+=old[k];delete S.owned[k];}if(ref){S.coins+=ref;G.refundMsg=ref;}}}
+function adopt(o){const d=DEF();S=Object.assign(d,o||{});S.settings=Object.assign(d.settings,(o&&o.settings)||{});
+  // v1.34: the nature slider was rescaled (old 15% now reads 50%), so a saved setting keeps the same loudness
+  if(S.settings.amb!=null&&!S.settings.amb2){S.settings.amb=Math.min(100,Math.round(S.settings.amb/.3/5)*5);}S.settings.amb2=1;S.stats=Object.assign(d.stats,(o&&o.stats)||{});S.owned=Object.assign(d.owned,(o&&o.owned)||{});S.lures=Object.assign({worm:-1},(o&&o.lures)||d.lures);if(!LURES[S.lure])S.lure='worm';if(o&&o.xp==null)S.xp=Math.round((S.stats.caught||0)*20);if(!S.setups){S.setups={medium:{owned:true,lvl:0}};S.setup='medium';if(o){let ref=0;const old={carbon:180,heart:750,swift:150,tourney:550,l8:80,l14:260,l25:650};for(const k in old)if(S.owned[k]){ref+=old[k];delete S.owned[k];}if(ref){S.coins+=ref;G.refundMsg=ref;}}}
   if(!S.rig){S.rig={type:S.sinker==='egg'?'carolina':S.sinker==='split'?'split':'free'};if(S.owned.egg)S.owned.swivel=1;}
   if(!S.packs){S.packs={};for(const id of PACKED)if(S.owned[id])S.packs[id]=PACK;}}
 function load(){let o=null;try{const r=localStorage.getItem(KEY);if(r)o=JSON.parse(r);}catch(e){}adopt(o);S.dev=!!window.DEV_BUILD;if(S.bait)syncOwnBait(true);}
@@ -1916,9 +1918,12 @@ function bus(a){if(BUS.ctx===a)return BUS;BUS.ctx=a;
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const t=i/sr;d[i]=(Math.random()*2-1)*Math.exp(-t/.28)*(t<.012?0:1)*.6;}
     for(const [dt,g] of [[.045,.5],[.11,.32],[.19,.2]]){const k=Math.round((dt+ch*.007)*sr);for(let j=0;j<120;j++)d[k+j]+=(Math.random()*2-1)*g*Math.exp(-j/30);}}
   // one echo per bus, so each slider turns its own echo down with it
-  for(const [k,b] of [['verb',BUS.sfx],['verbA',BUS.amb]]){const cv=a.createConvolver();cv.buffer=ir;const vo=a.createGain();vo.gain.value=.55;cv.connect(vo);vo.connect(b);BUS[k]=cv;}
+  // nature gets its own echo: longer and denser, and the highs die away first, the way trees and banks soak them up
+  const lenA=Math.round(sr*2.2),irA=a.createBuffer(2,lenA,sr);for(let ch=0;ch<2;ch++){const d=irA.getChannelData(ch);let l=0;for(let i=0;i<lenA;i++){const t=i/sr,al=Math.max(.02,.9*Math.exp(-t/.35));l+=((Math.random()*2-1)-l)*al;d[i]=l*Math.exp(-t/.5)*(t<.008?0:1)*(1+1.5*al);}
+    for(const [dt,g] of [[.021,.35],[.047,.25],[.083,.18],[.131,.12]]){const k=Math.round((dt+ch*.004)*sr);for(let j=0;j<200;j++)d[k+j]+=(Math.random()*2-1)*g*Math.exp(-j/50);}}
+  for(const [k,b] of [['verb',BUS.sfx],['verbA',BUS.amb]]){const cv=a.createConvolver();cv.buffer=k==='verbA'?irA:ir;const vo=a.createGain();vo.gain.value=.55;cv.connect(vo);vo.connect(b);BUS[k]=cv;}
   return BUS;}
-function ambVol(){const v=S.settings.amb;return(v==null?(S.settings.sound===false?0:30):v)/100*.9;}
+function ambVol(){const v=S.settings.amb;return(v==null?(S.settings.sound===false?0:50):v)/100*.27;}  // 50% here = the old 15%
 // route a node to a bus, with some of it sent to the echo; pan -1..1 places it left or right
 function route(a,node,{wet=0,pan=0,to='sfx'}={}){const B=bus(a);let n=node;if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);n=p;}
   n.connect(B[to]);if(wet){const w=a.createGain();w.gain.value=wet;n.connect(w);w.connect(to==='sfx'?B.verb:B.verbA);}}
@@ -2029,11 +2034,11 @@ function reelWhirIdle(){if(WHIR&&WHIR.ctx===AC&&performance.now()-WHIR.on>90)WHI
 // day, crickets, frogs and owls at night, gulls on the coast, loons on the big lake. Birds sit left or right and at
 // different distances (farther is quieter and wetter). All synthesized; none of it is a recording.
 const AMBP={// beds 0..1, then who lives there by day and by night
-  pond:{lap:.5,wind:.2,cic:.6,day:['robin','robin','chickadee','redwing','redwing','cardinal','dove','crow','woodpecker'],night:['cricket','peeper','bullfrog','owl']},
-  creek:{flow:.6,wind:.15,cic:.4,day:['robin','chickadee','sparrow','cardinal','woodpecker'],night:['cricket','peeper','owl']},
-  lake:{lap:.55,wind:.35,cic:.3,day:['robin','chickadee','crow','sparrow','loon'],night:['cricket','loon','owl']},
-  bayou:{lap:.3,wind:.1,cic:1,day:['redwing','cardinal','dove','crow','woodpecker'],night:['cricket','bullfrog','greenfrog','owl']},
-  river:{lap:.35,roar:.25,wind:.25,cic:.6,day:['robin','cardinal','dove','crow','sparrow'],night:['cricket','bullfrog','owl']},
+  pond:{lap:.5,wind:.2,cic:.6,day:['robin','robin','chickadee','redwing','redwing','cardinal','dove','crow','woodpecker'],night:['cricket','peeper','toad','graytree','greenfrog','bullfrog','owl']},
+  creek:{flow:.6,wind:.15,cic:.4,day:['robin','chickadee','sparrow','cardinal','woodpecker'],night:['cricket','peeper','toad','graytree','greenfrog','owl']},
+  lake:{lap:.55,wind:.35,cic:.3,day:['robin','chickadee','crow','sparrow','loon'],night:['cricket','loon','toad','graytree','greenfrog','owl']},
+  bayou:{lap:.3,wind:.1,cic:1,day:['redwing','cardinal','dove','crow','woodpecker'],night:['cricket','bullfrog','greenfrog','graytree','owl']},
+  river:{lap:.35,roar:.25,wind:.25,cic:.6,day:['robin','cardinal','dove','crow','sparrow'],night:['cricket','bullfrog','toad','graytree','owl']},
   alpine:{lap:.35,wind:.6,cic:0,day:['sparrow','chickadee'],night:[]},
   amazon:{lap:.25,wind:.05,cic:1,jungle:true,day:['piha','oropendola','parrot'],night:['treefrog','cricket']},
   kenai:{roar:.6,wind:.3,cic:0,day:['gull','gull','gull','crow','crow','eagle'],night:[]},
@@ -2057,11 +2062,15 @@ function ambState(){const P=AMBP[S.loc]||AMBP.pond,E=sea(),dk=darkness(),h=skyHo
   return{P,warm,day,night,dawn,dusk,rain,snow,fog,
     lap:(P.lap||0)*(rain?1.15:1),wind:(P.wind||0)*(rain?1.5:snow?.6:1)*(fog?.5:1),flow:P.flow||0,roar:P.roar||0,surf:P.surf||0,
     cic:(P.cic||0)*day*(P.jungle?.7:smooth(.7,.95,E.temp))*(rain?.2:1)*(h>9&&h<18.5?1:.15),
-    birds:day*(.35+.65*warm*(P.jungle?1:Math.max(.25,E.temp)))*wx*(1+1.5*dawn)*(1+(E.spring||0)),
+    birds:day*(.35+.65*warm*(P.jungle?1:Math.max(.25,E.temp)))*wx*(1+.8*dawn)*(1+.5*(E.spring||0)),
     bugs:night*(P.jungle?1:clamp((E.temp-.5)/.3,0,1))*(snow?0:rain?.4:1),frogs:night*(P.jungle?1:smooth(.45,.7,E.temp))*(rain?1.4:1)*(snow?0:1),
     peep:night*(E.spring||0)*(snow?0:1)*(rain?1.4:1),loonT:Math.max(dawn,dusk,night*.6)};}
+// keep `n` individuals of one kind calling, each with its own place, distance, voice and pace
+function chorus(a,now,k,n,per,call,make){const L=(AMBI.ch=AMBI.ch||{})[k]=(AMBI.ch||{})[k]||[];while(L.length<n)L.push(Object.assign({next:now+rand(0,per()),pan:rand(-1,1),v:rand(.3,1)},make()));L.length=Math.min(L.length,n);
+  for(const c of L)if(c.next<now+.2){if(c.next<now)c.next=now+.05;call(c,c.next);c.next+=per();}}
 function ambTick(dt){const a=AC,off=a&&a.__off,want=G.mode==='play'&&!document.hidden&&ambVol()>0;
   AMBI.on=want;if(!a||(a.state!=='running'&&!off)){if(want)audioOn();return;}if(!AMBI.L||AMBI.L.ctx!==a){if(!want)return;AMBI.L=ambBuild(a);}
+  if(AMBI.loc!==S.loc){AMBI.loc=S.loc;AMBI.ch={};AMBI.crk=[];}  // a new place has its own animals
   const L=AMBI.L,B=bus(a),now=a.currentTime,st=want?ambState():null,set=(n,v,tc=.8)=>n.g.gain.setTargetAtTime(v,now,tc);
   B.amb.gain.setTargetAtTime(want?ambVol()*(G.paused?.35:1):0,now,want?.5:.15);if(!want)return;
   // lapping water rises and falls a little every half second; a small glug now and then
@@ -2083,13 +2092,18 @@ function ambTick(dt){const a=AC,off=a&&a.__off,want=G.mode==='play'&&!document.h
   if(st.rain&&!st.snow&&Math.random()<dt*35)nz(a,now+Math.random()*.05,.006,{v:rand(.01,.03),type:'highpass',f:rand(2500,6000),q:.8,att:.001,to:'amb',pan:rand(-1,1)});
   // living things
   const P=st.P;
-  if(st.birds>.02&&P.day.length&&Math.random()<dt*.3*st.birds){const k=P.day[Math.floor(Math.random()*P.day.length)];if(k!=='loon')CALLS[k](a,now+.05,rand(-.9,.9),rand(.35,1));}
+  if(st.birds>.02&&P.day.length&&Math.random()<dt*.16*st.birds){const k=P.day[Math.floor(Math.random()*P.day.length)];if(k!=='loon')CALLS[k](a,now+.05,rand(-.6,.6),rand(.22,.85));}
   if(P.day.includes('loon')||P.night.includes('loon'))if(Math.random()<dt*st.loonT/35)CALLS.loon(a,now+.05,rand(-.8,.8),rand(.5,1));
   if(P.night.includes('owl')&&Math.random()<dt*st.night/80*(st.rain?.3:1))CALLS.owl(a,now+.05,rand(-.8,.8),rand(.4,.9));
   if(P.night.includes('bullfrog')&&Math.random()<dt*st.frogs*smooth(.6,.8,sea().temp)/9)CALLS.bullfrog(a,now+.05,rand(-.7,.7),rand(.5,1));
-  if(P.night.includes('greenfrog')&&Math.random()<dt*st.frogs/6)CALLS.greenfrog(a,now+.05,rand(-.7,.7),rand(.5,1));
+  if(P.night.includes('greenfrog')&&Math.random()<dt*st.frogs*(S.loc==='bayou'?1:.45)*smooth(.55,.75,sea().temp)/6)CALLS.greenfrog(a,now+.05,rand(-.7,.7),rand(.5,1));
   if(P.night.includes('treefrog')&&Math.random()<dt*st.frogs*2)CALLS.treefrog(a,now+.02,rand(-1,1),rand(.3,1));
-  if(P.night.includes('peeper')&&Math.random()<dt*st.peep*14)CALLS.peeper(a,now+.02,rand(-1,1),rand(.3,1));
+  // Frog choruses are made of individuals: each peeper repeats its own peep at its own pitch about once a second;
+  // an American toad holds a long trill, then rests; a gray treefrog gives a short trill every several seconds.
+  const E2=sea(),sumr=smooth(.6,.8,E2.temp);
+  chorus(a,now,'peeper',P.night.includes('peeper')?Math.round(st.peep*9):0,()=>rand(.75,1.3),(c,x)=>CALLS.peeper(a,x,c.pan,c.v,c.f),()=>({f:rand(2650,3000)}));
+  chorus(a,now,'toad',P.night.includes('toad')?Math.round(Math.max(st.peep,st.frogs*(E2.spring||0))*2.4):0,()=>rand(14,34),(c,x)=>CALLS.toad(a,x,c.pan,c.v,c.f),()=>({f:rand(1550,1950)}));
+  chorus(a,now,'graytree',P.night.includes('graytree')?Math.round(st.frogs*sumr*3):0,()=>rand(5,14),(c,x)=>CALLS.graytree(a,x,c.pan,c.v,c.f),()=>({f:rand(1100,1400)}));
   // crickets: each one keeps its own steady beat, faster when it's warm (Dolbear's law)
   const nC=P.night.includes('cricket')?Math.round(st.bugs*5):0;while(AMBI.crk.length<nC)AMBI.crk.push({next:now+rand(0,1),f:rand(4200,4900),pan:rand(-1,1),v:rand(.3,1)});AMBI.crk.length=Math.min(AMBI.crk.length,nC);
   const per=60/(40+120*sea().temp);for(const c of AMBI.crk)if(c.next<now+.2){if(c.next<now)c.next=now+.05;CALLS.cricket(a,c.next,c.pan,c.v,c.f);c.next+=per*rand(.94,1.06);}}
@@ -2106,51 +2120,101 @@ function rasp(a,t,d,f,f2,v,pan,o={}){const n=a.createOscillator();n.type='sawtoo
   const am=a.createGain();am.gain.value=.65;const l=a.createOscillator();l.type='triangle';l.frequency.value=o.rough||50;const lg=a.createGain();lg.gain.value=.35;l.connect(lg);lg.connect(am.gain);
   const g=envG(a,t,v,.02,d*.4,d*.55);n.connect(am);am.connect(bp);bp.connect(lp);lp.connect(g);route(a,g,{to:'call',pan,wet:.25});n.start(t);l.start(t);n.stop(t+d+.1);l.stop(t+d+.1);
   nz(a,t,d*.9,{v:v*.35,type:'bandpass',f:(o.bp||1200)*1.3,q:2,att:.02,to:'call',pan,wet:.25});}
+// Frogs don't whistle: a call is a run of rapid pulses from the larynx, each ringing the vocal sac and throat at their
+// own pitches, with the pulse rate and loudness wavering a little from one to the next. This builds that sound sample by
+// sample: res = [pitch Hz, ring time s, level] per resonance; rate = pulses a second (gliding to rate2); jit/shim = how
+// much each pulse's timing and loudness wander; noise = breath in each pulse. A peeper is a voiced tone instead (tone).
+function frogCall(a,t,pan,v,o){const near=o.near??1,sr=a.sampleRate,n=Math.round(sr*o.dur),b=a.createBuffer(1,n,sr),d=b.getChannelData(0);
+  if(o.tone){let ph=0,am=1,amT=0;for(let i=0;i<n;i++){const u=i/n,f=o.tone[0]*Math.pow(o.tone[1]/o.tone[0],u);ph+=TAU*f/sr;if(i>=amT){am=1-o.shim*Math.random();amT=i+sr*rand(.012,.03);}
+      d[i]=(Math.sin(ph)+o.harm*Math.sin(2*ph+.4))*am+(Math.random()*2-1)*o.noise;}}
+  else{for(let p=0,k=0;p<n;k++){const u=p/n,rate=(o.rate2?o.rate+(o.rate2-o.rate)*u:o.rate)*(o.bend?o.bend(u):1),amp=(1-o.shim*Math.random())*(o.beat?1-o.beat*(.5+.5*Math.sin(u*o.dur*TAU*9)):1);
+      const bend=o.bend?o.bend(u):1;for(const [f,dec,lv] of o.res){const ph=Math.random()*TAU,m=Math.min(n-p,Math.round(dec*5*sr)),w=TAU*f*bend*(1+(Math.random()-.5)*.03)/sr;const on=sr*.0008;for(let i=0;i<m;i++)d[p+i]+=amp*lv*Math.min(1,i/on)*Math.exp(-i/(dec*sr))*Math.sin(ph+w*i);}
+      const m=Math.min(n-p,Math.round(.003*sr));for(let i=0;i<m;i++)d[p+i]+=amp*o.noise*(Math.random()*2-1)*(1-i/m);
+      p+=Math.max(1,Math.round(sr/rate*(1+(Math.random()-.5)*2*o.jit)));if(o.rate<=1)break;}}
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));const sc=pk?1/pk:1,at=Math.max(1,o.att*sr),rl=Math.max(1,o.rel*sr);
+  for(let i=0;i<n;i++)d[i]*=sc*Math.min(1,i/at,(n-i)/rl);
+  const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=v;const lp=Math.min(o.lp||16000,1600+14000*near*near);const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.6;s.connect(f);f.connect(g);route(a,g,{to:'call',pan,wet:(o.wet||.2)+.3*(1-near)});s.start(t);}
+// Birdsong, built sample by sample. A real song isn't a clean electronic tone: each note slides along its own pitch
+// curve, wavers (fm), carries a few overtones (h), sometimes buzzes (buzz: a fast rattle in its loudness), and has a
+// breath of noise; the pitch also drifts a little at random. notes = [start s, length s, pitch(u 0..1) Hz, opts].
+// Far birds (small v) lose their high end and get more echo, the same as far frogs.
+function birdSong(a,t,pan,v,gain,notes,o={}){const sr=a.sampleRate,end=Math.max(...notes.map(n=>n[0]+n[1]))+.03,n=Math.round(sr*end),b=a.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(const [t0,dur,fq,q={}] of notes){const i0=Math.round(t0*sr),m=Math.min(n-i0,Math.round(dur*sr)),h=q.h||[],[fr,fd]=q.fm||[0,0],bz=q.buzz||0,nz=q.noise||0,lv=q.lv??1,at=Math.max(1,(q.att??.012)*sr),rl=Math.max(1,(q.rel??.025)*sr);
+    // a living voice never holds still: a few quick random inflections in pitch, a flutter in loudness, and (in thrushes,
+    // cardinals and the like) a faint second voice from the other side of the syrinx following its own line
+    const sk=rand(-.35,.35),lvn=rand(.85,1.1),hin=rand(2.5,6),inf=[0,1,2].map(()=>[rand(12,55),rand(.004,.02)*(q.wild??1),Math.random()*TAU]),fl=[rand(25,70),rand(.08,.25),Math.random()*TAU],v2=q.v2||0,r2=rand(1.25,1.5);
+    let ph=0,ph2=0,drift=0,fp=Math.random()*TAU,bp=Math.random()*TAU,bzr=rand(90,140),nl=0,nb=0;const hs=1+h.reduce((p,c)=>p+c,0)*.5;
+    for(let i=0;i<m;i++){const u=i/m,tt=i/sr;drift+=(Math.random()-.5)*.0009;drift*=.998;let w=drift+(fd?fd*Math.sin(TAU*fr*tt+fp):0);for(const [r,dd,p0] of inf)w+=dd*Math.sin(TAU*r*tt+p0)*Math.sin(Math.PI*u);
+      const f=fq(u)*(1+w);ph+=TAU*f/sr;let y=Math.sin(ph),hh=0;for(let k=0;k<h.length;k++)hh+=h[k]*Math.sin((k+2)*ph+k);y=(y+hh*Math.min(1,u*hin))/hs;  // overtones bloom a moment after the note starts
+      if(v2){ph2+=TAU*f*(r2+.08*Math.sin(TAU*7*tt))/sr;y+=v2*Math.sin(ph2)*Math.sin(Math.PI*u);}
+      y*=1-fl[1]*(.5+.5*Math.sin(TAU*fl[0]*tt+fl[2]));
+      if(bz)y*=1-bz*(.5+.5*Math.sin(TAU*bzr*tt+bp));
+      if(nz){const al=1-Math.exp(-TAU*f*1.6/sr),wn=Math.random()*2-1;nl+=(wn-nl)*al;nb+=(nl-nb)*al;y+=nz*5*nb;}  // breath sits around the note's own pitch, not hiss
+      const e=Math.min(1,i/at,(m-i)/rl);d[i0+i]+=lv*lvn*(1+sk*(u-.5)*2)*y*e*e*(3-2*e);}}  // each note swells or fades a little its own way
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));if(pk)for(let i=0;i<n;i++)d[i]/=pk;
+  const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(o.lp||16000,2200+14000*v*v);f.Q.value=.6;const g=a.createGain();g.gain.value=gain*v*.3;
+  // the song also bounces off the water or ground a few milliseconds later, which colors it the way real outdoor sound is
+  const dl=a.createDelay(.05);dl.delayTime.value=rand(.002,.009);const dg=a.createGain();dg.gain.value=rand(.3,.55);
+  s.connect(f);f.connect(g);g.connect(dl);dl.connect(dg);const mix=a.createGain();g.connect(mix);dg.connect(mix);route(a,mix,{to:'call',pan,wet:(o.wet||.2)+.35*(1-v)});s.start(t);}
+// a smooth pitch curve through random points: the shape of a real syllable is never a straight slide
+function curve(pts){return u=>{const x=u*(pts.length-1),i=Math.min(pts.length-2,Math.floor(x)),k=x-i,c=(1-Math.cos(k*Math.PI))/2;return pts[i]*(1-c)+pts[i+1]*c;};}
 const CALLS={
-  // American robin: a run of clear caroling phrases, each a quick up-and-down whistle
-  robin(a,t,pan,v){const n=3+Math.floor(Math.random()*4);let x=t;for(let i=0;i<n;i++){const f=rand(2100,2900);os(a,x,.11,birdOpts(pan,v,{f,f2:f*rand(.8,1.25),v:.035*v,att:.02}));os(a,x+.13,.09,birdOpts(pan,v,{f:f*rand(.85,1.1),f2:f*rand(.9,1.2),v:.03*v,att:.015}));x+=rand(.32,.5);}},
-  // black-capped chickadee: "fee-bee", two pure whistles, the second lower
-  chickadee(a,t,pan,v){const f=rand(3800,4000);os(a,t,.26,birdOpts(pan,v,{f,f2:f*.99,v:.03*v,att:.03}));os(a,t+.34,.32,birdOpts(pan,v,{f:f*.88,f2:f*.86,v:.028*v,att:.03}));},
-  // red-winged blackbird: "konk-la-reee", two notes then a rattling trill
-  redwing(a,t,pan,v){os(a,t,.06,birdOpts(pan,v,{f:2000,f2:2300,v:.03*v,att:.01}));os(a,t+.1,.06,birdOpts(pan,v,{f:2700,f2:2500,v:.03*v,att:.01}));osAM(a,t+.2,.6,3300,38,.04*v,pan,{f2:3100,vv:v});},
-  // song sparrow: a few notes and a dry trill
-  sparrow(a,t,pan,v){let x=t;for(let i=0;i<3;i++){os(a,x,.07,birdOpts(pan,v,{f:rand(2600,3200),v:.028*v,att:.01}));x+=.13;}for(let i=0;i<7;i++){os(a,x,.03,birdOpts(pan,v,{f:4200,f2:3600,v:.022*v,att:.004}));x+=.045;}os(a,x+.05,.16,birdOpts(pan,v,{f:3400,f2:2600,v:.025*v,att:.01}));},
-  // northern cardinal: "birdy birdy birdy", slurred whistles falling
-  cardinal(a,t,pan,v){const n=4+Math.floor(Math.random()*3);for(let i=0;i<n;i++)os(a,t+i*.24,.18,birdOpts(pan,v,{f:4200,f2:1900,v:.035*v,att:.02}));},
-  // mourning dove: a soft, low "coo-OO-oo, oo, oo"
-  dove(a,t,pan,v){let x=t;for(const [f,f2,d] of [[480,560,.3],[560,520,.45],[500,470,.35],[470,460,.5],[470,450,.55]]){os(a,x,d,birdOpts(pan,v,{f,f2,v:.05*v,att:.08}));os(a,x,d,birdOpts(pan,v,{f:f*2,f2:f2*2,v:.008*v,att:.08}));x+=d+.12;}},
+  // American robin: "cheerily, cheer-up, cheerio": a few phrases of rich, slurred syllables, now and then a thin squeak
+  robin(a,t,pan,v){const N=[],base=rand(2200,2700);let x=0;const np=2+Math.floor(Math.random()*3),motif=[0,1,2].map(()=>[0,1,2,3].map(()=>base*rand(.78,1.35)));
+    for(let p=0;p<np;p++){const ns=2+Math.floor(Math.random()*3);for(let k=0;k<ns;k++){const d=rand(.1,.19),pts=motif[(p+k)%3].map(f=>f*rand(.95,1.05));
+        N.push([x,d,curve(pts),{h:[.12,.03],v2:rand(.1,.25),fm:[rand(30,55),.008],lv:rand(.7,1)}]);x+=d+rand(.03,.08);}
+      if(Math.random()<.35){N.push([x,.07,curve([5800,6600,5600,6200]),{h:[.05],fm:[rand(150,220),.05],lv:.28,wild:2}]);x+=.1;}x+=rand(.35,.6);}
+    birdSong(a,t,pan,v,.16,N);},
+  // black-capped chickadee: the clear whistled "fee-bee" (the second note lower, with a little hitch), or its
+  // "chick-a-dee-dee-dee" call, the dees harsh and buzzy
+  chickadee(a,t,pan,v){const f=rand(3800,4050);if(Math.random()<.6)birdSong(a,t,pan,v,.14,[[0,.3,u=>f*(1-.025*u),{h:[.03],att:.05,rel:.08,wild:.25}],[.36,.34,u=>f*.885*(1-.035*Math.sin(Math.min(1,u*4)*Math.PI)),{h:[.03],att:.04,rel:.1,wild:.25}]]);
+    else{const N=[[0,.05,u=>7000-3000*u,{h:[.2],lv:.7}],[.07,.045,u=>4600-400*u,{h:[.2],lv:.6}]];const nd=2+Math.floor(Math.random()*3);for(let k=0;k<nd;k++)N.push([.15+k*.15,.12,u=>1750-80*u,{h:[.9,.8,.6,.4,.25],buzz:.5,noise:.15,lv:.8}]);birdSong(a,t,pan,v,.14,N);}},
+  // red-winged blackbird: "konk-la-reeee": two quick throaty notes, then a long rattling trill
+  redwing(a,t,pan,v){birdSong(a,t,pan,v,.15,[[0,.08,u=>2000+700*u,{h:[.45,.15],lv:.8}],[.12,.06,u=>3000-200*u,{h:[.3],lv:.7}],[.22,rand(.7,1),u=>3500-500*u,{h:[.35,.1],fm:[rand(32,40),.22],buzz:.35,noise:.08,att:.04,rel:.15}]]);},
+  // song sparrow: three clear notes, a buzz, a quick tumble of chips and a low ending note
+  sparrow(a,t,pan,v){const b=rand(2900,3300),N=[];let x=0;for(let k=0;k<3;k++){N.push([x,.07,curve([b*.95,b*1.12,b*.98]),{h:[.08],v2:.1}]);x+=k?.12:.16;}
+    N.push([x,.3,u=>3800,{h:[.4,.2],fm:[90,.07],buzz:.4,lv:.7}]);x+=.36;for(let k=0;k<6;k++){N.push([x,.03,u=>5000-1400*u,{h:[.15],lv:.6}]);x+=.05;}N.push([x+.04,.2,curve([3000,2700,2850,2400]),{h:[.1]}]);birdSong(a,t,pan,v,.14,N);},
+  // northern cardinal: loud, rich slurred whistles falling from high to low, "cheer cheer cheer", sometimes a fast "chew-chew"
+  cardinal(a,t,pan,v){const N=[],n=4+Math.floor(Math.random()*3),hi=rand(4000,4500),lo=rand(1800,2200);for(let k=0;k<n;k++){const h1=hi*rand(.97,1.03);N.push([k*.26,.2,curve([h1,h1*.93,(h1+lo)/2*.95,lo*1.05,lo]),{h:[.1],v2:.12,fm:[25,.006]}]);}
+    if(Math.random()<.4)for(let k=0;k<5;k++)N.push([n*.26+.1+k*.11,.08,u=>3200-1200*u,{h:[.12],lv:.8}]);birdSong(a,t,pan,v,.18,N);},
+  // mourning dove: a soft, breathy, low "coo-OOO-oo, oo, oo"
+  dove(a,t,pan,v){const N=[];let x=0;for(const [d,f] of [[.4,u=>470+110*Math.sin(Math.PI*Math.min(1,u*1.3))],[.5,u=>560-40*u],[.35,u=>520-40*u],[.5,u=>470-15*u],[.55,u=>465-20*u]]){N.push([x,d,f,{h:[.25,.08],fm:[6,.01],noise:.25,att:.08,rel:.12}]);x+=d+(x?.12:.04);}birdSong(a,t,pan,v,.22,N,{lp:2600});},
   // American crow: a few harsh, raspy caws (rough noise with a growl in it, not a clean tone)
   crow(a,t,pan,v){const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const x=t+i*rand(.38,.5),d=rand(.2,.28);rasp(a,x,d,rand(560,640),rand(440,500),v*.05,pan,{lp:2600,bp:1250,rough:75});}},
   // Canada goose: a nasal "ah-HONK" whose pitch breaks upward in the middle
   goose(a,t,pan,v){const d=rand(.16,.24),f=rand(300,360);rasp(a,t,d,f,f*rand(1.55,1.75),v*.09,pan,{lp:2400,bp:1100,rough:40,brk:.35});},
   // a woodpecker drumming on a dead tree
   woodpecker(a,t,pan,v){const n=14+Math.floor(Math.random()*8);let x=t,gap=.045;for(let i=0;i<n;i++){nz(a,x,.02,birdOpts(pan,v,{v:.05*v*(1-i/n*.5),type:'bandpass',f:1300,q:4,att:.001}));x+=gap;gap*=1.01;}},
-  // common loon: the long, rising wail that carries across a lake
-  loon(a,t,pan,v){const n=a.createOscillator(),n2=a.createOscillator(),vib=a.createOscillator(),vg=a.createGain();vib.frequency.value=5.5;vg.gain.value=9;vib.connect(vg);vg.connect(n.frequency);
-    for(const [o,m] of [[n,1],[n2,2]]){o.frequency.setValueAtTime(680*m,t);o.frequency.exponentialRampToValueAtTime(1050*m,t+.9);o.frequency.setValueAtTime(1050*m,t+1.7);o.frequency.exponentialRampToValueAtTime(880*m,t+2.6);}
-    const g=envG(a,t,.05*v,.35,.6,1.7),g2=a.createGain();g2.gain.value=.12;n.connect(g);n2.connect(g2);g2.connect(g);route(a,g,{to:'call',pan,wet:.55});for(const o of[n,n2,vib]){o.start(t);o.stop(t+2.8);}},
-  // barred owl: "who cooks for you, who cooks for you-all"
-  owl(a,t,pan,v){let x=t;for(const [f,f2,d,g] of [[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[430,330,.45,1],[0,0,.45,0],[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[440,300,.7,1]]){if(f)os(a,x,d,birdOpts(pan,v,{f,f2,v:.05*v*g,att:.04,wet:.4}));x+=d+.08;}},
-  // bullfrog: a deep "jug-o-rum", three rough low pulses
-  bullfrog(a,t,pan,v){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;lp.Q.value=1.5;route(a,lp,{to:'call',pan,wet:.15});
-    for(let i=0;i<3;i++){const x=t+i*.75,n=a.createOscillator();n.type='sawtooth';n.frequency.setValueAtTime(125,x);n.frequency.linearRampToValueAtTime(112,x+.45);const am=a.createGain();am.gain.value=.5;const l=a.createOscillator();l.frequency.value=24;const lg=a.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
-      const g=envG(a,x,.09*v,.06,.12,.3);n.connect(am);am.connect(g);g.connect(lp);n.start(x);l.start(x);n.stop(x+.6);l.stop(x+.6);}},
-  // green frog: a single plucked "gunk", like a loose banjo string
-  greenfrog(a,t,pan,v){const s=a.createBufferSource();s.buffer=ksBuf(a,196,.4,.985);const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=800;const g=a.createGain();g.gain.value=.12*v;s.connect(fl);fl.connect(g);route(a,g,{to:'call',pan,wet:.15});s.start(t);},
-  // spring peeper: a short rising peep
-  peeper(a,t,pan,v){os(a,t,.1,{f:2700,f2:3150,v:.025*v,att:.01,to:'call',pan,wet:.15});},
-  // tropical tree frogs: little metallic pings and clicks
-  treefrog(a,t,pan,v){const n=1+Math.floor(Math.random()*3),f=rand(1900,3200);for(let i=0;i<n;i++)os(a,t+i*.11,.04,{f,f2:f*1.05,v:.025*v,att:.003,to:'call',pan,wet:.15});},
+  // common loon: the long, rising wail that carries across a lake: a slow climb, a wavering hold, a break down to a second note
+  loon(a,t,pan,v){birdSong(a,t,pan,v,.14,[[0,2.7,u=>u<.33?680+370*Math.pow(u/.33,.7):u<.66?1050:u<.7?1050-170*(u-.66)/.04:880,{h:[.35,.14],fm:[5.5,.012],noise:.03,att:.3,rel:.5}]],{wet:.55});},
+  // barred owl: "who cooks for you, who cooks for you-all", round breathy hoots, the last one wavering down
+  owl(a,t,pan,v){const N=[];let x=0;for(const [f,f2,d,g] of [[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[430,330,.45,1],[0,0,.45,0],[390,420,.18,.9],[420,400,.16,.8],[400,430,.2,.9],[440,290,.75,1]]){
+      if(f)N.push([x,d,u=>f+(f2-f)*u,{h:[.3,.12],noise:.2,fm:d>.6?[5,.04]:[0,0],att:.04,rel:.08,lv:g}]);x+=d+.08;}birdSong(a,t,pan,v,.2,N,{lp:2400,wet:.4});},
+  // American bullfrog: a deep, droning "jug-o-rum": a few long notes of rough, low pulses; each note starts brighter
+  // ("jug"), rises a little in pitch and settles ("o-rum"), with a slow throb through it
+  bullfrog(a,t,pan,v){const n=3+Math.floor(Math.random()*3),p0=rand(88,104),f0=rand(200,240);let x=t;for(let i=0;i<n;i++){const d=rand(.55,.8);
+    frogCall(a,x,pan,.22*v*(i?rand(.8,1):1),{near:v,dur:d,rate:p0*rand(.97,1.03),bend:u=>1+.06*Math.sin(Math.min(1,u*1.6)*Math.PI*.9)-.03*u,res:[[f0,.011,1],[rand(450,520),.005,.45],[rand(1200,1400),.0018,.2]],jit:.07,shim:.3,beat:.25,noise:.1,att:.09,rel:.22,wet:.22,lp:1700});x+=d+rand(.3,.45);}},
+  // green frog: an explosive low "gunk" that twangs down, like a loose banjo string; sometimes two or three, each softer
+  greenfrog(a,t,pan,v){const n=Math.random()<.5?1:2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)frogCall(a,t+i*rand(.45,.7),pan,.3*v*Math.pow(.75,i),{near:v,dur:rand(.09,.13),rate:rand(130,155),bend:u=>1-.12*u,res:[[rand(300,360),.01,1],[rand(700,820),.004,.5],[1900,.0012,.15]],jit:.06,shim:.15,noise:.06,att:.004,rel:.07,wet:.2,lp:2400});},
+  // spring peeper: a clear, rising peep, a little rough at the edges; each one keeps its own pitch
+  peeper(a,t,pan,v,f=rand(2700,2950)){const d=rand(.1,.15);frogCall(a,t,pan,.05*v,{near:v,dur:d,tone:[f,f*rand(1.08,1.14)],harm:.05,shim:.22,noise:.06,att:.025,rel:.05,wet:.3});},
+  // American toad: a long, sweet, steady trill (about 40 pulses a second) held for several seconds in spring
+  toad(a,t,pan,v,f=rand(1550,1950)){frogCall(a,t,pan,.07*v,{near:v,dur:rand(4,11),rate:rand(36,44),res:[[f,.006,1],[f*2,.002,.25]],jit:.03,shim:.15,noise:.03,att:.4,rel:.5,wet:.3});},
+  // gray treefrog: a short, loud, musical trill (about 25 pulses a second) on summer nights
+  graytree(a,t,pan,v,f=rand(1100,1400)){frogCall(a,t,pan,.1*v,{near:v,dur:rand(.4,.7),rate:rand(20,28),res:[[f,.009,1],[f*2.1,.003,.3]],jit:.04,shim:.2,noise:.015,att:.05,rel:.1,wet:.25,lp:4000});},
+  // tropical tree frogs: some trill (a fast run of crisp pulses), some click or knock a few times
+  treefrog(a,t,pan,v){if(Math.random()<.5){const f=rand(2000,2900);frogCall(a,t,pan,.09*v,{near:v,dur:rand(.4,.9),rate:rand(24,40),res:[[f,.004,1],[f*2.05,.0018,.3]],jit:.05,shim:.25,noise:.05,att:.04,rel:.1,wet:.25});}
+    else{const n=2+Math.floor(Math.random()*4),f=rand(1300,2600),g=rand(.12,.22);for(let i=0;i<n;i++)frogCall(a,t+i*g,pan,.12*v,{near:v,dur:.03,rate:1,res:[[f,.006,1],[f*1.6,.003,.35]],jit:0,shim:0,noise:.15,att:.001,rel:.02,wet:.25});}},
   // field cricket: a chirp of four quick pulses
   cricket(a,t,pan,v,f=4500){for(let i=0;i<4;i++)os(a,t+i*.03,.014,{f,v:.006*v,att:.003,to:'call',pan,wet:.05});},
-  // gulls: a laughing run of nasal "ha" notes
-  gull(a,t,pan,v){const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const x=t+i*.24;os(a,x,.16,birdOpts(pan,v,{type:'sawtooth',f:1400,f2:950,v:.02*v,att:.02,lp:3200}));nz(a,x,.16,birdOpts(pan,v,{v:.025*v,type:'bandpass',f:1700,f2:1200,q:5,att:.02}));}},
-  // bald eagle: a thin, high chittering
-  eagle(a,t,pan,v){let x=t,gap=.12;for(let i=0;i<8;i++){os(a,x,.06,birdOpts(pan,v,{f:3100-i*40,f2:2700,v:.025*v,att:.005}));x+=gap;gap*=.93;}},
-  // screaming piha: the loudest bird in the Amazon, "pee-pee-YO"
-  piha(a,t,pan,v){os(a,t,.22,birdOpts(pan,v,{f:1900,f2:3900,v:.035*v,att:.03}));os(a,t+.5,.4,birdOpts(pan,v,{f:4000,f2:2200,v:.04*v,att:.02}));},
-  // oropendola: a liquid gurgle that ends in a slide
-  oropendola(a,t,pan,v){let x=t;for(let i=0;i<5;i++){bubble(a,x,rand(400,1300),{v:.03*v,d:.07,rise:1.5,to:'call',pan,wet:.2});x+=.07;}os(a,x+.05,.4,birdOpts(pan,v,{f:900,f2:2400,v:.03*v,att:.04}));},
+  // gulls: a laughing run of nasal "ha" notes that slow and stretch at the end
+  gull(a,t,pan,v){const N=[],n=4+Math.floor(Math.random()*4),f=rand(1300,1500);let x=0;for(let k=0;k<n;k++){const d=k===n-1?.32:.15;N.push([x,d,u=>f*(1.05-.3*u),{h:[.7,.55,.35,.2],noise:.12,lv:k===n-1?1:.85}]);x+=d+rand(.06,.1);}birdSong(a,t,pan,v,.12,N);},
+  // bald eagle: a thin, high, piping chitter that speeds up
+  eagle(a,t,pan,v){const N=[];let x=0,gap=.13;for(let k=0;k<8;k++){N.push([x,.06,u=>(3200-k*40)*(1-.12*u),{h:[.25,.08],noise:.05}]);x+=gap;gap*=.92;}birdSong(a,t,pan,v,.12,N);},
+  // screaming piha: the loudest bird in the Amazon, a rising "pee-pee" and a falling "YO"
+  piha(a,t,pan,v){birdSong(a,t,pan,v,.16,[[0,.24,u=>1800+2100*u*u,{h:[.08]}],[.36,.22,u=>1900+2000*u*u,{h:[.08]}],[.72,.4,u=>4100-1900*u,{h:[.1],lv:1.2}]],{wet:.35});},
+  // oropendola: a liquid gurgle of bubbling notes, then a rising slide
+  oropendola(a,t,pan,v){const N=[];let x=0;for(let k=0;k<5;k++){const f=rand(500,1300);N.push([x,.06,u=>f*(1+.5*u),{h:[.2],lv:.7}]);x+=.075;}N.push([x+.05,.45,u=>800+1800*u,{h:[.2],fm:[18,.03]}]);birdSong(a,t,pan,v,.15,N,{wet:.3});},
   // parrots: a harsh squawk or two
   parrot(a,t,pan,v){for(let i=0;i<1+Math.floor(Math.random()*2);i++){const x=t+i*.35;nz(a,x,.18,birdOpts(pan,v,{v:.04*v,type:'bandpass',f:2200,f2:1600,q:2.5,att:.01}));os(a,x,.18,birdOpts(pan,v,{type:'sawtooth',f:1100,f2:800,v:.02*v,att:.01,lp:3500}));}}};
 // Vibration was removed (iPhones can't vibrate from a web page, so it only ever worked for some players).
@@ -11068,6 +11132,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.34", "Frogs and birds", ["Frog calls redone to sound like real bullfrogs, green frogs, peepers and tree frogs", "American toads trill on spring nights and gray treefrogs on summer nights", "Far-off animals sound farther away", "Birdsong redone to sound like the real birds", "Fewer and quieter birds", "Nature sounds slider rescaled so 50% is a comfortable level; your setting keeps its loudness"]],
   ["v1.33", "Leaderboard fix", ["Personal bests reach the leaderboard again (any missed ones are sent on launch)", "Nature sounds start at 30% volume", "Geese only rarely fly over the bayou", "Fixed a big fish sometimes sinking into the riverbed at Boyoma Falls"]],
   ["v1.32", "Make your angler", ["Play as a fisherman or a fisherwoman", "Pick skin tone, hair, hair colour, facial hair and glasses", "New anglers make theirs after picking a name", "Tap your angler’s picture in the Angler Log to change it", "Clothes you own move to your wardrobe on the angler screen; the Outfitter sells only what you don’t have", "No Hat in the wardrobe, and the Polarized Shades are a choice of glasses", "Leaderboards show each angler as they made them", "Every hat redrawn to fit, the vest now shows the shirt under it, and fuller beards", "Rods redrawn with cork grips, guides, thread wraps and the right reel for each setup", "The cast net flies lower, swings back on the wind-up, and comes out of the water at your size, hanging from your hand", "The cast net’s lead line settles along the bottom, even on a slope", "New sounds for the cast, the lure landing, the reel, the drag, bites, hooksets, splashes and catches", "Every place has its own nature sounds: water, wind, birds, crickets, frogs, owls, loons, gulls and surf", "Geese honk as they fly over in spring and fall", "Sound effects and nature sounds each have their own volume slider in Settings", "Jumping fish tear out of the water and crash back in, louder for bigger fish"]],
   ["v1.31", "The Kaʻū Giant", ["The Kaʻū Giant turns up at night now; it almost never did", "Schools move on now and then, so new fish keep arriving", "The stats page lists the new flies"]],
@@ -11133,7 +11198,7 @@ const NOTES=[
   ["v0.74", "Big fish", ["Adjustable drag in fights"]]];
 function renderNotes(){$('#notesList').innerHTML=NOTES.map(([v,t,l])=>`<div class="note-v"><b>${v}</b><span>${t}</span></div><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');}
 $('#mNotes').onclick=()=>{SFX.ui();open('notes');};
-function renderSettings(){$('#sStats').setAttribute('aria-checked',S.settings.stats===true);{const v=Math.round(sfxVol()*100);$('#sVol').value=v;$('#sVolV').textContent=v?v+'%':'Off';}{const v=Math.round(ambVol()/.9*100);$('#sAmb').value=v;$('#sAmbV').textContent=v?v+'%':'Off';}$('#sChat').setAttribute('aria-checked',S.settings.chatter!==false);$('#sBatt').setAttribute('aria-checked',S.settings.batt===true);$('#sUnits').setAttribute('aria-checked',S.settings.units==='metric');$('#sLefty').setAttribute('aria-checked',S.settings.lefty);$('#sHints').setAttribute('aria-checked',S.settings.hints);$('#sFinder').setAttribute('aria-checked',!!S.owned.finder&&S.settings.finder!==false);$('#sFinder').disabled=!S.owned.finder;}
+function renderSettings(){$('#sStats').setAttribute('aria-checked',S.settings.stats===true);{const v=Math.round(sfxVol()*100);$('#sVol').value=v;$('#sVolV').textContent=v?v+'%':'Off';}{const v=Math.round(ambVol()/.27*100);$('#sAmb').value=v;$('#sAmbV').textContent=v?v+'%':'Off';}$('#sChat').setAttribute('aria-checked',S.settings.chatter!==false);$('#sBatt').setAttribute('aria-checked',S.settings.batt===true);$('#sUnits').setAttribute('aria-checked',S.settings.units==='metric');$('#sLefty').setAttribute('aria-checked',S.settings.lefty);$('#sHints').setAttribute('aria-checked',S.settings.hints);$('#sFinder').setAttribute('aria-checked',!!S.owned.finder&&S.settings.finder!==false);$('#sFinder').disabled=!S.owned.finder;}
 $('#sStats').onclick=()=>{S.settings.stats=S.settings.stats!==true;save();renderSettings();SFX.ui();};
 $('#sStatsView').onclick=()=>{SFX.ui();open('statsView');};
 $('#sVol').oninput=e=>{const v=+e.target.value;S.settings.vol=v;S.settings.sound=true;$('#sVolV').textContent=v?v+'%':'Off';if(BUS.sfx)BUS.sfx.gain.value=v/100;};
