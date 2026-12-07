@@ -1334,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.34a';
+const VERSION='v1.35a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -6092,7 +6092,7 @@ function drawFlounderFlat(c,sp,L,wig,sil,col,belly){const rx=L*.38,cx=L*.04,th=L
   // both eyes raised on little turrets on the top side
   for(const [u,dx] of [[.12,0],[.2,-L*.02]]){const ex=cx+rx-u*rx*2+dx,er=Math.max(1,L*.022),ey=wv(u)-th*.85-er*.6;c.fillStyle=shade(col,-.1);c.beginPath();c.ellipse(ex,ey+er*.6,er*1.3,er*.9,0,0,TAU);c.fill();
     c.fillStyle=ART.flounder.iris;c.beginPath();c.arc(ex,ey,er,0,TAU);c.fill();c.fillStyle='#0b0d0c';c.beginPath();c.arc(ex+er*.15,ey,er*.55,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(ex+er*.35,ey-er*.3,Math.max(.3,er*.25),0,TAU);c.fill();}}
-function drawFlounder(c,sp,L,wig,sil,col,belly){if(FISH_FLAT)return drawFlounderFlat(c,sp,L,wig,sil,col,belly);if(REAL.S.flounder)return REAL.draw(c,sp,L,wig,sil?col:false);const rx=L*.36,ry=L*.2,cx=L*.06,tsw=Math.sin(wig)*ry*.18,fl=Math.sin(wig*1.6);
+function drawFlounder(c,sp,L,wig,sil,col,belly){if(FISH_FLAT)return drawFlounderFlat(c,sp,L,wig,sil,col,belly);if(REAL.S.flounder&&REAL.draw(c,sp,L,wig,sil?col:false)!==false)return;const rx=L*.36,ry=L*.2,cx=L*.06,tsw=Math.sin(wig)*ry*.18,fl=Math.sin(wig*1.6);
   const finC=sil?col:rgbStr(hexRgb(col).map(v=>v*.82),.88);
   const body=()=>{c.beginPath();c.moveTo(cx+rx,ry*.05);c.bezierCurveTo(cx+rx,-ry*.75,cx+rx*.35,-ry,cx-rx*.15,-ry*.95);c.bezierCurveTo(cx-rx*.7,-ry*.85,cx-rx*.95,-ry*.4,cx-rx*.98,0);c.bezierCurveTo(cx-rx*.95,ry*.4,cx-rx*.7,ry*.85,cx-rx*.15,ry*.95);c.bezierCurveTo(cx+rx*.35,ry,cx+rx,ry*.75,cx+rx,ry*.05);c.closePath();};
   // fringe fins: dorsal over the top edge from the head back, anal under the bottom edge
@@ -6130,12 +6130,17 @@ function drawFlounder(c,sp,L,wig,sil,col,belly){if(FISH_FLAT)return drawFlounder
 //   yellowspot: smooth, low, dark grey-brown shell, bright yellow spots on the head
 // In the live scene a turtle is a picture: one per size step and per moment of its stroke (32 moments across the full
 // cycle of legs, tail and head bob), made the first time each is needed. Catch cards still draw it exactly.
+// Phones cap how much memory all canvases together may use (an iPhone's is a few hundred MB). Past the cap, Safari
+// doesn't fail loudly: new canvases just come out blank, so a fish can bite and fight while being invisible. The cached
+// fish and turtle pictures are therefore kept under a pixel budget (oldest dropped first), and a dropped canvas is
+// shrunk to nothing so its memory goes back at once instead of whenever the garbage collector gets to it.
+const CVMEM={px:0,max:12e6};function cvFree(cv){if(cv){CVMEM.px-=cv.width*cv.height;cv.width=cv.height=0;}}function cvTake(cv){CVMEM.px+=cv.width*cv.height;return cv;}
 const TCACHE=new Map();
 function drawTurtleCached(c,sp,L,wig){const m=c.getTransform(),need=Math.max(8,Math.hypot(m.a,m.b)*L),Lp=[16,24,32,48,64,96,128,192,256,384].find(v=>v>=need)||384;
   const N=32,P4=Math.PI*4,ph=(((wig*.8)%P4)+P4)%P4,st=Math.round(ph/P4*N)%N,key=sp.id+':'+Lp+':'+st;let T=TCACHE.get(key);
   if(!T){if(REAL.built>10){drawTurtle(c,sp,L,wig,false);return;}const t0=performance.now(),x0=-.8,y0=-.5,w=1.6,h=.85,cv=document.createElement('canvas');
     cv.width=Math.ceil(w*Lp);cv.height=Math.ceil(h*Lp);const o=cv.getContext('2d');o.translate(-x0*Lp,-y0*Lp);drawTurtle(o,sp,Lp,st/N*P4/.8,false);
-    T={cv,x0,y0};if(TCACHE.size>400)TCACHE.delete(TCACHE.keys().next().value);TCACHE.set(key,T);REAL.built+=performance.now()-t0;}
+    T={cv:cvTake(cv),x0,y0};while(TCACHE.size>120||(TCACHE.size&&CVMEM.px>CVMEM.max)){const k0=TCACHE.keys().next().value;cvFree(TCACHE.get(k0).cv);TCACHE.delete(k0);}TCACHE.set(key,T);REAL.built+=performance.now()-t0;}
   const k=L/Lp;c.save();c.scale(k,k);c.drawImage(T.cv,T.x0*Lp,T.y0*Lp);c.restore();}
 function drawTurtle(c,sp,L,wig,sil){
   const S0=typeof sil==='string'?sil:'#0b1714',id=sp.id,soft=sp.shell==='soft',dome=sp.shell==='dome',snap=sp.shell==='snapper',gator=id==='gatorsnap';
@@ -6319,7 +6324,7 @@ function bodySprite(D,Lp){
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.setTransform(Lp,0,0,Lp,ox,oy);{const g=c.createLinearGradient(0,y0+pad,0,y1-pad);D.grad.forEach(([o,cc])=>g.addColorStop(o,cc));c.fillStyle=g;}D.bodyPath(c);c.fill();
   const sk=document.createElement('canvas');sk.width=W;sk.height=H;const k=sk.getContext('2d');k.setTransform(Lp,0,0,Lp,ox,oy);D.markings(k);
-  c.setTransform(1,0,0,1,0,0);c.save();c.globalCompositeOperation='source-atop';blur(c,Math.max(.4,Lp*.0028));c.drawImage(sk,0,0);blur(c,0);c.restore();
+  c.setTransform(1,0,0,1,0,0);c.save();c.globalCompositeOperation='source-atop';blur(c,Math.max(.4,Lp*.0028));c.drawImage(sk,0,0);blur(c,0);c.restore();sk.width=sk.height=0;
   if(D.sharp){c.save();c.setTransform(Lp,0,0,Lp,ox,oy);c.globalCompositeOperation='source-atop';D.sharp(c);c.restore();}// crisp markings: scutes, small spots, fine stripes
   if(Lp>=18){const id=c.getImageData(0,0,W,H),d=id.data,st=D.scale,rh=st*.6,lit=D.light||{};
     for(let py=0;py<H;py++)for(let px=0;px<W;px++){const i=(py*W+px)*4;if(d[i+3]===0)continue;
@@ -6351,20 +6356,27 @@ function bodySprite(D,Lp){
 
 // Everything but the tail is drawn once per size and cached; the tail is drawn live so it can sway.
 const CACHE=new Map(),LADDER=[8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024];R.built=0;R.scene=false;R.frameReset=()=>{R.built=0;R.scene=true;};R.frameEnd=()=>{R.scene=false;};
-function plate(D,Lp){const key=D.id+':'+Lp;let P=CACHE.get(key);if(P)return P;const t0=performance.now();
+function plateFree(P){cvFree(P.cv);for(const t of P.tails||[])if(t)cvFree(t.cv);}
+function plate(D,Lp){const key=D.id+':'+Lp;let P=CACHE.get(key);if(P){CACHE.delete(key);CACHE.set(key,P);return P;}const t0=performance.now();
   const S=bodySprite(D,Lp),F=D.fins(0),pts=[...D.TOP,...D.BOT];for(const k of [...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])pts.push(...F[k].o);
   const pad=.03+3/Lp,X0=Math.min(...pts.map(p=>p[0]))-pad,X1=Math.max(...pts.map(p=>p[0]),D.reach||.5)+pad,Y0=Math.min(...pts.map(p=>p[1]),D.reachY?D.reachY[0]:0)-pad,Y1=Math.max(...pts.map(p=>p[1]),D.reachY?D.reachY[1]:0)+pad;
   const W=Math.ceil(Lp*(X1-X0)),H=Math.ceil(Lp*(Y1-Y0)),ox=-X0*Lp,oy=-Y0*Lp;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.setTransform(Lp,0,0,Lp,ox,oy);
   for(const k of D.backFins)drawFin(c,F[k],D.finStyle[k]);
-  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(S.cv,ox-S.ox,oy-S.oy);c.restore();
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(S.cv,ox-S.ox,oy-S.oy);c.restore();S.cv.width=S.cv.height=0;
   for(const k of D.frontFins.pre||[])drawFin(c,F[k],D.finStyle[k]);
   D.head(c,{blur:px=>blur(c,px*Lp/600),Lp});
   for(const k of D.frontFins.post||[])drawFin(c,F[k],D.finStyle[k]);
-  P={cv,ox,oy};if(CACHE.size>320)CACHE.delete(CACHE.keys().next().value);CACHE.set(key,P);R.built+=performance.now()-t0;return P;}
+  P={cv:cvTake(cv),ox,oy};
+  // the picture must have come out: if the middle of the body is see-through, the phone refused the canvas memory.
+  // Drop every cached picture to give it back and try once more; if that fails too, fish are drawn the plain way.
+  if(!R.painted(c,ox,oy)){plateFree(P);R.purge();if(!plate.retry){plate.retry=1;const Q=plate(D,Lp);plate.retry=0;return Q;}R.noCache=true;reportError('Canvas memory full: fish pictures came out blank','plate');return null;}
+  while(CACHE.size>=240||(CACHE.size&&CVMEM.px>CVMEM.max)){const k0=CACHE.keys().next().value;plateFree(CACHE.get(k0));CACHE.delete(k0);}CACHE.set(key,P);R.built+=performance.now()-t0;return P;}
+function blankChecked(c,ox,oy){try{const d=c.getImageData(Math.max(0,Math.round(ox)-1),Math.max(0,Math.round(oy)-1),3,3).data;for(let i=3;i<d.length;i+=4)if(d[i])return true;return false;}catch(e){return true;}}
+R.painted=blankChecked;R.purge=()=>{for(const P of CACHE.values())plateFree(P);CACHE.clear();for(const T of TCACHE.values())cvFree(T.cv);TCACHE.clear();};
 
 // Hook for drawFish: c is already mirrored for facing and has alpha set.
-R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];c.save();c.scale(L,L);const sway=Math.sin(wig||0)*.02;
+R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];if(R.noCache&&!sil)return false;c.save();c.scale(L,L);const sway=Math.sin(wig||0)*.02;
   if(sil){const F=D.fins(sway),s=typeof sil==='string'?sil:'#0b1714';for(const k of ['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])drawFin(c,F[k],null,s);c.fillStyle=s;D.bodyPath(c);c.fill();c.restore();return;}
   // Pictures are kept at a fixed ladder of sizes, each about 1.5 times the last, and drawn shrunk from the next size up,
   // so a fish growing or shrinking on screen (moving through depth, the catch card) reuses a handful of pictures instead
@@ -6376,9 +6388,9 @@ R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];c.save();c.scale(L,L);const sway=Ma
   // The tail sways, so in the live scene it is also a picture: one for each of nine sway positions, made the first time
   // that position is needed. Steps are a fraction of a pixel apart on a fish this size. Catch cards and other one-off
   // pictures still draw the tail exactly.
-  const P=plate(D,Lp);
+  const P=plate(D,Lp);if(!P){c.restore();return false;}
   if(R.scene){const st=Math.round(Math.sin(wig||0)*4),T=P.tails||(P.tails=[]);let tp=T[st+4];
-    if(!tp&&R.built<=10){const t0=performance.now();tp=T[st+4]=tailSprite(D,Lp,st/4*.02);R.built+=performance.now()-t0;}
+    if(!tp&&R.built<=10){const t0=performance.now();tp=T[st+4]=tailSprite(D,Lp,st/4*.02);cvTake(tp.cv);R.built+=performance.now()-t0;}
     if(tp){c.save();c.scale(1/Lp,1/Lp);c.drawImage(tp.cv,-tp.ox,-tp.oy);c.restore();}else drawFin(c,D.fins(st/4*.02).tail,D.finStyle.tail);}
   else drawFin(c,D.fins(sway).tail,D.finStyle.tail);
   c.save();c.scale(1/Lp,1/Lp);c.imageSmoothingQuality='high';c.drawImage(P.cv,-P.ox,-P.oy);c.restore();c.restore();};
@@ -8256,7 +8268,7 @@ function drawFish(c,sp,L,face,wig,alpha,sil,art){
   if(sp.shape==='eel'){drawEel(c,sp,L,wig,alpha,sil,col,belly);c.restore();return;}
   if(sp.turtle){if(!sil&&REAL.scene)drawTurtleCached(c,sp,L,wig);else drawTurtle(c,sp,L,wig,sil);c.restore();return;}
   if(sp.shape==='flounder'){drawFlounder(c,sp,L,wig,sil,col,belly);c.restore();return;}
-  if(REAL.S[sp.id]){REAL.draw(c,sp,L,wig,sil?sc:false);c.restore();return;}
+  if(REAL.S[sp.id]&&REAL.draw(c,sp,L,wig,sil?sc:false)!==false){c.restore();return;}
   if(AF[sp.id]){drawAfro(c,sp,L,wig,sil,sc);c.restore();return;}
   const o=PROF[sp.shape]||PROF.perch,A=art||ART[sp.id]||{tail:'fork',dorsal:'soft',anal:'short'};
   if(sp.shape==='gar'){drawGar(c,sp,L,wig,sil,col,belly,A);c.restore();return;}
@@ -11132,6 +11144,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.35", "Invisible fish fix", ["Fixed fish turning invisible after a long time playing on some phones"]],
   ["v1.34", "Frogs and birds", ["Frog calls redone to sound like real bullfrogs, green frogs, peepers and tree frogs", "American toads trill on spring nights and gray treefrogs on summer nights", "Far-off animals sound farther away", "Birdsong redone to sound like the real birds", "Fewer and quieter birds", "Nature sounds slider rescaled so 50% is a comfortable level; your setting keeps its loudness"]],
   ["v1.33", "Leaderboard fix", ["Personal bests reach the leaderboard again (any missed ones are sent on launch)", "Nature sounds start at 30% volume", "Geese only rarely fly over the bayou", "Fixed a big fish sometimes sinking into the riverbed at Boyoma Falls"]],
   ["v1.32", "Make your angler", ["Play as a fisherman or a fisherwoman", "Pick skin tone, hair, hair colour, facial hair and glasses", "New anglers make theirs after picking a name", "Tap your angler’s picture in the Angler Log to change it", "Clothes you own move to your wardrobe on the angler screen; the Outfitter sells only what you don’t have", "No Hat in the wardrobe, and the Polarized Shades are a choice of glasses", "Leaderboards show each angler as they made them", "Every hat redrawn to fit, the vest now shows the shirt under it, and fuller beards", "Rods redrawn with cork grips, guides, thread wraps and the right reel for each setup", "The cast net flies lower, swings back on the wind-up, and comes out of the water at your size, hanging from your hand", "The cast net’s lead line settles along the bottom, even on a slope", "New sounds for the cast, the lure landing, the reel, the drag, bites, hooksets, splashes and catches", "Every place has its own nature sounds: water, wind, birds, crickets, frogs, owls, loons, gulls and surf", "Geese honk as they fly over in spring and fall", "Sound effects and nature sounds each have their own volume slider in Settings", "Jumping fish tear out of the water and crash back in, louder for bigger fish"]],
