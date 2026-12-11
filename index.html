@@ -1334,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.35a';
+const VERSION='v1.36a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -2291,10 +2291,10 @@ function drawGround(c,cam,dk,vx0,vx1){
   if(dk>.01){c.fillStyle=`rgba(3,7,16,${dk*.55})`;c.fillRect(x0,SURF,x1-x0,H-SURF+(G.camY||0)+14);}
   c.restore();
   // silt layer along the top (glacial grey on the Kenai)
-  c.lineJoin='round';c.lineCap='round';const ak=LOC().alaska,kau=LOC().kau;
-  c.strokeStyle=rgbStr(mix(kau?'#2a2a2e':ak?'#8c8a80':'#8a7a56','#1f1c15',dk*.8),.95);c.lineWidth=5;c.beginPath();for(let x=x0;x<=x1;x+=4){const y=bottomAt(x)+2;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
-  c.strokeStyle=rgbStr(mix(kau?'#55565c':ak?'#b0aea2':'#b4a37a','#2a261c',dk*.8),.8);c.lineWidth=1.4;c.beginPath();for(let x=x0;x<=x1;x+=4){const y=bottomAt(x)+.3;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
-  c.strokeStyle=rgbStr(mix('#3a2e1e','#0e0b07',dk*.8),.55);c.lineWidth=1;c.beginPath();for(let x=x0;x<=x1;x+=4){const y=bottomAt(x)+5;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  c.lineJoin='round';c.lineCap='round';const ak=LOC().alaska,kau=LOC().kau,sx1=LOC().undercut?Math.min(x1,WX-UC.wall-3):x1;
+  c.strokeStyle=rgbStr(mix(kau?'#2a2a2e':ak?'#8c8a80':'#8a7a56','#1f1c15',dk*.8),.95);c.lineWidth=5;c.beginPath();for(let x=x0;x<=sx1;x+=4){const y=bottomAt(x)+2;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  c.strokeStyle=rgbStr(mix(kau?'#55565c':ak?'#b0aea2':'#b4a37a','#2a261c',dk*.8),.8);c.lineWidth=1.4;c.beginPath();for(let x=x0;x<=sx1;x+=4){const y=bottomAt(x)+.3;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+  c.strokeStyle=rgbStr(mix('#3a2e1e','#0e0b07',dk*.8),.55);c.lineWidth=1;c.beginPath();for(let x=x0;x<=sx1;x+=4){const y=bottomAt(x)+5;x===x0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
   // Kenai: a solid layer of rounded cobble on the surface of the bottom, sitting up into the water
   if(ak){const hsx=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);},tones=['#807e76','#686864','#928c7e','#606456','#846e56','#a09c92','#545654'];
     for(let n=Math.floor(x0/2.6);n*2.6<x1;n++){const x=n*2.6+hsx(n)*2.6,b=bottomAt(x),h=hsx(n*7),rr=1.4+h*h*4.6,lift=rr*(.25+hsx(n*9)*.35),cy=b+rr*.75-lift;
@@ -2912,8 +2912,31 @@ const CREEK_PTS=[[0,.6],[.17,1.2],[.3,3],[.45,3.8],[.58,3.7],[.7,5.4],[.79,7.1],
 // The creek's far run and undercut bank sit at the world's right edge (WX). On a wide screen WX is more than 2 lake-widths,
 // so the far half of the creek stretches to meet it. Portrait is unchanged (ckStretch()=1).
 const CK0=1.42;function ckStretch(){return Math.max(1,(WX/TW+.04-CK0)/.62);}
-function creekBottom(x){let u=x/TW;if(u>CK0)u=CK0+(u-CK0)/ckStretch();const ft=profFt(u,CREEK_PTS)+(1-nestZoneW(u))*(.22*Math.sin(u*31)+.16*Math.sin(u*57));
-  const yy=Math.min(GROUND,ftToY(Math.max(.5,ft)));if(x<DOCKX+46){const k=smooth(DOCKX-10,DOCKX+46,x);return lerp(SURF+2,yy,k);}return yy;}
+function creekBottom(x){return creekBed(x,true);}
+function creekBed(x,uc){let u=x/TW;if(u>CK0)u=CK0+(u-CK0)/ckStretch();const ft=profFt(u,CREEK_PTS)+(1-nestZoneW(u))*(.22*Math.sin(u*31)+.16*Math.sin(u*57));
+  const yy=Math.min(GROUND,ftToY(Math.max(.5,ft)));if(x<DOCKX+46){const k=smooth(DOCKX-10,DOCKX+46,x);return lerp(SURF+2,yy,k);}
+  // The undercut bank at the far end: the pool's floor runs up the bank's face, which the current has scoured back into a
+  // pocket just under the surface. Below the waterline the bank is part of the bed (same earth, and fish and lures keep
+  // out of it); only the sod lip over the pocket sits above the water and is drawn on its own (drawUndercut).
+  // (bottomAt stretches shallow depths with warpY; the bank's shape is given as it should look, so it's un-stretched here)
+  if(uc&&LOCS.creek.undercut){const d=WX-x;if(d<UC.toe){const deep=Math.min(GROUND-6,ftToY(7.3)),fl=unwarpY(ucFloor(Math.min(d,UC.mouth)));
+    if(d<=UC.mouth)return fl;
+    // from the cavity's mouth the floor rolls over and runs down into the pool in one concave curve, steep at first
+    const fall=UC.mouth+(warpY(deep)-warpY(fl))*.16;if(d<fall){const u=(d-UC.mouth)/(fall-UC.mouth),f=.18*u+.82*u*u*(3-2*u);return unwarpY(lerp(warpY(fl),warpY(deep),f))+.5*Math.sin(d*.9);}
+    const yT=creekBed(WX-UC.toe,false),k=smooth(fall,UC.toe,d);return unwarpY(lerp(warpY(deep),warpY(yT),k));}}  // the pool's far side rises gently to the gravel run
+  return yy;}
+// The undercut bank's shape, in world units back from the right edge (d) and down from the surface. T is the thickness
+// of the root-bound sod and topsoil. The cavity is under the water: its roof (the underside of the sod) runs from just
+// below the surface at the lip's front back into the bank; its floor runs from the mouth back to a rounded back wall;
+// the lip overhangs the mouth by less than its own thickness. Behind the back wall the bank is solid.
+const UC={T:16,top:26,front:86,mouth:70,wall:44,roof0:9,floor0:47,toe:232};
+function ucFloor(d){if(d<UC.wall-1)return SURF+3;return SURF+monoCubic([[UC.wall-1,13],[UC.wall+1,19.5],[UC.wall+4,25],[UC.wall+9,31],[UC.wall+18,38.5],[UC.mouth,UC.floor0]],d);}
+// the roof of the cavity (the sod's underside) over the water, where there is one; fish and lures keep below it
+function ucRoof(x){if(!(LOCS.creek.undercut&&S&&S.loc==='creek'))return SURF;const d=WX-x;if(d<UC.wall-1||d>UC.front)return SURF;
+  return SURF+monoCubic([[UC.wall-1,13],[UC.wall+1,9.5],[UC.wall+5,6.5],[UC.wall+11,5.2],[UC.wall+20,4.8],[UC.mouth+2,6.4],[UC.front,UC.roof0]],d)+.35*Math.sin(d*.45);}
+// a smooth curve through points that never overshoots them (monotone cubic Hermite)
+function monoCubic(P,x){const n=P.length;if(x<=P[0][0])return P[0][1];if(x>=P[n-1][0])return P[n-1][1];const m=[];for(let i=0;i<n;i++){const a=i>0?(P[i][1]-P[i-1][1])/(P[i][0]-P[i-1][0]):null,b=i<n-1?(P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]):null;m.push(a==null?b:b==null?a:a*b<=0?0:2/(1/a+1/b));}
+  for(let i=1;i<n;i++)if(x<=P[i][0]){const h=P[i][0]-P[i-1][0],t=(x-P[i-1][0])/h,t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*P[i-1][1]+(t3-2*t2+t)*h*m[i-1]+(-2*t3+3*t2)*P[i][1]+(t3-t2)*h*m[i];}return P[n-1][1];}
 const LAKE_PTS=[[0,7.5],[.18,6.5],[.24,6],[.6,6],[.76,11],[1.08,11],[1.3,25],[1.55,27.5],[1.8,27],[2.05,22]];
 function lakeBottom(x){const u=x/TW;const ft=profFt(u,LAKE_PTS)+(1-nestZoneW(u))*(.6*Math.sin(u*23)+.35*Math.sin(u*61));return Math.min(GROUND,ftToY(Math.max(2,ft)));}
 function riverBottom(x){const u=x/TW;let p=.12+.36*smooth(.05,.42,u)+.38*smooth(.75,1.02,u)-.12*Math.exp(-(((u-1.32)/.06)**2))-.32*smooth(1.62,1.95,u)+.02*Math.sin(u*29)+.012*Math.sin(u*53);
@@ -3151,6 +3174,8 @@ function offWall(f){if(f.sp.band[0]<.8||f.tx==null)return;const L=Math.max(12,f.
 function newWanderTarget(f){f.lieT=false;f.hold=0;_nwt(f);if(f.sp.minDep&&f.tx!=null){const nx=deepX(f.sp,f.tx);if(nx!==f.tx){f.tx=nx;const [a,b]=bandRange(f.sp,nx,!isActive(f.sp));f.ty=rand(a,b);}}offWall(f);if(f.sp.shape==='flounder'&&f.tx!=null)f.ty=bottomAt(f.tx)-f.L*.05;if((f.sp.wary||f.sp.spooky||f.L>60)&&!f.bed&&f.tx<DOCKX+80&&Math.random()<.75)f.tx=DOCKX+80+rand(0,80);if(G.beds&&!f.bed)for(const b of G.beds)if(b.guard&&Math.abs(f.tx-b.x)<b.r+40&&f.ty>b.y-60){f.tx=clamp(b.x+(f.x<b.x?-1:1)*(b.r+50+rand(0,30)),fxMin(),WX-15);}}
 // The left limit for where a fish may go: the dock or bank, or at sea the water well ahead of the bow.
 function fxMin(){return LOC().ocean?G.cam-330:DOCKX+30;}
+// The far end a fish can swim to: at Willow Creek the undercut's back wall, less most of the fish's length, is the end of the water.
+function fxMax(f,m=8){return LOC().undercut?Math.min(WX-m,WX-UC.wall-4-(f?f.L*.4:0)):WX-m;}
 function _nwt(f){if(f.swarm){const c=swarmAt(f.swarm);f.tx=clamp(c.x+rand(-c.w,c.w),G.cam-300,G.cam+W+300);f.ty=clamp(c.y+rand(-c.h,c.h),SURF+20,bottomAt(f.tx)-6);f.timer=rand(.8,2.4);return;}
   if(f.sp.transit&&LOC().ocean&&!(f.school&&schoolLead(f)!==f)){if(f.tdir==null)f.tdir=f.x<G.cam+W/2?1:-1;if(f.tdir>0?f.x>G.cam+W+250:f.x<G.cam-250){f.dead=true;return;}f.tx=f.x+f.tdir*f.sp.speed*rand(1,2.2);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(a,b);f.timer=rand(2,5);return;}
   // Giants work up the chum slick: they cruise from one drifting chunk to the next, toward the boat and the baits.
@@ -3158,7 +3183,7 @@ function _nwt(f){if(f.swarm){const c=swarmAt(f.swarm);f.tx=clamp(c.x+rand(-c.w,c
   // a bait set in the slick: tuna working the chum keep coming across it
   if(f.sp.giant&&G.sea&&!G.lure.kite&&G.lure.state==='water'&&isBait()&&Math.random()<.4){f.tx=clamp(G.lure.x+rand(-60,60),fxMin(),WX-15);f.ty=clamp(G.lure.y+rand(-30,30),SURF+20,bottomAt(f.tx)-30);f.timer=rand(3,6);return;}
   if(f.sp.giant&&G.sea&&G.sea.chum>.25&&Math.random()<.75){const ch=G.sea.chunks,k=ch.length?ch[Math.floor(Math.random()*ch.length)]:null;f.tx=clamp(k?k.x+rand(-30,30):DOCKX+rand(60,250),fxMin(),WX-15);f.ty=clamp(k?k.y+rand(-20,30):SURF+40,SURF+20,bottomAt(f.tx)-30);f.timer=rand(3,7);return;}
-  if(f.sp.lie&&isActive(f.sp)&&Math.random()<f.sp.lie){f.tx=clamp(f.x+rand(-10,10),fxMin(),WX-15);f.ty=f.y+rand(-2,2);f.timer=rand(8,20);f.lieT=true;return;}if(f.sp.home==='pier'&&isActive(f.sp)&&Math.random()<.75){f.tx=rand(DOCKX+32,DOCKX+150);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(lerp(a,b,.3),b);f.timer=rand(4,9);return;}const L=G.lure;if(holds.length&&isActive(f.sp)&&!f.sp.legend&&Math.random()<.65){const cand=holds.filter(h=>Math.abs(h.x-f.x)<280);if(cand.length){const h=cand[Math.floor(Math.random()*cand.length)];f.tx=clamp(h.x+rand(-10,10),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(h.y+rand(-8,8),a,b);f.timer=rand(5,10);return;}}if(!isActive(f.sp)){f.tx=clamp(f.x+rand(-14,14),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx,true);f.ty=f.rest?clamp(f.y+rand(-4,4),a,b):lerp(a,b,.55+Math.random()*.45);f.rest=true;f.timer=rand(16,32);return;}f.rest=false;if(G.mode==='play'&&L.state==='water'&&!L.bare&&!f.wise&&f.sp.lures.includes(S.lure)&&Math.random()<.45){f.tx=clamp(L.x+rand(-50,50),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(L.y+rand(-30,30),a,b);f.timer=rand(2,5);return;}f.tx=clamp(f.x+rand(-130,130),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(a,b);f.timer=rand(3,8);}
+  if(f.sp.lie&&isActive(f.sp)&&Math.random()<f.sp.lie){f.tx=clamp(f.x+rand(-10,10),fxMin(),fxMax(f,15));f.ty=f.y+rand(-2,2);f.timer=rand(8,20);f.lieT=true;return;}if(f.sp.home==='pier'&&isActive(f.sp)&&Math.random()<.75){f.tx=rand(DOCKX+32,DOCKX+150);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(lerp(a,b,.3),b);f.timer=rand(4,9);return;}const L=G.lure;if(holds.length&&isActive(f.sp)&&!f.sp.legend&&Math.random()<.65){const cand=holds.filter(h=>Math.abs(h.x-f.x)<280);if(cand.length){const h=cand[Math.floor(Math.random()*cand.length)];f.tx=clamp(h.x+rand(-10,10),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(h.y+rand(-8,8),a,b);f.timer=rand(5,10);return;}}if(!isActive(f.sp)){f.tx=clamp(f.x+rand(-14,14),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx,true);f.ty=f.rest?clamp(f.y+rand(-4,4),a,b):lerp(a,b,.55+Math.random()*.45);f.rest=true;f.timer=rand(16,32);return;}f.rest=false;if(G.mode==='play'&&L.state==='water'&&!L.bare&&!f.wise&&f.sp.lures.includes(S.lure)&&Math.random()<.45){f.tx=clamp(L.x+rand(-50,50),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(L.y+rand(-30,30),a,b);f.timer=rand(2,5);return;}f.tx=clamp(f.x+rand(-130,130),fxMin(),WX-15);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(a,b);f.timer=rand(3,8);}
 // Fish come and go by swimming. Near an open right edge they swim out the side; everywhere else they head off into the murk,
 // shrinking and taking on the water's color. New fish arrive the same way in reverse.
 function sideOK(){return !LOC().tight&&bottomAt(WX-12)-SURF>45;}
@@ -3410,7 +3435,7 @@ function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
     L.x=tip().x+Math.sin(G.t*.7)*.8;
     if(G.input.reel){L.dropping=false;L.y-=curReel().speed*.55*dt;reelClick(dt);}
     else if(L.dropping){L.y+=LURES[S.lure].sink*dt;if(L.y>=bot&&!L.dropHold)L.dropping=false;}
-    L.y=clamp(L.y,SURF+1,bot);L.moving=G.input.reel||L.dropping;if(L.y<=SURF+1.5&&G.input.reel){landString();retrieve();}return;}
+    L.y=clamp(L.y,ucRoof(L.x)+1,bot);L.moving=G.input.reel||L.dropping;if(L.y<=SURF+1.5&&G.input.reel){landString();retrieve();}return;}
   if(L.kite&&!(L.fish&&L.fish.state==='bite')){if(G.input.reel){L.x-=curReel().speed*dt;reelClick(dt);}
     L.y=SURF+1+Math.sin(G.t*5)*.6;L.moving=true;if(Math.random()<dt*2.5)ripple(L.x,.35);if(Math.random()<dt*.8)for(let i=0;i<3;i++)G.parts.push({k:'drop',x:L.x+rand(-3,3),y:SURF,vx:rand(-15,15),vy:rand(-40,-15),life:.4,r:rand(.6,1.2)});
     if(L.x<DOCKX+12)retrieve();return;}
@@ -3436,7 +3461,7 @@ function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
       if(r.type==='bobber'||bottomRig){if(L.y<ty-1)L.y=Math.min(ty,L.y+sinkRate()*(bottomRig?.35:.6)*dt);else L.y+=(ty-L.y)*Math.min(1,dt*2);L.y=Math.min(L.y,bottomAt(L.x)-3);if(r.type==='bobber'&&Math.random()<dt*6)ripple(L.x,.3);}else L.y-=sp*riseRate()*dt;}
     else{if(L.y<ty)L.y=Math.min(ty,L.y+sinkRate()*dt);else L.y=Math.max(ty,L.y-40*dt);}
     if(LOC().current&&!(L.fish&&L.fish.state==='bite')){const held=['carolina','dropshot','threeway'].includes(r.type)&&L.y>=bot-14;L.x+=currentAt(L.x,L.y)*dt*(held?.1:r.type==='bobber'?1:.85);}
-    L.y=clamp(L.y,SURF+1,bot);if(snagCheck(dt,bot,['egg','bank','teardrop'].includes(rigSinker())))return;if(L.x<DOCKX+12)retrieve();return;
+    L.y=clamp(L.y,ucRoof(L.x)+1,bot);if(snagCheck(dt,bot,['egg','bank','teardrop'].includes(rigSinker())))return;if(L.x<DOCKX+12)retrieve();return;
   }
   if(G.input.reel&&(!isBait()||!(L.fish&&L.fish.state==='bite'))){
     const sp=curReel().speed*(L.bare?1.3:1);L.x-=sp*dt;if(lu.crank)L.y+=(SURF+SIZES[lureVar().size].dive*(lu.dive||1)-L.y)*Math.min(1,sp*dt/80);else if(lu.buzz)L.y+=(SURF+1-L.y)*Math.min(1,dt*5);else L.y-=sp*riseRate()*dt;L.moving=true;reelClick(dt);
@@ -3447,7 +3472,7 @@ function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
   if(lu.float&&L.fish?.state!=='bite')L.y=SURF+1;
   {const py=L.py??L.y;L.svy=(L.svy||0)+(((L.y-py)/Math.max(dt,1e-3))-(L.svy||0))*Math.min(1,dt*6);L.py=L.y;}
   if(LOC().current&&!G.input.reel&&!(L.fish&&L.fish.state==='bite'))L.x+=currentAt(L.x,L.y)*dt*(lu.float?1:.7);
-  L.y=clamp(L.y,SURF+1,bot);
+  L.y=clamp(L.y,ucRoof(L.x)+1,bot);
   if(!lu.float&&snagCheck(dt,bot,true))return;
   if(L.x<DOCKX+12)retrieve();
 }
@@ -3480,7 +3505,7 @@ function isPred(sp){return PREDATORS.has(sp.id);}
 function preyOf(p,f){return f!==p&&!f.sp.turtle&&!p.sp.turtle&&!isPred(f.sp)&&f.L<p.L*.5&&f.state!=='fight';}
 function fleeFrom(f,src,t=1.6){if(f.state==='fight')return;const G2=G.lure;if(G2.fish===f){G2.fish=null;refreshControls();}
   f.state='flee';f.timer=t;f.cool=Math.max(f.cool,4);const away=Math.sign(f.x-src.x)||(Math.random()<.5?-1:1);
-  f.tx=clamp(f.x+away*rand(70,130),fxMin(),WX-10);const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(f.y+(f.y<src.y?-20:20),a,b);}
+  f.tx=clamp(f.x+away*rand(70,130),fxMin(),fxMax(f,10));const [a,b]=bandRange(f.sp,f.tx);f.ty=clamp(f.y+(f.y<src.y?-20:20),a,b);}
 function endHunt(f){f.state='wander';f.prey=null;f.huntCD=rand(35,75);newWanderTarget(f);}
 function fishSocial(dt){
   const fs=G.fish,L=G.lure,calm=s=>s==='wander'||s==='follow';let hunting=0;
@@ -3512,7 +3537,7 @@ function fishSocial(dt){
 // A fish stung by the hook stays off the bait for a while, then forgets: a few minutes for the aggressive predators, longer for
 // the shy ones (trout, carp).
 function wiseFor(sp){return sp.wary?rand(300,480):PREDATORS.has(sp.id)?rand(120,240):rand(180,360);}
-function flee(f,cool=8){f.state='flee';f.timer=2;f.cool=cool;const L=G.lure;const away=Math.sign(f.x-(L.x||f.x))||1;f.tx=clamp(f.x+away*120,fxMin(),WX-10);const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(a,b);if(L.fish===f)L.fish=null;}
+function flee(f,cool=8){f.state='flee';f.timer=2;f.cool=cool;const L=G.lure;const away=Math.sign(f.x-(L.x||f.x))||1;f.tx=clamp(f.x+away*120,fxMin(),fxMax(f,10));const [a,b]=bandRange(f.sp,f.tx);f.ty=rand(a,b);if(L.fish===f)L.fish=null;}
 function spook(f,msg){flee(f,8);f.wise=true;if(msg)toast(msg);SFX.lose();refreshControls();}
 function checkNotice(f,dt){
   const L=G.lure,sp=f.sp;if(f.wise||L.bare||L.lift||!sp.lures.includes(S.lure))return;
@@ -3637,10 +3662,11 @@ function updateFish(f,dt){
   // not its whole length held level (which kept big fish hovering well above a bait in a hollow or at the foot of a bank).
   if(eng){const an=f.aim||0,sn=Math.sin(an),cs=Math.cos(an),hh=f.L*(SHAPES[f.sp.shape]||{h:.2}).h*.3;let fl=Infinity;
     for(const u of [-.5,-.25,0,.25,.5]){const x=f.x+f.face*u*f.L*cs,m=u>.3?hh*.4:hh;fl=Math.min(fl,bottomAt(x)-m-u*f.L*sn);}
-    f.y=clamp(f.y,SURF+2,Math.max(SURF+2,fl));}
+    const rf=ucRoof(f.x),tp=rf>SURF?rf+hh*1.2+1:SURF+2;f.y=clamp(f.y,tp,Math.max(tp,fl));}
   // The bottom always wins: over a shelf too shallow for a big fish, the "stay under the surface" floor used to beat it
   // and pushed the fish into the rock (a big tigerfish at Boyoma). Now it rides as high as it must and heads for deeper water.
-  else{const fl=fishFloor(f,.45),hi=Math.max(SURF+6,fl-3),lo=f.breath!=null?SURF+f.L*.12:f.crawl&&Math.abs(f.y-fl)<10?fl-1:SURF+5+f.L*SHAPES[f.sp.shape].h*.4;
+  else{const fl=fishFloor(f,.45),hi=Math.max(SURF+6,fl-3);let lo=f.breath!=null?SURF+f.L*.12:f.crawl&&Math.abs(f.y-fl)<10?fl-1:SURF+5+f.L*SHAPES[f.sp.shape].h*.4;
+    {const rf=ucRoof(f.x);if(rf>SURF)lo=Math.max(lo,rf+f.L*SHAPES[f.sp.shape].h*.45+1);}
     f.y=clamp(f.y,Math.min(lo,hi),hi);if(lo>hi&&f.state!=='fight'){const d=bottomAt(f.x+f.L)>bottomAt(f.x-f.L)?1:-1;f.x+=d*20*dt;if(f.tx==null||Math.sign(f.tx-f.x)!==d)f.tx=f.x+d*60;}}
   pushFromBank(f);if(!eng)f.y=Math.min(f.y,Math.max(SURF+6,fishFloor(f,.45)-3));  // pushing off the bank moves it sideways: settle it over the new spot
   // Riding up or down a steep bank shouldn't add speed: if following the bottom moved the fish farther than it swims,
@@ -3652,7 +3678,10 @@ function updateFish(f,dt){
   // Near the bottom, the tilt can't push the nose or the tail into it.
   if(!eng&&f.sp.shape!=='flounder'){const r=f.L*.45,hh=f.L*(SHAPES[f.sp.shape]||{h:.2}).h*.3,nr=bottomAt(f.x+f.face*r)-hh-1-f.y,tr=bottomAt(f.x-f.face*r)-hh-1-f.y;
     if(nr<r||tr<r){const dn=Math.asin(clamp(nr/r,-1,1)),up=Math.asin(clamp(tr/r,-1,1));if(dn>-up)f.pitch=clamp(f.pitch,-up,dn);}}
-  f.x=clamp(f.x,LOC().ocean?G.cam-420:DOCKX+16,WX-8);
+  // The undercut's lip is a wall at the surface: a shallow fish swimming into it from open water is stopped at its face
+  // (and turns for a new spot), rather than being shoved down under it in one step.
+  {const rf=ucRoof(f.x);if(rf>SURF){const cl=rf+f.L*SHAPES[f.sp.shape].h*.45+1;if(f.y<cl){if(ucRoof(x0)<=SURF&&f.state!=='fight'){f.x=x0;if(f.tx!=null&&f.tx>f.x)f.tx=f.x-rand(30,70);}else f.y=cl;}}}
+  f.x=clamp(f.x,LOC().ocean?G.cam-420:DOCKX+16,fxMax(f));
   // a bait the fish is holding sits in its mouth, wherever the fish takes it
   if(f.mouthHold&&!(L.fish===f&&(f.state==='nibble'||f.state==='bite')))f.mouthHold=false;
   if(L.fish===f&&f.mouthHold&&!G.input.reel){const [mx,my]=mouthOf(f);L.x=mx;L.y=clamp(my,SURF+1,bottomAt(mx)-3);}
@@ -3999,10 +4028,12 @@ function render(){
   g=c.createLinearGradient(0,SURF,0,GROUND);g.addColorStop(0,'rgba(10,40,45,0)');g.addColorStop(1,`rgba(4,16,22,${fog?.45:.3})`);c.fillStyle=g;c.fillRect(cam-10,SURF,W+20,H+(G.camY||0)-SURF);
   // surface line
   // At sea the waves belong to the water, so they slide past when the boat moves (G.seaX) and the swell is longer.
-  {const sw=LOC().salt?2.6:1.2,oc=!!LOC().ocean,sxo=oc?(G.seaX||0):0;c.strokeStyle=`rgba(220,240,240,${.45-dk*.25})`;c.lineWidth=1.2;c.beginPath();const sx0=Math.floor(cam/6)*6;for(let x=sx0;x<=cam+W+6;x+=6){const X=x+sxo,y=SURF+Math.sin(X*.06+G.t*2)*1.2+(LOC().salt?Math.sin(x*.018-G.t*1.1)*1.6:oc?Math.sin(X*.011-G.t*.9)*2.2:0);x>sx0?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  {const sw=LOC().salt?2.6:1.2,oc=!!LOC().ocean,sxo=oc?(G.seaX||0):0;c.strokeStyle=`rgba(220,240,240,${.45-dk*.25})`;c.lineWidth=1.2;c.beginPath();const sx0=Math.floor(cam/6)*6,sxe=LOC().undercut?Math.min(cam+W+6,WX-UC.front-1):cam+W+6;for(let x=sx0;x<=sxe;x+=6){const X=x+sxo,y=SURF+Math.sin(X*.06+G.t*2)*1.2+(LOC().salt?Math.sin(x*.018-G.t*1.1)*1.6:oc?Math.sin(X*.011-G.t*.9)*2.2:0);x>sx0?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
     if(LOC().salt){c.strokeStyle=`rgba(255,255,255,${.5*(1-dk*.6)})`;c.lineWidth=1;c.beginPath();for(let i=0;i<6;i++){const x=cam+((i*173.3+G.t*14)%(W+60))-30,ph=Math.sin(G.t*.8+i*2);if(ph<.3)continue;const y=SURF+Math.sin(x*.06+G.t*2)*1.2+Math.sin(x*.018-G.t*1.1)*1.6;c.moveTo(x-4*ph,y-.6);c.quadraticCurveTo(x,y-1.8*ph,x+5*ph,y-.4);}c.stroke();}}
   if(LOC().ocean){drawSeaGear(c,dk,vx0,vx1,true);drawDriftWeed(c,dk);drawEiders(c,dk);drawSeaLife(c,dk,vx0,vx1);drawBirds(c,dk);drawWake(c,dk);}
-  for(const r of G.ripples){c.strokeStyle=`rgba(230,245,245,${r.life*.6})`;c.lineWidth=1;c.beginPath();c.ellipse(r.x,SURF+1,r.r,r.r*.22,0,0,TAU);c.stroke();}
+  if(G.ripples.length){const uc=LOC().undercut;if(uc){c.save();c.beginPath();c.rect(cam-10,SURF-20,WX-UC.front-1-cam+10,40);c.clip();}
+    for(const r of G.ripples){c.strokeStyle=`rgba(230,245,245,${r.life*.6})`;c.lineWidth=1;c.beginPath();c.ellipse(r.x,SURF+1,r.r,r.r*.22,0,0,TAU);c.stroke();}
+    if(uc)c.restore();}
   if(knees.length)drawKnees(c,dk,vx0,vx1);
   drawPads(c,dk,vx0,vx1);
   drawCritters(c,dk,vx0,vx1);
@@ -4960,56 +4991,70 @@ function drawBoulders(c,dk,vx0,vx1){if(LOC().kau)return;// at Kaʻū the boulder
   if(k.y-k.r<SURF+3){c.strokeStyle=`rgba(240,250,250,${.55*(1-dk*.6)})`;c.lineWidth=1.2;for(let i=0;i<3;i++){const o=(G.t*18+i*9)%26;c.beginPath();c.moveTo(k.x-k.r*1.1-o,SURF+1+i);c.lineTo(k.x-k.r*1.1-o-6,SURF+1.4+i);c.stroke();}}}}
 function drawRiffles(c,dk,vx0,vx1,maxDep){c.strokeStyle=`rgba(245,252,252,${(maxDep>100?.3:.5)*(1-dk*.6)})`;c.lineWidth=1;c.beginPath();
   for(let x=Math.max(DOCKX,Math.floor(vx0/5)*5);x<vx1;x+=5){const dep=bottomAt(x)-SURF;if(dep>maxDep)continue;const ph=(x*.37+G.t*3)%1;if(((x*13)%7)>3)continue;const xx=x-((G.t*22+x*.7)%10);c.moveTo(xx,SURF+1.5+(x%3));c.lineTo(xx-4-ph*3,SURF+1.8+(x%3));}c.stroke();}
-// The undercut bank at the far end of Willow Creek: the current has eaten under the bank, leaving a lip of sod and
-// root-bound soil hanging out over a dark hollow where the big brown lives. Layers from the top: grass (it browns in
-// fall and takes snow in winter, like the shore strip), dark humus held together by roots, brown topsoil, then pale
-// gravelly clay down the face. Roots hang out of the underside of the lip and trail in the current.
-function drawUndercut(c,dk){const Zg=sea(),gt=c0=>rgbStr(mx(mx(mx(c0,'#a89a5a',Zg.grass*.7),'#eef2f5',Zg.snow*.8),'#0c1a12',dk*.85)),D=(col,a)=>rgbStr(mx(col,'#0a0705',dk*.82),a??1),h=i=>hs(i,4193);
-  const top=SURF-24,lipX=WX-92,back=WX-6,R=WX+90,lipLow=SURF-3,bot=x=>bottomAt(Math.min(x,WX-1));
-  // the hollow under the lip: a shadow that deepens toward the back of the cut and fades out into the open water
-  {c.save();c.beginPath();c.rect(lipX-60,SURF,back-lipX+64,140);c.clip();c.translate(back-6,SURF+8);c.scale(1.35,.85);
-    const g=c.createRadialGradient(0,0,3,0,0,82);g.addColorStop(0,D('#0a0805',.95));g.addColorStop(.35,D('#130e08',.82));g.addColorStop(.7,D('#1c150c',.38));g.addColorStop(1,D('#241a10',0));
-    c.fillStyle=g;c.fillRect(-90,-20,180,140);c.restore();}
-  // the bank face below the hollow, running down to the creek bed: gravelly clay with stones bedded in it
-  const face=()=>{c.beginPath();c.moveTo(back,SURF+40);c.bezierCurveTo(back+4,SURF+70,WX-22,bot(WX-24)-30,WX-34,bot(WX-34)+4);c.lineTo(R,GROUND+60);c.lineTo(R,SURF+20);c.closePath();};
-  {const g=c.createLinearGradient(WX-40,0,WX+10,0);g.addColorStop(0,D('#6e5a40'));g.addColorStop(.5,D('#7e6a4c'));g.addColorStop(1,D('#5a4834'));c.fillStyle=g;face();c.fill();
-    c.save();face();c.clip();for(let i=0;i<26;i++){const x=lerp(WX-40,WX+20,h(i)),y=lerp(SURF+34,GROUND,h(i+40)),r=1.2+h(i+80)*2.6;c.fillStyle=D(['#8a8274','#6a645a','#9a8e7a'][i%3]);c.beginPath();c.ellipse(x,y,r*1.3,r,h(i+9)*3,0,TAU);c.fill();
-      c.fillStyle=D('#ffffff',.12*(1-dk));c.beginPath();c.ellipse(x-r*.3,y-r*.35,r*.5,r*.3,0,0,TAU);c.fill();}
-    const sh=c.createLinearGradient(0,SURF+20,0,SURF+70);sh.addColorStop(0,D('#000000',.45));sh.addColorStop(1,D('#000000',0));c.fillStyle=sh;c.fillRect(WX-60,SURF+20,160,50);c.restore();}
-  // the overhang: a slab of soil with a rounded, crumbling lip, the underside cut back toward the bank
-  const slab=()=>{c.beginPath();c.moveTo(lipX+2,top+1);c.bezierCurveTo(lipX-3,top+5,lipX+1,top+9,lipX-2,top+12);c.bezierCurveTo(lipX-4,top+16,lipX,lipLow-4,lipX-1,lipLow-1);c.quadraticCurveTo(lipX+4,lipLow+3,lipX+10,lipLow+1.5);
-    for(let k=0;k<=12;k++){const u=k/12,x=lerp(lipX+10,back-14,u),y=lerp(lipLow+1.5,SURF+3,u*u)+Math.sin(u*13+1)*1.6+(h(k+2000)>.7?2.2:0);c.lineTo(x,y);}
-    c.quadraticCurveTo(back-4,SURF+4,back,SURF+46);c.lineTo(R,SURF+46);c.lineTo(R,top);c.lineTo(lipX+6,top-.5);c.closePath();};
-  {const g=c.createLinearGradient(0,top,0,SURF+30);g.addColorStop(0,D('#2a1e14'));g.addColorStop(.18,D('#3e2c1c'));g.addColorStop(.32,D('#5e4630'));g.addColorStop(.6,D('#6e5638'));g.addColorStop(1,D('#7a6448'));c.fillStyle=g;slab();c.fill();
-    c.save();slab();c.clip();
-    // soil texture: crumbs, small stones, the odd worm hole, and a pale band of clay
-    c.fillStyle=D('#8a7458',.5);c.fillRect(lipX-4,SURF-6,R-lipX+8,2.4);
-    c.strokeStyle=D('#5a4430',.8);c.lineWidth=.6;for(let i=0;i<14;i++){const x=lerp(lipX+2,R,h(i+250)),y=lerp(top+4,SURF-6,h(i+260));c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+3,y+2,x+6+h(i+270)*6,y+1+h(i+280)*3);c.stroke();}
-    for(let i=0;i<70;i++){const x=lerp(lipX-2,R,h(i+200)),y=lerp(top+3,SURF+28,h(i+300)),r=.4+h(i+400)*1.1;c.fillStyle=D(h(i+500)<.5?'#2a1e12':'#8e7a5c',.55);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
-    // the underside of the lip in shadow
-    const us=c.createLinearGradient(0,SURF-6,0,SURF+6);us.addColorStop(0,D('#000000',0));us.addColorStop(1,D('#000000',.5));c.fillStyle=us;c.fillRect(lipX-4,SURF-6,back-lipX+10,12);
-    // the lit rim of the lip
-    c.fillStyle=D('#9a8260',.35*(1-dk*.6));c.fillRect(lipX-2,top+2,3,lipLow-top-3);c.restore();}
-  for(let i=0;i<5;i++){const x=lipX+6+h(i+2100)*34,y=lipLow+2.5+h(i+2200)*1.5,r=1+h(i+2300)*1.6;c.fillStyle=D(i%2?'#4a3826':'#6a5640');c.beginPath();c.ellipse(x,y,r*1.2,r,0,0,TAU);c.fill();}
-  // roots: hanging out of the underside of the lip, a few thick ones and many fine ones, the ends swaying in the current
+// The undercut bank at the far end of Willow Creek. On the outside of the bend the current has scoured a cavity into the
+// bank under the water. The root-bound sod and topsoil on top are its roof; their front is the lip, standing in the water
+// and overhanging the cavity's mouth by less than its own thickness, with a torn edge and a slumped clump at the
+// waterline. Under the water the bank is part of the creek bed (creekBottom), and the cavity's floor and back wall are
+// that same earth. This draws the bank above and just below the surface (the roof), the dark inside of the cavity, the
+// short roots hanging from its roof, and the sod's grass (and snow).
+function drawUndercut(c,dk){const Zg=sea(),gt=c0=>rgbStr(mx(mx(mx(c0,'#a89a5a',Zg.grass*.7),'#eef2f5',Zg.snow*.8),'#0c1a12',dk*.85)),D=(col,a)=>rgbStr(mx(col,'#0d0a08',dk*.72),a??1),h=i=>hs(i,4193);
+  const top=SURF-UC.top,fX=WX-UC.front,mX=WX-UC.mouth,wX=WX-UC.wall,bX=WX-UC.wall+1,R=WX+90,roof=x=>ucRoof(x);
+  // the top of the bank: level, sagging a little toward the lip's front edge where the sod hangs out unsupported
+  const topAt=x=>top+7*Math.pow(1-smooth(fX,fX+22,x),1.6);
+  // the lip's front, top to bottom: the torn edge of the root mat, bulging where it slumps into the water
+  const front=[[fX+1.5,topAt(fX)+1],[fX-.5,top+10],[fX+1,top+14],[fX-1,top+19],[fX+.3,SURF-4],[fX-2,SURF-1.5],[fX-3,SURF+2.5],[fX-2.2,SURF+6],[fX-.6,roof(fX)+.6]];
+  // ---- inside the cavity: from the water's own colour at the mouth to near black at the back ----
+  {const fl=x=>x>=mX?bottomAt(x)+5:lerp(roof(fX)+12,bottomAt(mX)+5,smooth(fX,mX,x)),ns=dk>.3?1+.15*smooth(.3,.8,dk):1;
+    c.save();c.beginPath();c.moveTo(fX,roof(fX));for(let x=fX;x<=bX;x+=1.5)c.lineTo(x,roof(x));for(let x=bX;x>=fX;x-=1.5)c.lineTo(x,fl(x));c.closePath();c.clip();
+    const g=c.createLinearGradient(fX,0,wX,0);g.addColorStop(0,D('#0f1d1a',0));g.addColorStop((mX-fX)/(wX-fX),D('#0f1d1a',.1*ns));g.addColorStop((mX-fX+9)/(wX-fX),D('#0f1d1a',.42*ns));g.addColorStop(.75,D('#0f1d1a',.78*ns));g.addColorStop(1,D('#0b1513',Math.min(.95,.9*ns)));c.fillStyle=g;c.fillRect(fX,SURF,bX-fX+2,60);
+    const g2=c.createLinearGradient(0,SURF+4,0,SURF+16);g2.addColorStop(0,D('#0b1513',.35));g2.addColorStop(1,D('#0b1513',0));c.fillStyle=g2;c.fillRect(mX-6,SURF,bX-mX+8,16);
+    c.restore();
+    // the floor's lip at the mouth catches what light gets in
+    c.strokeStyle=D('#5e7f6c',.55*(1-dk*.6));c.lineWidth=.6;c.beginPath();for(let x=mX-6;x<=mX+12;x+=2){const y=bottomAt(x)+.4;x===mX-6?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();}
+  // ---- roots hanging from the roof: bunched toward the mouth, mixed lengths, a couple trailing out with the current ----
   c.lineCap='round';
-  for(let i=0;i<30;i++){const u=h(i+600),x=lerp(lipX+4,back-10,u),y0=lerp(lipLow,SURF+3,u*u)+1,thick=i<7,len=(thick?16:8)+h(i+700)*(thick?22:18),sw=Math.sin(G.t*(.8+h(i+800)*.6)+i)*(1.5+len*.06);
-    const y1=y0+len,x1=x+(h(i+900)-.6)*6+sw;c.strokeStyle=D(thick?'#4a3624':'#5e4a34',thick?1:.85);c.lineWidth=thick?1.8:.6;
-    c.beginPath();c.moveTo(x,y0);c.bezierCurveTo(x+(h(i+1000)-.5)*5,y0+len*.35,x1-sw*.6,y0+len*.7,x1,y1);c.stroke();
-    if(thick){c.lineWidth=.45;c.strokeStyle=D('#6a5440',.8);for(let k=0;k<2;k++){const t=.45+k*.25,bx=lerp(x,x1,t),by=lerp(y0,y1,t);c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+(k?3:-3),by+3,bx+(k?2:-4)+sw*.5,by+7);c.stroke();}}
-    c.fillStyle=D('#b8a888',.6);c.beginPath();c.arc(x1,y1,thick?.6:.4,0,TAU);c.fill();}
-  // grass on top: a thick mat, taller toward the back; long blades fold over the lip and hang down its face
-  {c.fillStyle=gt('#3e6a30');c.beginPath();c.moveTo(lipX-1,top+3);c.quadraticCurveTo(lipX+1,top-1.5,lipX+8,top-2);c.lineTo(R,top-2);c.lineTo(R,top+3);c.closePath();c.fill();
-    c.lineWidth=.8;for(let i=0;i<140;i++){const x=lerp(lipX+1,R,i/140)+(h(i+1100)-.5)*1.5,ht=3+h(i+1200)*7+(x>WX-30?3:0),lean=(h(i+1300)-.4)*3+Math.sin(G.t*1.1+x*.07)*.8;
-      c.strokeStyle=gt(['#4f7a3a','#6a9a48','#5a8a3e','#7aa24e'][i%4]);c.beginPath();c.moveTo(x,top-1);c.quadraticCurveTo(x+lean*.4,top-1-ht*.6,x+lean,top-1-ht);c.stroke();}
-    // a few seed heads
-    for(let i=0;i<6;i++){const x=lerp(lipX+10,R-10,h(i+1400)),ht=10+h(i+1450)*5,lean=Math.sin(G.t*1.1+x*.07)*1.2+1;c.strokeStyle=gt('#7a8a4a');c.lineWidth=.5;c.beginPath();c.moveTo(x,top-1);c.quadraticCurveTo(x+lean*.5,top-ht*.6,x+lean,top-ht);c.stroke();
-      c.fillStyle=gt('#b0a060');c.beginPath();c.ellipse(x+lean,top-ht-1.4,.8,2,lean*.08,0,TAU);c.fill();}
-    // the overhanging blades
-    for(let i=0;i<26;i++){const x=lipX+h(i+1500)*12,len=7+h(i+1600)*16,sw=Math.sin(G.t*1.2+i)*1.2;c.strokeStyle=gt(['#4f7a3a','#6a9a48','#5a8a3e'][i%3]);c.lineWidth=.75;
-      c.beginPath();c.moveTo(x,top);c.bezierCurveTo(x-4-h(i+1700)*3,top-1,x-6+sw,top+len*.4,x-4-h(i+1800)*3+sw,top+len);c.stroke();}}
-  // the lip's shadow lying on the water
-  c.fillStyle=D('#000000',.18*(1-dk*.5));c.beginPath();c.ellipse((lipX+back)/2-6,SURF+2,(back-lipX)/2+4,2.4,0,0,TAU);c.fill();}
+  for(let i=0;i<16;i++){const x=lerp(fX+3,wX+2,(i+.2+h(i+600)*.6)/16),y0=roof(x)-.3,long=i===1||i===4||i===8,len=(long?1.25+h(i+650)*.3:(.25+.45*h(i+700))*(1-.5*i/16))*UC.T,sw=Math.sin(G.t*(.9+h(i+800)*.7)+i)*(.3+len*.05),
+      lean=-(len*(long?.32:.18)+h(i+900)*1.5)+sw,x1=x+lean,y1=y0+len*(long?.8:1),w=long?1.2:.7+h(i+950)*.5,cx=x+lean*.05+(h(i+1000)-.5)*2,cy=y0+len*.55;
+    c.strokeStyle=D('#5a4128',.85);c.lineWidth=w;c.beginPath();c.moveTo(x,y0);c.quadraticCurveTo(cx,cy,lerp(x,x1,.6),lerp(y0,y1,.6));c.stroke();
+    c.strokeStyle=D('#7a6044',.8);c.lineWidth=w*.5;c.beginPath();c.moveTo(lerp(x,x1,.6),lerp(y0,y1,.6));c.quadraticCurveTo(lerp(x,x1,.8)+.5,lerp(y0,y1,.84),x1,y1);c.stroke();
+    if(h(i+1100)<.75){const t=.3+h(i+1200)*.35,bx=lerp(x,x1,t)+(cx-x)*.3,by=lerp(y0,y1,t),fl=len*(.25+h(i+1300)*.25);c.strokeStyle=D('#6a5036',.75);c.lineWidth=w*.4;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-fl*.3,by+fl*.5,bx-fl*.6+sw*.5,by+fl);c.stroke();}}
+  c.strokeStyle=D('#9a7b58',.45);c.lineWidth=.3;c.beginPath();for(let i=0;i<70;i++){const x=lerp(fX+1,wX+2,h(i+5100)),y=roof(x)-.2,l=1.5+h(i+5110)*3.5;c.moveTo(x,y);c.lineTo(x-l*.25+Math.sin(G.t+i)*.3,y+l);}c.stroke();
+  // ---- the bank: dark, fibrous root mat and topsoil down to about the cavity's roof (it is what spans the cavity), over a
+  // paler gravelly layer below it that the current has washed out; the back wall is the same earth ----
+  const bank=()=>{c.beginPath();c.moveTo(R,top);for(let x=R;x>=fX+2;x-=3)c.lineTo(x,topAt(x));for(const [x,y] of front)c.lineTo(x,y);
+    for(let x=fX+.5;x<=bX;x+=1.5)c.lineTo(x,roof(x));for(let d=UC.wall-1;d<=UC.wall+10;d+=1)c.lineTo(WX-d,Math.min(bottomAt(WX-d)+4,SURF+38));c.lineTo(WX-UC.wall-10,SURF+38);c.lineTo(R,SURF+38);c.closePath();};
+  {const Hb=UC.top+38,st=y=>(y-top)/Hb,g=c.createLinearGradient(0,top,0,SURF+38);g.addColorStop(0,D('#2e2016'));g.addColorStop(st(SURF-12),D('#3a2819'));g.addColorStop(st(SURF-1),D('#3f2a1c'));g.addColorStop(st(SURF+13),D('#6a5238'));g.addColorStop(st(SURF+20),D('#5e4a34'));g.addColorStop(1,D('#5e4a34',0));
+    c.fillStyle=g;bank();c.fill();c.save();bank();c.clip();
+    // root fibres through the mat
+    c.lineCap='round';for(let i=0;i<70;i++){const x=lerp(fX-2,R,h(i+250)),y=top+2+h(i+260)*(UC.top+2),l=3+h(i+280)*7,a=(h(i+270)-.5)*1.4;c.strokeStyle=D(i%3?'#523b26':'#1e150c',.55);c.lineWidth=.4+h(i+290)*.4;
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5,y+a+1.2,x+l,y+a*2+(h(i+295)-.3)*2);c.stroke();}
+    for(let i=0;i<50;i++){const x=lerp(fX-2,R,h(i+200)),y=top+2+h(i+300)*(UC.top+2),r=.3+h(i+400)*.5;c.fillStyle=D(h(i+500)<.6?'#1a120a':'#5a4430',.6);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
+    for(let i=0;i<14;i++){const x=lerp(wX-4,R,h(i+3300)),y=SURF+4+h(i+3310)*4;c.fillStyle=D('#46301f',.4);c.beginPath();c.ellipse(x,y,3+h(i+3320)*5,1.2+h(i+3330)*1.8,0,0,TAU);c.fill();}
+    // the gravel layer: rounded pebbles in a sandy matrix
+    for(let i=0;i<60;i++){const x=lerp(wX-6,R,h(i+3500)),y=lerp(SURF+8,SURF+30,h(i+3600)),r=.4+h(i+3700)*1.1;c.fillStyle=D(['#8a8072','#9a8e7a','#6e665a','#7e6a52'][i%4],.75*(1-smooth(SURF+18,SURF+32,y)));c.beginPath();c.ellipse(x,y,r*1.25,r,h(i+3800)*3,0,TAU);c.fill();}
+    // below the waterline the bank takes the water's tint, like the bed
+    {const tg=c.createLinearGradient(0,SURF-1,0,SURF+38);tg.addColorStop(0,'rgba(16,50,56,0)');tg.addColorStop(.12,`rgba(16,50,56,${.2+dk*.1})`);tg.addColorStop(1,'rgba(16,50,56,0)');c.fillStyle=tg;c.fillRect(fX-4,SURF-1,R-fX+8,40);}
+    // light on the torn front
+    {const lg=c.createLinearGradient(fX-3,0,fX+6,0);lg.addColorStop(0,D('#a88c68',.3*(1-dk*.8)));lg.addColorStop(1,D('#a88c68',0));c.fillStyle=lg;c.fillRect(fX-4,top,10,SURF-top+8);}
+    c.restore();}
+  // the underside is torn: a couple of clods of root-bound soil still hanging from the front of the roof
+  for(const [dx,w,dp,k] of [[2,5.5,2.6,0],[11,4,1.8,1]]){const x=fX+dx,y=roof(x)-.5;c.fillStyle=D('#46301f');c.beginPath();c.moveTo(x-w*.5,y);for(let j=0;j<=6;j++){const t=j/6,yy=y+dp*Math.sin(t*Math.PI)*(.75+.5*h(k*9+j+5200));c.lineTo(x-w*.5+w*t+(h(k*9+j+5210)-.5)*.8,yy);}c.closePath();c.fill();c.fillStyle=`rgba(16,50,56,${.2+dk*.1})`;c.fill();}
+  // ---- grass on the sod, and snow in winter ----
+  {const mat=()=>{c.beginPath();c.moveTo(fX+1,topAt(fX)+2.5);for(let x=fX+3;x<=R;x+=3)c.lineTo(x,topAt(x)-2.2);c.lineTo(R,top+3);for(let x=R;x>=fX+3;x-=3)c.lineTo(x,topAt(x)+2.5);c.closePath();};
+    c.fillStyle=gt('#3e6a30');mat();c.fill();
+    c.lineWidth=.8;for(let i=0;i<150;i++){const x=lerp(fX+1,R,i/150)+(h(i+1100)-.5)*1.5,t0=topAt(x)-1,ht=3+h(i+1200)*7+(x>WX-30?3:0),lean=(h(i+1300)-.4)*3+Math.sin(G.t*1.1+x*.07)*.8-(x<fX+16?2:0);
+      c.strokeStyle=gt(['#4f7a3a','#6a9a48','#5a8a3e','#7aa24e'][i%4]);c.beginPath();c.moveTo(x,t0);c.quadraticCurveTo(x+lean*.4,t0-ht*.6,x+lean,t0-ht);c.stroke();}
+    for(let i=0;i<6;i++){const x=lerp(fX+16,R-10,h(i+1400)),t0=topAt(x),ht=10+h(i+1450)*5,lean=Math.sin(G.t*1.1+x*.07)*1.2+1;c.strokeStyle=gt('#7a8a4a');c.lineWidth=.5;c.beginPath();c.moveTo(x,t0-1);c.quadraticCurveTo(x+lean*.5,t0-ht*.6,x+lean,t0-ht);c.stroke();
+      c.fillStyle=gt('#b0a060');c.beginPath();c.ellipse(x+lean,t0-ht-1.4,.8,2,lean*.08,0,TAU);c.fill();}
+    // long blades flopping over the front of the lip
+    for(let i=0;i<22;i++){const x=fX+1+h(i+1500)*9,t0=topAt(x),len=5+h(i+1600)*10,sw=Math.sin(G.t*1.2+i)*1.1;c.strokeStyle=gt(['#4f7a3a','#6a9a48','#5a8a3e'][i%3]);c.lineWidth=.7;
+      c.beginPath();c.moveTo(x,t0);c.bezierCurveTo(x-3-h(i+1700)*3,t0-1,x-5+sw,t0+len*.4,x-3-h(i+1800)*3+sw,t0+len);c.stroke();}
+    // snow on top, rounding over the front edge and a little way down its face (never under the lip)
+    if(Zg.snow>.05){const a=Math.min(1,Zg.snow*1.4);c.fillStyle=rgbStr(mx('#f2f5f7','#1a2230',dk*.8),a);c.beginPath();c.moveTo(fX-.2,topAt(fX)+5);
+      c.quadraticCurveTo(fX-1.6,topAt(fX)-2.5,fX+3,topAt(fX+3)-3.2);for(let x=fX+5;x<=R;x+=3){const th=2+2.2*smooth(fX,fX+40,x);c.lineTo(x,topAt(x)-1.5-th);}c.lineTo(R,top+1);for(let x=R;x>=fX+3;x-=3)c.lineTo(x,topAt(x)+.4);
+      c.quadraticCurveTo(fX+1,topAt(fX)+1,fX+1,topAt(fX)+4.5);c.closePath();c.fill();}}
+
+}
 // A long-dead tree lying on the bottom. The trunk follows the shape of the bottom and sinks into the silt, rising only
 // where the root ball holds the deep end up; bark furrows, knots, a snapped-off top, limbs, moss and slime.
 // Sunken trees. Each place's log is drawn for the water it lies in:
@@ -9300,10 +9345,13 @@ function drawKauReef(c,x0,x1,dk){const lv=Math.round(dk*24)/24,k=SC*DPR,key=[S.l
     c.drawImage(cv,i*TS,y0,TS,y1-y0);}
   while(T.old.size>12)T.old.delete(T.old.keys().next().value);}
 function drawKauReefRaw(c,x0,x1,dk){const K=(col,a=1)=>rgbStr(mx(col,'#081420',dk*.75),a),hs=fHash,LAVA=['#2e2e33','#38383d','#29292d','#414146','#34333a'];
-  // sand channels: a band of mixed black and pale grains under the sand, rippled on top
+  // sand channels: the channel cut in the lava is filled with a lens of black and pale sand, thickest mid-channel,
+  // the paler, cleaner sand on top of the darker
   c.save();c.beginPath();c.moveTo(x0,GROUND+80);for(let x=x0;x<=x1;x+=4)c.lineTo(x,kauRockAt(x)+.5);c.lineTo(x1,GROUND+80);c.closePath();c.clip();
-  for(let x=Math.floor(x0/2)*2;x<x1;x+=2){const sd=kauSand(x/TW);if(sd<.02)continue;const b=kauRockAt(x),g=c.createLinearGradient(0,b,0,b+44);g.addColorStop(0,K('#77726a',.9*sd));g.addColorStop(.5,K('#5e5a54',.6*sd));g.addColorStop(1,K('#3a3836',0));c.fillStyle=g;c.fillRect(x,b,2.3,44);}
-  for(let n=Math.floor(x0/2);n*2<x1;n++){const x=n*2,sd=kauSand(x/TW);if(sd<.3)continue;const b=kauRockAt(x);for(let k=0;k<2;k++){c.fillStyle=hs(n*11+k)<.55?K('#1e1e22',.5*sd):K('#e6dcc4',.45*sd);c.fillRect(x+hs(n+k*7)*2,b+1+hs(n*3+k)*14,.9,.9);}}
+  const lens=(th,col)=>{let on=false;c.fillStyle=col;c.beginPath();const pts=[];for(let x=Math.floor(x0/3)*3;x<=x1+3;x+=3){const sd=kauSand(x/TW);if(sd>.01)pts.push([x,kauRockAt(x),th*sd*sd*(3-2*sd)]);else if(pts.length){fillL(pts);pts.length=0;}}if(pts.length)fillL(pts);
+    function fillL(P){c.beginPath();c.moveTo(P[0][0],P[0][1]-1);for(const [x,y] of P)c.lineTo(x,y-1);for(let i=P.length-1;i>=0;i--){const [x,y,d]=P[i];c.lineTo(x,y+d+1.2*Math.sin(x*.21));}c.closePath();c.fill();}};
+  lens(30,K('#4a4743'));lens(17,K('#5e5a54'));lens(7,K('#77726a'));
+  for(let n=Math.floor(x0/2);n*2<x1;n++){const x=n*2,sd=kauSand(x/TW);if(sd<.3)continue;const b=kauRockAt(x),d=26*sd*sd*(3-2*sd);for(let k=0;k<2;k++){const y=b+1+hs(n*3+k)*d;c.fillStyle=hs(n*11+k)<.55?K('#1e1e22',.5):K('#e6dcc4',.4);c.fillRect(x+hs(n+k*7)*2,y,.9,.9);}}
   c.restore();
   {c.strokeStyle=K('#9c958a',.4);c.lineWidth=.8;c.beginPath();for(let x=Math.floor(x0/8)*8;x<x1;x+=8){if(kauSand(x/TW)<.6)continue;const b=kauRockAt(x);c.moveTo(x,b+2.5);c.quadraticCurveTo(x+3,b+1,x+6,b+2.5);}c.stroke();}
   // lava pillows and boulders lying on the bottom, overlapping, each lit from above with a dark crease beneath
@@ -9981,11 +10029,14 @@ function tourLand(){const F=G.fight,f=F.f,sp=f.sp,T=G.tour;f.dead=true;splash(DO
   if(c.state==='send'){const q={tid:T.ev.tid,sp:sp.id,len:+f.len.toFixed(2),lb:+(kg*2.2046).toFixed(3)};if(!T.q||q.len>T.q.len)T.q=q;try{localStorage.setItem(TOUR_Q,JSON.stringify(T.q));}catch(e){}tourSend(c);}
   setTimeout(showTourCatch,650);}
 // Sends the biggest unsent fish (kept in localStorage too, so a dropped connection or a closed app doesn't lose it).
-function tourSend(c){const T=G.tour;if(!T||!T.q||T.busy)return;const q=T.q;T.busy=true;
+// One send at a time. A catch landed while an earlier send is still out waits for it (before, its card sat on
+// "Sending it to the weigh-in…" for good): when that send finishes, the waiting card is sent or answered.
+function tourSend(c){const T=G.tour;if(!T)return;if(T.busy){if(c)T.pendCard=c;return;}if(!T.q){if(c&&T.me){c.state='ok';c.res=T.me;if(G.tcatch===c)renderTourCatch();}return;}const q=T.q;T.busy=true;
+  const next=()=>{const pc=T.pendCard;T.pendCard=null;if(pc&&pc!==c)tourSend(pc);};
   (T.joined?Promise.resolve():tourRpc('tourney_join',{p_tid:q.tid,p_name:(S.name||'Angler').slice(0,20),p_look:lookStr(),p_lv:lvlInfo().l}).then(()=>{T.joined=true;}))
     .then(()=>tourRpc('tourney_catch',{p_tid:q.tid,p_species:q.sp,p_len:q.len,p_lb:q.lb}))
-    .then(r=>{T.busy=false;if(T.q===q){T.q=null;try{localStorage.removeItem(TOUR_Q);}catch(e){}}T.me=r;if(c){c.state='ok';c.res=r;}if(c&&G.tcatch===c)renderTourCatch();})
-    .catch(e=>{T.busy=false;const m=String(e.message||e);if(/^4\d\d/.test(m)&&!/not entered/.test(m)){if(T.q===q){T.q=null;try{localStorage.removeItem(TOUR_Q);}catch(e2){}}}if(c){c.state='err';c.err=m;}if(c&&G.tcatch===c)renderTourCatch();});}
+    .then(r=>{T.busy=false;if(T.q===q){T.q=null;try{localStorage.removeItem(TOUR_Q);}catch(e){}}T.me=r;if(c){c.state='ok';c.res=r;}if(c&&G.tcatch===c)renderTourCatch();next();})
+    .catch(e=>{T.busy=false;const m=String(e.message||e);if(/^4\d\d/.test(m)&&!/not entered/.test(m)){if(T.q===q){T.q=null;try{localStorage.removeItem(TOUR_Q);}catch(e2){}}}if(c){c.state='err';c.err=m;}if(c&&G.tcatch===c)renderTourCatch();next();});}
 function showTourCatch(){if(!G.tcatch||!G.tour)return;G.paused=true;show('tcatch');renderTourCatch();}
 function renderTourCatch(){const c=G.tcatch,T=G.tour;if(!c||!T)return;const tsp=SPMAP[T.ev.species];
   $('#tcEye').textContent=c.hit?'Tournament catch':'Not the target';$('#tcTitle').textContent=c.sp.name;
@@ -11144,6 +11195,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.36", "Willow Creek bank, Kaʻū sand, weigh-in fix", ["Redrew the undercut bank at Willow Creek: a scoured cavity under the sod, roots and a deep pool along the bank","Redrew the sand channels in the Kaʻū reef as layered sand fill","Fish at Willow Creek no longer swim into the bank or up through the overhang","Fixed a tournament catch card stuck on “Sending it to the weigh-in”"]],
   ["v1.35", "Invisible fish fix", ["Fixed fish turning invisible after a long time playing on some phones"]],
   ["v1.34", "Frogs and birds", ["Frog calls redone to sound like real bullfrogs, green frogs, peepers and tree frogs", "American toads trill on spring nights and gray treefrogs on summer nights", "Far-off animals sound farther away", "Birdsong redone to sound like the real birds", "Fewer and quieter birds", "Nature sounds slider rescaled so 50% is a comfortable level; your setting keeps its loudness"]],
   ["v1.33", "Leaderboard fix", ["Personal bests reach the leaderboard again (any missed ones are sent on launch)", "Nature sounds start at 30% volume", "Geese only rarely fly over the bayou", "Fixed a big fish sometimes sinking into the riverbed at Boyoma Falls"]],
