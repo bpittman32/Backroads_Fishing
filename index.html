@@ -1334,7 +1334,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.36a';
+const VERSION='v1.37a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -3165,7 +3165,9 @@ function makeFish(sp,x){
   newWanderTarget(f);return f;
 }
 function fishFloor(f,hk){if(f.sp.shape==='flounder'){let m=Infinity;for(const k of[-.2,0,.2])m=Math.min(m,bottomAt(f.x+k*f.L));return m-f.L*.12*hk+2;}const L=f.L,hh=L*(SHAPES[f.sp.shape]||{h:.2}).h*hk;let m=Infinity;const steep=Math.abs(bottomAt(f.x+L*.5)-bottomAt(f.x-L*.5))>L*.32,ks=f.sp.band[0]>=.8&&!steep?[-.22,0,.22]:[-.5,-.25,0,.25,.5];for(const k of ks)m=Math.min(m,bottomAt(f.x+k*L));return m-hh;}
-function pushFromBank(f){for(let i=0;i<6;i++){if(fishFloor(f,.2)>SURF+6)break;f.x+=i<2?2:4;}if(f.tx!=null&&bottomAt(f.tx)-SURF<f.L*.5)f.tx=f.x+30;}
+// Out of water too shallow for it, a fish is nudged out toward open water: off the near bank, or at Willow Creek back out
+// of the undercut's bank at the far end.
+function pushFromBank(f){const dir=LOC().undercut&&f.x>WX-UC.front-20?-1:1;for(let i=0;i<6;i++){if(fishFloor(f,.2)>SURF+6)break;f.x+=(i<2?2:4)*dir;}if(f.tx!=null&&bottomAt(f.tx)-SURF<f.L*.5)f.tx=f.x+30*dir;}
 function ld0(f){const l=f.school?schoolLead(f):null;return !!l&&l!==f;}
 function lingerP(sp){return sp.speed>=110||sp.shape==='mack'?.08:sp.shape==='round'||sp.shape==='crappie'||sp.shape==='perch'?.6:sp.likes==='still'?.45:.3;}
 // Big deep-water fish (sp.minDep, a fraction of full depth) keep to water at least that deep.
@@ -3725,7 +3727,7 @@ function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   if(d<4+f.L*.15){cutOff();return;}
   // Held below the drag, cranking hard drags it back out of the wood: heavy fish come slowest.
   const back=!F.slip&&G.input.reel?curReel().speed*(f.sp.power>=.5?curSetup().pull:1)*.35/Math.max(.8,F.heft||1)/BOLT_SLOW:0;
-  const st=Math.min(d,v*dt)-back*dt;f.x+=dx/d*st;f.y+=dy/d*st;f.y=Math.max(SURF+6,f.y);f.x=clamp(f.x,DOCKX+10,WX-12);F.lx=f.x;if(Math.abs(dx)>2)f.face=dx>0?1:-1;
+  const st=Math.min(d,v*dt)-back*dt;f.x+=dx/d*st;f.y+=dy/d*st;f.y=Math.max(SURF+6,f.y);f.x=clamp(f.x,DOCKX+10,fxMax(f,12));F.lx=f.x;if(Math.abs(dx)>2)f.face=dx>0?1:-1;
   F.stamina=Math.max(.15,F.stamina-dt*.12/sp.end/BOLT_SLOW);f.wig+=dt*22;
   if(G.input.reel)reelClick(dt);
   if(Math.random()<dt*8)G.parts.push({k:'bub',x:f.x,y:f.y,vy:-25,life:1.2,r:1.5});
@@ -3791,7 +3793,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(F.tension<.05&&(!reeling||charge)){F.slack+=dt*(charge?1.2:1);if(F.slack>(sp.giant?4.5:3.2)&&!F.gut){lostFish('It threw the hook',G.sea&&sp.giant?'A barbless hook falls out of a slack line. Keep it tight':'Keep a little tension on the line');return;}}else F.slack=Math.max(0,F.slack-dt*2);
   F.stamina=Math.max(0,F.stamina-dt*.085*(.3+F.tension)*(running?1.7:1)*U.tire/sp.end/(F.lbTire||1)/(1+Math.min(2,fishLb(f)/12)));
   if(F.phase==='air'){
-    F.airT+=dt;F.lx=null;const u=clamp(F.airT/F.airDur,0,1);f.y=SURF+3-Math.sin(u*Math.PI)*(38+30*size+f.L*.3);f.x=clamp(F.airX0+F.airDx*u,DOCKX+30,WX-12);
+    F.airT+=dt;F.lx=null;const u=clamp(F.airT/F.airDur,0,1);f.y=SURF+3-Math.sin(u*Math.PI)*(38+30*size+f.L*.3);f.x=clamp(F.airX0+F.airDx*u,DOCKX+30,fxMax(f,12));
     f.face=F.airDx>=0?1:-1;F.airAng=-.9*Math.cos(u*Math.PI);if(!reeling)F.airSlack+=dt;
     if(Math.random()<dt*20)G.parts.push({k:'drop',x:f.x+rand(-6,6),y:f.y+rand(-3,3),vx:rand(-20,20),vy:rand(-30,10),life:rand(.4,.7),r:rand(1,2)});
   }else{
@@ -3803,7 +3805,10 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     F.lx=Math.max(DOCKX+10,(F.lx??f.x)+vx*dt);
     if(charge&&F.lx<DOCKX+95&&!reeling){F.phase='rest';F.phaseT=rand(.6,1.2);F.dir=1;}
     // In tight water the far bank stops a run. Pulling into the roots and rocks there can wrap the line.
-    if(LOC().tight&&F.lx>WX-24){F.lx=WX-24;if(F.slip||running&&F.dir>0){F.wrap=(F.wrap||0)+dt;if(F.wrap>1.2&&Math.random()<dt*2){F.wrap=0;snap('Turn it before it reaches the bank','Wrapped in the roots! It snapped');return;}}}else F.wrap=Math.max(0,(F.wrap||0)-dt);f.x=clamp(F.lx,DOCKX+10,G.sea?1e6:WX-12);
+    // The far end is the bank, or at Willow Creek the back of the undercut. A fish pulling into it can wrap the line; one
+    // that's stopped pulling (or is being reeled out) is no longer wrapping, so the wrap unwinds instead of hanging there.
+    {const bx=fxMax(f,24);if(LOC().tight&&F.lx>bx){F.lx=bx;if(F.slip||running&&F.dir>0){F.wrap=(F.wrap||0)+dt;if(F.wrap>1.2&&Math.random()<dt*2){F.wrap=0;snap('Turn it before it reaches the bank','Wrapped in the roots! It snapped');return;}}else F.wrap=Math.max(0,(F.wrap||0)-dt);}else F.wrap=Math.max(0,(F.wrap||0)-dt);}
+    f.x=clamp(F.lx,DOCKX+10,G.sea?1e6:fxMax(f,12));
     if(F.phase==='surge')f.y+=Math.max((SURF+4-f.y)*Math.min(1,dt*5),-220*dt);
     else{// Cranking lifts the fish off the bottom along the line; a run lets it dive back down. Heavy fish and bottom fish lift slowly.
       const lifting=reelPull>0&&F.phase!=='run';
@@ -3812,7 +3817,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
       // a hooked fish climbs or dives like a fish swimming, never in a snap
       const k=F.sounded?1:clamp((f.x-DOCKX)/180,0,1);const want=lerp(SURF+10,lerp(F.ty,SURF+10,F.lift),k),vmax=45*dt;f.y+=clamp((want-f.y)*dt*1.4,-vmax,vmax);}
     // Near the shore a hooked fish is being dragged up at the surface, so don't push it back out over shallow banks.
-    f.y=clamp(f.y,SURF+4,Math.max(SURF+4,fishFloor(f,.45)-3));if(f.x>DOCKX+70)pushFromBank(f);if(F.lx<WX-12)F.lx=f.x;
+    f.y=clamp(f.y,SURF+4,Math.max(SURF+4,fishFloor(f,.45)-3));if(f.x>DOCKX+70)pushFromBank(f);if(F.lx<fxMax(f,12))F.lx=f.x;
     f.face=reelPull>swim&&!running?-1:F.dir;
     if(f.y<SURF+16&&Math.random()<dt*(running||F.thrash>0||F.phase==='surge'?9:3)){for(let i=0;i<5;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.4,f.L*.4),y:SURF,vx:rand(-35,35),vy:rand(-90,-30),life:rand(.4,.8),r:rand(1,2)});ripple(f.x+rand(-8,8),.45);if(Math.random()<.25)SFX.churn(f);}
   }
@@ -11195,6 +11200,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.37", "Willow Creek fix", ["Fixed a hooked fish getting stuck in the bank at Willow Creek"]],
   ["v1.36", "Willow Creek bank, Kaʻū sand, weigh-in fix", ["Redrew the undercut bank at Willow Creek: a scoured cavity under the sod, roots and a deep pool along the bank","Redrew the sand channels in the Kaʻū reef as layered sand fill","Fish at Willow Creek no longer swim into the bank or up through the overhang","Fixed a tournament catch card stuck on “Sending it to the weigh-in”"]],
   ["v1.35", "Invisible fish fix", ["Fixed fish turning invisible after a long time playing on some phones"]],
   ["v1.34", "Frogs and birds", ["Frog calls redone to sound like real bullfrogs, green frogs, peepers and tree frogs", "American toads trill on spring nights and gray treefrogs on summer nights", "Far-off animals sound farther away", "Birdsong redone to sound like the real birds", "Fewer and quieter birds", "Nature sounds slider rescaled so 50% is a comfortable level; your setting keeps its loudness"]],
