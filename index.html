@@ -1507,7 +1507,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.39a';
+const VERSION='v1.40a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -2203,6 +2203,13 @@ function reelWhir(){const a=audio();if(!a)return;if(!WHIR||WHIR.ctx!==a){const s
     const am=a.createGain();am.gain.value=.8;const lfo=a.createOscillator();lfo.frequency.value=11;const lg=a.createGain();lg.gain.value=.2;lfo.connect(lg);lg.connect(am.gain);
     const g=a.createGain();g.gain.value=0;s.connect(f);f.connect(am);am.connect(g);route(a,g);s.start();lfo.start();WHIR={ctx:a,g,lfo};}
   WHIR.g.gain.setTargetAtTime(.1,a.currentTime,.03);WHIR.on=performance.now();}
+// The drag giving line: a ratcheting buzz whose clicks speed up with the run, held on while it slips.
+let DRAGS=null;
+function dragScream(v){const a=audio();if(!a)return;if(!DRAGS||DRAGS.ctx!==a){const s=a.createBufferSource();s.buffer=getNoise(a);s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=2.2;
+    const am=a.createGain();am.gain.value=.5;const lfo=a.createOscillator();lfo.type='square';lfo.frequency.value=40;const lg=a.createGain();lg.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);
+    const g=a.createGain();g.gain.value=0;s.connect(f);f.connect(am);am.connect(g);route(a,g);s.start();lfo.start();DRAGS={ctx:a,g,lfo,f};}
+  const k=clamp(v/120,0,1),t=a.currentTime;DRAGS.lfo.frequency.setTargetAtTime(30+110*k,t,.05);DRAGS.f.frequency.setTargetAtTime(2600+1400*k,t,.05);DRAGS.g.gain.setTargetAtTime(.05+.07*k,t,.03);DRAGS.on=performance.now();}
+function dragIdle(){if(DRAGS&&DRAGS.ctx===AC&&performance.now()-DRAGS.on>80)DRAGS.g.gain.setTargetAtTime(0,AC.currentTime,.05);}
 function reelWhirIdle(){if(WHIR&&WHIR.ctx===AC&&performance.now()-WHIR.on>90)WHIR.g.gain.setTargetAtTime(0,AC.currentTime,.04);}
 
 // ---------- Ambience: the sound of each place, by time of day, season and weather ----------
@@ -3476,7 +3483,7 @@ function tip(){
   if(G.fc){const e=ez(clamp(G.fc.s/.5,0,1));ang=G.fc.ph==='back'?lerp(-.9,-2.15,e):lerp(-2.15,-.8,e);}
   else if(L.state==='flying'&&curSetup().fly&&G.fcCast)ang=lerp(-2.15,-.85,ez(clamp(L.ft/(L.fd*.4),0,1)));
   else if(G.charging)ang=curSetup().fly?-1:lerp(-1.2,-2.3,G.power);// a fly caster stands ready while picking the power; the false casts start on release
-  else if(F){ang=-.62+F.tension*.42+G.input.tilt*.35;}
+  else if(F){ang=-.62+F.tension*.42+G.input.tilt*.35+(F.kick||0)*Math.sin(G.t*38);}
   else if(L.vert&&L.state==='water')ang=G.input.reel?-.62:-.45;
   else if(L.state==='water'&&G.input.reel)ang=-.8;
   return{x:hx+Math.cos(ang)*len,y:hy+Math.sin(ang)*len,hx,hy,ang};
@@ -3981,6 +3988,21 @@ const BOLT_SLOW=1.7;
 function boltPull(F){const f=F.f;return fishLb(f)*(f.sp.bolt||2)/lineTest()*(.55+.45*F.stamina);}
 function boltWhy(F){const f=F.f;return `${fWt(fishLb(f)/2.2046)} ${f.sp.name}, hooked ${F.tim0<1?'right on':Math.round(F.tim0)+' ft from'} the timber`;}
 function cutOff(){const F=G.fight;snap(`${boltWhy(F)}. It out-pulled your ${dragName().toLowerCase()} drag and reached the wood. ${dragSet()>=.9?'Too strong to stop that close: work your lure farther off the snags for big ones':'Tighten the drag, crank while it\u2019s held, or hook them farther from the snags'}`,'Into the timber!');}
+// Buried in a weed bed: the fish can't run and you can't reel it in. Steady pressure tears it loose; leave the line
+// slack too long and it wraps you.
+function weedStep(F,dt){const f=F.f,reeling=G.input.reel,w=F.weed;f.wig+=dt*3;
+  // it works its way in among the stems, which now stand in front of it
+  const wy=(w.pb??bottomAt(w.x))-w.pH*.4;f.x+=(w.x-f.x)*Math.min(1,dt*4);f.y+=(wy-f.y)*Math.min(1,dt*4);f.y=Math.min(f.y,fishFloor(f,.45)-3);F.lx=f.x;
+  F.tension+=((reeling?.5+.25*F.stamina:.08)-F.tension)*Math.min(1,dt*3);
+  f.face=-1;w.shake=Math.min(1,(w.shake||0)+(reeling?dt*4:0));
+  if(reeling){F.weedP+=dt*(.22+.3*(1-F.stamina));F.weedSlack=0;reelClick(dt);if(Math.random()<dt*.04){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','A big fish can wrap you even under pressure. Keep it out of the weeds by turning it early');return;}if(Math.random()<dt*5)G.parts.push({k:'bub',x:f.x+rand(-6,6),y:f.y,vy:-20,life:1,r:1.2});}
+  else F.weedSlack+=dt;
+  F.stamina=Math.max(0,F.stamina-dt*.03*(.3+F.tension));F.kick=(F.kick||0)*Math.exp(-dt*5);
+  F.say=reeling?'It\u2019s buried in the weeds! Keep pulling':'It\u2019s in the weeds! Pull it out before it wraps you';F.sayK='hot';
+  if(F.weedSlack>3.5){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','When a fish buries itself in the weeds, keep steady pressure on it to pull it out');return;}
+  if(F.weedP>1.3){F.phase='rest';F.phaseT=rand(.8,1.4);w.front=F.weedFront;F.weed=null;F.salad=rand(5,9);F.lift=Math.max(F.lift||0,.25);F.kick=.1;ripple(f.x,.4);
+    for(let i=0;i<10;i++)G.parts.push({k:'bub',x:f.x+rand(-10,10),y:f.y+rand(-6,6),vy:rand(-40,-15),life:rand(.8,1.4),r:rand(1,2)});}
+  const L=G.lure,mr=(f.fvW??f.face)*f.L*.5,ra=f.rotVis||0;L.x=f.x+Math.cos(ra)*mr;L.y=f.y+Math.sin(ra)*mr;}
 function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   const pull=boltPull(F);F.slip=pull>DL&&DL<1;
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):pull;
@@ -4007,36 +4029,46 @@ function nextPhase(F){
     else{F.phase='tell';F.phaseT=sp.erratic?.35:.55;SFX.thrash(F.f);vib(25);}}
   else if(F.phase==='surge'){F.phase='air';F.phaseT=rand(.75,.95);F.airDur=F.phaseT;F.airT=0;F.airSlack=0;F.airX0=F.f.x;F.airDx=rand(-30,30);splash(F.f.x,1.1,false);SFX.jump(F.f,true);vib(40);}
   else if(F.phase==='air'){splash(F.f.x,1.4,false);SFX.jump(F.f,false);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8);}
-  else if(F.phase==='tell'){F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1);F.thrashT=rand(.3,.8);
+  else if(F.phase==='tell'){F.flashT=0;F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1);F.thrashT=rand(.3,.8);
     const out=F.f.x-DOCKX,tc=(out<110?0:out>400?.42:.3)*(sp.giant?.35:1);F.dir=(F.f.x>WX-60&&!G.sea)||Math.random()<tc?-1:1;F.ty=fightTy(sp,F.f.x);
     // A tuna runs first; once the runs have taken something out of it, it sounds and fights deep, near the bottom.
     if(F.dir<0&&sp.giant)F.phaseT/=sp.runs;
     // It only sounds once it's tired and close: it stops running out and goes straight down under the boat.
     if(sp.sounds&&(F.sounded||F.stamina<.6&&out<600)){F.sounded=true;F.ty=lerp(SURF+10,bottomAt(F.f.x),.8);}
     if(F.tim){const tx=clamp(F.f.x,F.tim.x0,F.tim.x1);F.dir=tx<F.f.x-2?-1:1;F.ty=F.tim.y;}
+    // a bass or pike may dive into the weed bed under it and bury itself there
+    F.weed=null;if(F.weedDone===undefined)F.weedDone=Math.random()>.25;   // about one fight in four, once
+    if(WEED_DIVERS.has(sp.id)&&!F.weedDone&&!F.tim&&!G.sea){const fx=F.f.x;let best=null;
+      for(const w of weeds){if(!w.pk||w.pH<28||w.x<DOCKX+70||F.f.y<bottomAt(w.x)-w.pH-80||Math.abs(bottomAt(w.x-F.f.L*.5)-bottomAt(w.x+F.f.L*.5))>8)continue;const dx=Math.abs(w.x-fx);if(dx<45&&(!best||dx<Math.abs(best.x-fx)))best=w;}
+      if(best){F.weed=best;F.weedDone=true;F.dir=1;F.ty=Math.max(F.ty,bottomAt(best.x)-best.pH*.4);}}
     if(F.f.y<SURF+30)splash(F.f.x,.5);
     F.yawGoal=sp.shape!=='eel'&&F.ty>F.f.y+40&&Math.random()<.35?rand(.32,.48):0;
     // an eel heads for the bottom to hold there, and most runs are spins
     if(sp.shape==='eel'){F.ty=Math.max(F.ty,bottomAt(F.f.x)-F.f.L*.08);F.rollV=Math.random()<.75?rand(2.2,3.4)*TAU*(Math.random()<.5?-1:1):0;}}
-  else{F.phase='rest';F.phaseT=rand(1.3,2.5)*(1.4-.5*tired);F.dir=Math.random()<.5?-1:1;}
+  else{const wasRun=F.phase==='run';F.phase='rest';F.phaseT=rand(1.3,2.5)*(1.4-.5*tired);F.dir=Math.random()<.5?-1:1;
+    if(wasRun&&sp.shape!=='eel'&&Math.random()<.5)F.flashT=.45;
+    // a catfish or carp near the bottom may sulk there instead of resting: it won't come up and gives ground slowly
+    if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<45&&Math.random()<.35){F.phase='sulk';F.phaseT=rand(4,8);F.thumpT=rand(.6,1.1);}}
 }
 function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const F=G.fight,f=F.f,sp=f.sp,rod=curRod(),reel=curReel(),line=curLine(),U=curSetup();
   F.t+=dt;F.phaseT-=dt;if(F.phaseT<=0)nextPhase(F);
   if(F.thrown){lostFish('It threw the hook mid-jump!','Keep reeling through a jump so the line stays tight');return;}
   if(F.phase==='bolt'){boltStep(F,dt);return;}
+  if(F.phase==='weed'){weedStep(F,dt);return;}
   if(G.sea&&seaFight(F,dt))return;
   const running=F.phase==='run';
   // Toothy fish can bite through light line. Heavier line helps; a wire leader stops it.
   {const tz=TEETH[sp.id];if(tz&&!sp.turtle&&!gearOn('leader')){const r=tz*.012*Math.max(0,1-lineTest()/30)*(running||F.phase==='air'?1.6:1);if(Math.random()<r*dt){snap('Toothy fish can cut light line. A wire leader stops it','Bit through the line!');return;}}}
   f.wig+=dt*(sp.shape==='eel'?(running?9:4+F.stamina*2):running?20:8+F.stamina*4);
-  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8);SFX.thrash(f);vib(35);if(f.y<SURF+30)splash(f.x,.5);}}
+  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8);SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.5);F.kick=Math.max(F.kick||0,.05+.05*Math.min(1,fishLb(f)/lineTest()));}}
+  F.kick=(F.kick||0)*Math.exp(-dt*5);
   if(F.thrash>0)F.thrash-=dt;
   // a fish above the everyday range pulls harder, but capped so a record fish is still landable on good tackle
   const size=Math.min(1.6,(f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]));
   const tired=.35+.65*F.stamina;
   let p=sp.power*(.75+.5*size)*line.f*tired*mods().fightPull*(F.heft||1);
-  p*=running?1.6:F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:.35;
+  p*=running?1.6:F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:F.phase==='sulk'?.8:.35;
   if(F.thrash>0)p*=1+.6*rod.damp;
   const reeling=G.input.reel;
   // Cranking against a running fish loads the line, more so the closer the fish is to the line's rating.
@@ -4049,7 +4081,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const target=charge?(crank>swim*.9?.18+.1*F.stamina:.02):(reeling?(.14+p*1.5+.2*F.stamina*Math.min(1,wk)):p*.6)+runF,DL=dragLimit();F.slip=target>DL&&DL<1;F.excess=F.slip?target-DL:0;
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):sp.giant&&!charge?Math.max(target,.12):target;
   F.tension+=(tg-F.tension)*Math.min(1,dt*2.6);
-  if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.drag();G.dragT=.035;}
+  if(F.slip){dragScream(slipSpeed(F));
   }
   // Cranking while the drag slips twists the line; stop cranking and the twist eases off.
   if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3){snap('Don\u2019t crank while the drag slips');return;}}
@@ -4066,9 +4098,9 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     if(Math.random()<dt*20)G.parts.push({k:'drop',x:f.x+rand(-6,6),y:f.y+rand(-3,3),vx:rand(-20,20),vy:rand(-30,10),life:rand(.4,.7),r:rand(1,2)});
   }else{
     // Below the drag setting the fish can't take line: cranking brings it in at reel speed, and a stopped reel holds it. Only a slipping drag gives line.
-    const reelPull=F.slip?0:crank;
+    const reelPull=F.slip?0:crank*(F.phase==='sulk'?.25:1);
     const toward=F.dir<0?swim:0;
-    const vx=F.slip?slipSpeed(F):-Math.max(reelPull,toward);
+    const vx=F.phase==='sulk'?-reelPull:F.slip?slipSpeed(F):-Math.max(reelPull,toward);   // a sulking fish holds its ground rather than running
     // F.lx is where the fish really is along the line; past the edge of the water it keeps taking line out of view.
     F.lx=Math.max(DOCKX+10,(F.lx??f.x)+vx*dt);
     if(charge&&F.lx<DOCKX+95&&!reeling){F.phase='rest';F.phaseT=rand(.6,1.2);F.dir=1;}
@@ -4077,22 +4109,31 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     // that's stopped pulling (or is being reeled out) is no longer wrapping, so the wrap unwinds instead of hanging there.
     {const bx=fxMax(f,24);if(LOC().tight&&F.lx>bx){F.lx=bx;if(F.slip||running&&F.dir>0){F.wrap=(F.wrap||0)+dt;if(F.wrap>1.2&&Math.random()<dt*2){F.wrap=0;snap('Turn it before it reaches the bank','Wrapped in the roots! It snapped');return;}}else F.wrap=Math.max(0,(F.wrap||0)-dt);}else F.wrap=Math.max(0,(F.wrap||0)-dt);}
     f.x=clamp(F.lx,DOCKX+10,G.sea?1e6:fxMax(f,12));
+    // diving for the weeds it heads straight down into them rather than out
+    if(F.weed&&running){f.x+=(F.weed.x-f.x)*Math.min(1,dt*2.5);F.lx=f.x;}
     if(F.phase==='surge')f.y+=Math.max((SURF+4-f.y)*Math.min(1,dt*5),-220*dt);
     else{// Cranking lifts the fish off the bottom along the line; a run lets it dive back down. Heavy fish and bottom fish lift slowly.
-      const lifting=reelPull>0&&F.phase!=='run';
+      const lifting=reelPull>0&&F.phase!=='run'&&F.phase!=='sulk';if(F.phase==='sulk')F.lift=Math.max(0,(F.lift||0)-dt*.4);
       // With a lot of line out, cranking mostly gains line rather than depth. A fish you stop lifting settles back down.
       const reach=G.sea?clamp(1-lineOut(F)/3000,.15,1):1;F.lift=clamp((F.lift||0)+(lifting?dt*.32*(sp.deep?.6:1)*(F.sounded?.7:1)*reach/Math.max(.7,F.heft||1):F.phase==='run'&&F.dir>0?-dt*.3*(F.sounded?.3+.7*F.stamina:1):0),0,F.sounded?1:.85);
       // a hooked fish climbs or dives like a fish swimming, never in a snap
-      const k=F.sounded?1:clamp((f.x-DOCKX)/180,0,1);const want=lerp(SURF+10,lerp(F.ty,SURF+10,F.lift),k),vmax=45*dt;f.y+=clamp((want-f.y)*dt*1.4,-vmax,vmax);}
+      const k=F.sounded?1:clamp((f.x-DOCKX)/180,0,1);const want=F.phase==='sulk'?fishFloor(f,.45)-3:F.weed&&running?F.ty:lerp(SURF+10,lerp(F.ty,SURF+10,F.lift),k),vmax=(F.weed&&running?110:45)*dt;f.y+=clamp((want-f.y)*dt*1.4,-vmax,vmax);}
     // Near the shore a hooked fish is being dragged up at the surface, so don't push it back out over shallow banks.
     f.y=clamp(f.y,SURF+4,Math.max(SURF+4,fishFloor(f,.45)-3));if(f.x>DOCKX+70)pushFromBank(f);if(F.lx<fxMax(f,12))F.lx=f.x;
     // It turns to face you only under steady pressure, and away only when it means it: a run turns it at once,
     // anything else has to hold for a moment first, so easing off the reel doesn't spin it around.
-    {const want=reelPull>swim&&!running?-1:F.dir;if(want!==f.face){F.turnT=(F.turnT||0)+dt;if(F.turnT>(running?.06:F.phase==='rest'?.7:.4)){f.face=want;F.turnT=0;}}else F.turnT=0;}
+    {const want=reelPull>swim&&!running||F.sideK>.1?-1:F.dir;if(want!==f.face){F.turnT=(F.turnT||0)+dt;if(F.turnT>(running?.06:F.phase==='rest'?.7:.4)){f.face=want;F.turnT=0;}}else F.turnT=0;}
     // now and then the fight shows some depth: a diving run angles away from you, a fish near the top shakes its head
     F.yawK=(F.yawK||0)+((running?F.yawGoal||0:0)-(F.yawK||0))*Math.min(1,dt*2.5);
-    if(F.shakeT>0){F.shakeT-=dt;F.yawS=.38*Math.abs(Math.sin(F.t*23));}else F.yawS=0;
+    if(F.shakeT>0){F.shakeT-=dt;F.yawS=.38*Math.abs(Math.sin(F.t*23));F.kick=Math.max(F.kick||0,.07);}else F.yawS=0;
     if(F.thrash>.44&&!F.shakeT&&f.y<SURF+45&&(sp.jumps||TEETH[sp.id])&&Math.random()<.3)F.shakeT=.55;
+    if(F.weed&&running&&Math.abs(f.x-F.weed.x)<50&&f.y>bottomAt(F.weed.x)-F.weed.pH-6){F.phase='weed';F.phaseT=99;F.weedP=0;F.weedSlack=0;F.weedFront=F.weed.front;F.weed.front=true;}
+    if(sp.shape!=='eel'){
+      // worn out and close, it lies over on its side; at the end of a run it rolls and flashes its side
+      const beat=F.stamina<.25&&f.x<DOCKX+150&&!running;F.sideK=(F.sideK||0)+((beat?.22:0)-(F.sideK||0))*Math.min(1,dt*1.5);
+      if(beat)f.y+=((SURF+f.L*.12)-f.y)*Math.min(1,dt*1.2);if(F.salad>0)F.salad-=dt;
+      if(F.flashT>0)F.flashT-=dt;
+      if(G.lineCut&&(F.slip||running&&F.dir>0)&&Math.random()<dt*30){const d=F.dir>0?1:-1;G.parts.push({k:'drop',x:G.lineCut+rand(-2,2),y:SURF-1,vx:d*rand(10,40),vy:rand(-35,-10),life:rand(.2,.4),r:rand(.5,1)});if(Math.random()<.2)ripple(G.lineCut,.15);}}
     // A hooked eel backs away tail-first with its head up the line, writhes, and in its runs spins over and over
     // along its length; between spins it rights itself.
     if(sp.shape==='eel'){f.face=-1;const t=tip();let a=Math.atan2(t.y-f.y,t.x-f.x)-Math.PI;a=Math.atan2(Math.sin(a),Math.cos(a));
@@ -4109,6 +4150,10 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   F.sayK=F.tension>.9?'hot':F.phase==='surge'||F.phase==='air'?'jump':running?'run':F.phase==='tell'?'tell':'rest';
   F.say=F.wrap>.5?'It’s in the roots! Turn it!':F.tension>.9?'Ease off!':F.phase==='surge'?'It\u2019s heading for the surface!':F.phase==='air'?'It\u2019s jumping! Keep reeling!':charge?'It’s coming at you! Reel fast!':running?'It’s running! Let it go':F.phase==='tell'?'It’s about to run…':F.slack>1?'Reel! The line’s slack':F.stamina<.25?'It’s worn out. Reel!':'It’s resting. Reel!';
   if(sp.spin&&running)F.say='It\u2019s spinning on the line!';
+  // sulking: slow, heavy head-thumps you see in the rod tip, each one puffing mud off the bottom at its nose
+  if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){F.thumpT=rand(.8,1.3);F.kick=Math.max(F.kick||0,.09);SFX.thrash(f);
+    const hx=f.x+(f.fvW??f.face)*f.L*.4;for(let i=0;i<3;i++)G.parts.push({k:'mud',x:hx+rand(-6,6),y:Math.min(bottomAt(hx)-2,f.y+f.L*.12),r:2.5,life:2.2});}}
+  if(F.phase==='sulk'){F.say='It\u2019s sulking on the bottom. Keep the pressure on';F.sayK='hot';}
   if(F.tim&&running){const ft=timFt(F);F.say=ft<4?'It\u2019s almost back in the wood! Turn it!':'It\u2019s heading back to the timber!';F.sayK='hot';}
   if(G.sea)seaSay(F);
   if(sp.paper&&F.tension>.62&&F.phase!=='air'){F.say='Easy! Its mouth is paper-thin';F.sayK='hot';}
@@ -4280,7 +4325,7 @@ function render(){
   // weeds
   c.lineCap='round';
   // weeds: about a third of the taller clumps stand in front of the fish, so fish slip behind them
-  const drawWeed=w=>{if(!w.pk)return;const Zw=sea(),H=w.pH,sw=Math.sin(G.t*1.2+w.ph)*(4+H*.06)-(LOC().current?H*.25:0);
+  const drawWeed=w=>{if(!w.pk)return;const Zw=sea(),H=w.pH;if(w.shake>0)w.shake=Math.max(0,w.shake-1/60*1.5);const sw=Math.sin(G.t*1.2+w.ph)*(4+H*.06)-(LOC().current?H*.25:0)+(w.shake||0)*Math.sin(G.t*13)*H*.08;
     // on the pier's sloping sand a clump sits at the deepest point under it, so no blades hang in the water; the sand,
     // drawn over the plants, buries the uphill side a little
     if(w.pb==null)w.pb=LOC().salt?Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*H*.36))):bottomAt(w.x);
@@ -4296,9 +4341,15 @@ function render(){
     f.rotVis=rot;c.save();c.translate(f.x,f.y);c.rotate(rot);
     // a hooked eel rolls over along its length: its round body stays about as deep, but the dark back and pale belly
     // swap sides through each turn
+    if(FF&&!eelF){const rq=(FF.sideK||0)+(FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.3:0);if(rq>.01)c.scale(1,1-rq);}
     if(eelF&&FF.roll){const k=Math.cos(FF.roll);c.scale(1,Math.sign(k||1)*(.62+.38*Math.abs(k)));}
     EEL_AMP=eelF?FF.writhe||.07:.05;
-    if(fz>.01){const Ls=f.L*(1-.5*fz);drawFish(c,f.sp,Ls,fw.w,f.wig,a*(1-fz),false);drawFish(c,f.sp,Ls,fw.w,f.wig,a*.8*fz*(1-fz*fz),murk);}else drawFish(c,f.sp,f.L,fw.w,f.wig,a,false);FISH_FLAT=false;c.restore();if(fz>.35)return;
+    if(fz>.01){const Ls=f.L*(1-.5*fz);drawFish(c,f.sp,Ls,fw.w,f.wig,a*(1-fz),false);drawFish(c,f.sp,Ls,fw.w,f.wig,a*.8*fz*(1-fz*fz),murk);}else drawFish(c,f.sp,f.L,fw.w,f.wig,a,false);
+    if(FF&&!eelF&&fz<=.01){const fl=((FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.5:0)+(FF.sideK||0)*.3)*(1-dk*.7)*(1-depth*.6);
+      if(fl>.02){c.save();c.beginPath();c.rect(-f.L,f.L*.02,f.L*2,f.L);c.clip();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,f.wig,a*fl*1.4,false);c.restore();}}
+    // pulled out of a weed bed, it trails a few strands for a while
+    if(FF&&FF.salad>0&&fz<=.01){const k=Math.min(1,FF.salad/2),hx=fw.w*f.L*.42;c.strokeStyle=`rgba(90,130,60,${.85*k})`;c.lineWidth=1.2;c.lineCap='round';
+      for(let i=0;i<3;i++){const y0=-f.L*.04+i*f.L*.04,sw=Math.sin(G.t*6+i)*3;c.beginPath();c.moveTo(hx,y0);c.quadraticCurveTo(hx-fw.w*f.L*.3,y0+6+sw,hx-fw.w*f.L*(.55+i*.1),y0+10+sw*1.5);c.stroke();}}FISH_FLAT=false;c.restore();if(fz>.35)return;
     if(gearOn('finder')&&S.log[f.sp.id]&&f.state!=='fight'&&G.mode==='play'&&(!f.school||schoolLead(f)===f)&&!(f.bed&&G.fish.some(o=>o!==f&&o.bed&&o.sp===f.sp&&Math.abs(o.bed.x-f.bed.x)<60&&o.bed.x<f.bed.x))){const cnt=f.bed?G.fish.filter(o=>o.bed&&o.sp===f.sp&&Math.abs(o.bed.x-f.bed.x)<130).length:f.school?f.school.m.filter(m=>!m.dead&&m.state!=='leave').length:1;c.font='600 8px "IBM Plex Mono",monospace';c.textAlign='center';const lt=`${f.sp.name}${cnt>1?' ×'+cnt:''} · ${fDist(depthM(f.y),imp()?0:1)}${f.bed?' · guarding nest':isActive(f.sp)?'':' · resting'}`,ly=f.y-f.L*SHAPES[f.sp.shape].h*.5-5,lw=c.measureText(lt).width+6,lx=clamp(f.x,cam+lw/2+2,cam+W-lw/2-2);if(!lbls.some(r=>Math.abs(r[0]-lx)<(r[2]+lw)/2&&Math.abs(r[1]-ly)<10)){lbls.push([lx,ly,lw]);c.fillStyle='rgba(225,234,210,.75)';c.fillText(lt,lx,ly);}}};
   const back=LOC().stumps?G.fish.filter(f=>f.state!=='fight'&&L.fish!==f&&(f.back??(f.back=Math.random()<.45))):[];
   for(const f of back)dF(f);
@@ -5940,6 +5991,7 @@ function drawLine(c){
   const flyL=!!curSetup().fly;if(flyL&&L.state==='water'){const n=P.length;for(let i=0;i<n*.8;i++)P[i][1]=Math.min(P[i][1],SURF+.5);}
   c.strokeStyle=flyL?(darkness()>.5?'rgba(238,226,160,.55)':'rgba(246,232,150,.85)'):lineCol;c.lineWidth=flyL?1.1:.7;c.lineJoin='round';c.beginPath();c.moveTo(P[0][0],P[0][1]);
   for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;c.quadraticCurveTo(P[i][0],P[i][1],mx,my);}c.lineTo(ax,ay);c.stroke();
+  if(G.fight){G.lineCut=null;for(let i=0;i<P.length-1;i++){const a=P[i][1]-SURF,b=P[i+1][1]-SURF;if(a<=0&&b>0){G.lineCut=P[i][0]+(P[i+1][0]-P[i][0])*(-a/((b-a)||1));break;}}}
   const cx=P[P.length-3][0],cy=P[P.length-3][1];
   if(L.state==='hooked')return;
   const lu=LURES[S.lure];let ang;
@@ -8708,6 +8760,8 @@ function drawAfro(c,sp,L,wig,sil,silCol){const A=AF[sp.id],sc=v=>v*L,T=A.top.map
   pect(true);pelvic();}
 // How wide the fish is drawn: it eases from one side to the other instead of flipping, narrowing through the turn as
 // if seen head-on, with a small arc; a hooked fish can also angle away (a diving run) or shake its head at the top.
+const WEED_DIVERS=new Set(['bass','pike','pickerel','bowfin','peacock','tigermuskie']);
+const SULKERS=new Set(['catfish','bluecat','flathead','redtail','vundu','carp','drum','brownbull','yellowbull','wels']);
 function faceVis(f){const now=G.t,dt=clamp(now-(f.fvT??now),0,.1);f.fvT=now;if(f.fv==null)f.fv=f.face;
   const air=f.state==='fight'&&G.fight&&G.fight.phase==='air';if(air)f.fv=f.face;
   const T=f.state==='fight'?clamp(.18+f.L*.0016,.18,.6):.25;f.fv+=clamp(f.face-f.fv,-2*dt/T,2*dt/T);
@@ -9104,7 +9158,7 @@ function frameGap(now){const scr=currentScreen();if(scr!==lastScr){lastScr=scr;s
   const L=G.lure;if(G.fight||G.charging||G.fc||G.net||G.input.reel||L.state==='flying'||L.state==='hooked')return full;
   if(G.fish.some(f=>f.state==='approach'||f.state==='follow'||f.state==='nibble'||f.state==='bite'))return full;
   return 33.3;}
-function frame(now){audioIdle();{const dt=Math.min(.1,(now-(frame.at||now))/1000);frame.at=now;try{ambTick(dt);reelWhirIdle();}catch(e){}}const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;
+function frame(now){audioIdle();{const dt=Math.min(.1,(now-(frame.at||now))/1000);frame.at=now;try{ambTick(dt);reelWhirIdle();dragIdle();}catch(e){}}const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  let dt=Math.min(.05,(now-last)/1000);last=now;{const F=G.fight;if(F&&F.phase==='air'&&G.mode==='play'){const u=F.airT/F.airDur;dt*=1-.45*Math.sin(Math.PI*clamp((u-.2)/.6,0,1));}}G.t+=dt;
   if(G.mode==='play'&&!G.paused)update(dt);else if(G.mode==='menu')demoUpdate(dt);
   updateAmbient(dt);updateCam(dt);uiFade(now);render();REAL.frameEnd();requestAnimationFrame(frame);
 }
@@ -10273,11 +10327,16 @@ window.addEventListener('unhandledrejection',e=>{const r=e.reason;reportError(r&
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){sendSession();evFlush();}else flushSessions();});
 // Updates for a game left open: a phone can keep the page alive in the background for days, so it never reloads and
 // keeps running an old version. Coming back after 15 minutes or more away, the game reads the small version.txt the
-// site publishes; if a newer version is out it saves and reloads (never with a fish on or a catch waiting).
+// site publishes; if a newer version is out it saves and reloads.
 {let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return;}
   if(!hidAt||Date.now()-hidAt<15*60000||!/^https:/.test(location.protocol))return;hidAt=0;
   fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();
-    if(/^v\d+\.\d+[a-z]?$/.test(t)&&t!==VERSION&&!G.fight&&!G.pending){save();location.reload();}}).catch(()=>{});});}
+    if(/^v\d+\.\d+[a-z]?$/.test(t)&&t!==VERSION)updateWhenFree(t);}).catch(()=>{});});}
+// The reload waits until nothing is open (no menu, shop, tournament page or catch card, no fish on) and says what it's
+// doing, so it never pulls a page out from under you.
+function updateWhenFree(v){const busy=()=>G.fight||G.pending||G.tour||G.stack.length||G.mode!=='play'||!!document.querySelector('.screen:not([hidden])');
+  if(busy()){clearTimeout(G.updT);G.updT=setTimeout(()=>updateWhenFree(v),2000);return;}
+  toast('Updating','Loading '+v+'…');save();setTimeout(()=>{if(busy())updateWhenFree(v);else location.reload();},1200);}
 window.addEventListener('pagehide',sendSession);
 function statsLines(b){const locs=Object.entries(b.p_locs||{}).map(([k,v])=>`${(LOCS[k]||{}).name||k} ${v} min`).join(', ')||'none yet';
   return [['Version',b.p_version],['Device',`${b.p_device} \u00b7 ${b.p_screen}${b.p_app?' \u00b7 home-screen app':''}`],['Played',`${b.p_minutes} min (${locs})`],['Fish caught',b.p_fish],['Casts · hooked · lost',b.p_casts==null?'—':`${b.p_casts} · ${b.p_hooked} · ${b.p_lost}`],['Quests finished',b.p_quests??'—'],['Level',b.p_lv_start==null?b.p_level:`${b.p_lv_start} → ${b.p_level}`],['Last spot',(LOCS[b.p_quit_loc]||{}).name||'—'],
@@ -13749,6 +13808,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.40", "Livelier fights", ["The rod tip kicks with head shakes and the drag screams as a fish takes line","Line throws spray where it cuts the water on a run","Fish flash their bellies as they roll, and a beaten fish lies over near the dock","Bass, pike and pickerel can bury themselves in the weeds; keep pressure on to pull them out","Catfish and carp can sulk on the bottom, thumping their heads","A short slow-motion at the top of a jump","Updates wait until nothing is open, so they no longer interrupt the tournament page"]],
   ["v1.39", "Fights and lures", ["Hooked fish turn instead of flipping, and now and then dive away or shake their heads","Eels back away up the line and spin, and the line stays in every fish's mouth","The buzzbait planes up, churns across the top and calls fish up","Lures sink at real rates and hold their depth while reeled instead of skimming the top","Crankbaits and jerkbaits dive to the same depth at every place","How to Play explains selling and releasing"]],
   ["v1.38", "The new tackle shop and an ending", ["Walk into the shop and tap a shelf to browse it","Each place has its own shop, stocked with what the fish there take","Shops in remote places charge more for shipping","Every lure, fly and bait shows how it moves in the water","Each shop has its own shopkeeper, who talks in the local language","Shops only sell bait that is sold and legal there","The game now ends: land the legend fish at all 12 places, Old Mossback last","The credits can be replayed from the menu","Level 31 no longer needs 3 bluefin","Some tournaments now set the line class, like 4 lb for walleye","More tournaments, and none comes back within 12 weeks"]],
   ["v1.37", "Willow Creek fix", ["Fixed a hooked fish getting stuck in the bank at Willow Creek"]],
