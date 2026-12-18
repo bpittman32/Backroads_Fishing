@@ -98,6 +98,9 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #questBtn:active{transform:translateY(2px)}
 body.tour #shopBtn,body.tour #questBtn{display:none!important}
 .tour-ev h3{margin:2px 0 4px;font-family:var(--f-display);font-size:22px;color:var(--amber)}.tour-ev .blurb{margin:0 0 10px;opacity:.85}
+/* Safari on iPhone sometimes skips painting solid content over the blurred backdrop right after a fresh load (only
+   the see-through bits showed). Giving the page its own layer, and nudging it once after it fills, makes it paint. */
+#tourBody{transform:translateZ(0)}#tourBody.rp{transform:translateZ(0) scale(1.0001)}
 .tour-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:14px}.tour-facts dt{opacity:.6}.tour-facts dd{margin:0;font-weight:600}
 .tour-me{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(242,169,59,.1);border:1px solid rgba(242,169,59,.3);font-size:14px}
 .tour-next,.tour-rules{font-size:13px;opacity:.75;margin:12px 0 0}.board-row .nm small.troph{font-size:11px;margin-left:4px}
@@ -1507,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.40a';
+const VERSION='v1.41a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -10462,6 +10465,7 @@ function paintTour(d){const b=$('#tourBody'),c=d&&d.cur;let h='';
   if(d&&d.next){const sp=SPMAP[d.next.species];h+=`<p class="tour-next">Next: <b>${esc(d.next.name)}</b>, ${esc(sp?sp.name:d.next.species)}${d.next.line_lb?` on ${+d.next.line_lb} lb line`:''} at ${esc(LOCS[d.next.loc]?LOCS[d.next.loc].name:d.next.loc)}, starts ${esc(new Date(d.next.starts).toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit'}))}.</p>`;}
   h+='<p class="tour-rules">Real clock and weather, a loaner rod and only the listed baits; a line-class event spools it with that line. The biggest single fish by length wins. Top 3 win 5,000, 2,500 and 1,000 coins, the winner gets a trophy by their name on the leaderboard, and everyone who fishes gets a ribbon. Nothing caught here counts toward your Log, XP or the regular leaderboards.</p>';
   b.innerHTML=h;b.querySelectorAll('.av').forEach(a=>a.append(anglerIcon(a.dataset.look)));
+  requestAnimationFrame(()=>{b.classList.add('rp');requestAnimationFrame(()=>b.classList.remove('rp'));});
   const go=$('#tourGo');if(go)go.onclick=()=>{if(G.tour){resume();return;}tourEnter(c);};}
 
 function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=Date.now()){toast('That tournament has ended');return;}
@@ -13808,6 +13812,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.41", "Tournament page fix", ["Fixed the tournament page drawing only partly on iPhones the first time after an update"]],
   ["v1.40", "Livelier fights", ["The rod tip kicks with head shakes and the drag screams as a fish takes line","Line throws spray where it cuts the water on a run","Fish flash their bellies as they roll, and a beaten fish lies over near the dock","Bass, pike and pickerel can bury themselves in the weeds; keep pressure on to pull them out","Catfish and carp can sulk on the bottom, thumping their heads","A short slow-motion at the top of a jump","Updates wait until nothing is open, so they no longer interrupt the tournament page"]],
   ["v1.39", "Fights and lures", ["Hooked fish turn instead of flipping, and now and then dive away or shake their heads","Eels back away up the line and spin, and the line stays in every fish's mouth","The buzzbait planes up, churns across the top and calls fish up","Lures sink at real rates and hold their depth while reeled instead of skimming the top","Crankbaits and jerkbaits dive to the same depth at every place","How to Play explains selling and releasing"]],
   ["v1.38", "The new tackle shop and an ending", ["Walk into the shop and tap a shelf to browse it","Each place has its own shop, stocked with what the fish there take","Shops in remote places charge more for shipping","Every lure, fly and bait shows how it moves in the water","Each shop has its own shopkeeper, who talks in the local language","Shops only sell bait that is sold and legal there","The game now ends: land the legend fish at all 12 places, Old Mossback last","The credits can be replayed from the menu","Level 31 no longer needs 3 bluefin","Some tournaments now set the line class, like 4 lb for walleye","More tournaments, and none comes back within 12 weeks"]],
