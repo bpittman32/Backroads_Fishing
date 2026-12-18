@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.41a';
+const VERSION='v1.42a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1771,7 +1771,8 @@ const SPECIES=[
   {id:'blackbull',name:'Black Bullhead',times:['dusk','night'],peak:['night'],off:.9,weather:['rain','fog','clear'],band:[.65,1],lures:['liver','corn','dough','worm','jig'],likes:'still',power:.34,speed:38,end:1,bite:.85,rar:6,len:[18,32],price:13,shape:'bullhead',col:'#3a3a30',belly:'#d8d2b0',mark:'none',scent:true,deep:true,school:[1,3],nibbles:[2,3],hint:'A muddy-bottom scavenger that eats nearly anything. Bites best after dark and on rainy days.'},
   {id:'eel',name:'American Eel',times:['night'],peak:['night'],weather:['clear','rain','fog'],band:[.75,1],lures:['liver','minnow','worm','jig'],likes:'still',power:.55,speed:60,end:1.4,bite:.55,rar:2.5,len:[45,110],price:60,shape:'eel',col:'#4a4f2e',belly:'#a9a86a',mark:'none',erratic:true,scent:true,spin:true,nibbles:[2,3],hint:'Buries itself in the mud by day and hunts by smell at night. Twists and spins on the line.'},
   {id:'bowfin',name:'Bowfin',times:['dusk','night'],peak:['night'],weather:['rain','fog'],band:[.05,.5],lures:['minnow','frog','crank','bugger'],likes:'twitch',power:1.1,speed:80,end:3,bite:.35,rar:.5,len:[55,90],price:300,shape:'bowfin',col:'#4a5530',belly:'#b5b27a',mark:'bowfin',legend:true,legendName:'Old Mossback!',surface:true,gulp:true,nibbles:[1,1],jumps:.2,hint:'Comes into the weedy shallows after dark and gulps air at the surface. Locals call the big one Old Mossback. It hits frogs.'},
-  {id:'smallmouth',locs:['creek','lake','river'],name:'Smallmouth Bass',times:['dawn','day','dusk'],peak:['dawn','dusk'],off:.6,weather:['clear','rain','fog'],band:[.35,1],lures:['ghost','crank','spinner','jig','minnow','worm','cricket','popper','spoon','mouse','popbug','bugger','nymph'],likes:'move',rises:true,power:.62,speed:82,end:1.3,bite:.45,rar:6,len:[25,55],price:34,shape:'bass',col:'#7d6a3c',belly:'#e4d9ad',mark:'vbars',school:[1,2],nibbles:[1,1],jumps:.55,hint:'Holds behind boulders in the current, facing upstream. Hits crankbaits and minnows hard and jumps like crazy.'},
+  {id:'smallmouth',locs:['creek','lake','river'],name:'Smallmouth Bass',times:['dawn','day','dusk'],peak:['dawn','dusk'],off:.6,weather:['clear','rain','fog'],band:[.35,1],lures:['ghost','crank','spinner','jig','minnow','worm','cricket','popper','spoon','mouse','popbug','bugger','nymph'],likes:'move',rises:true,power:.66,speed:86,end:1.5,bite:.45,rar:6,len:[25,55],price:34,shape:'bass',col:'#7d6a3c',belly:'#e4d9ad',mark:'vbars',school:[1,2],nibbles:[1,1],jumps:.7,fierce:.9,hint:'Holds behind boulders in the current, facing upstream. Hits crankbaits and minnows hard and jumps like crazy.'},
+  {id:'spotted',locs:['river'],name:'Spotted Bass',times:['dawn','day','dusk'],peak:['dawn','dusk'],off:.6,weather:['clear','rain','fog'],band:[.45,1],lures:['crank','jig','spinner','minnow','worm','popper','bugger'],likes:'move',rises:true,power:.62,speed:84,end:1.45,bite:.55,rar:6,len:[22,48],price:32,shape:'bass',col:'#6e7430',belly:'#f0efe4',mark:'lateral',school:[2,4],nibbles:[1,1],jumps:.35,runs:1.2,sounds:.65,fierce:.8,hint:'Holds deeper than other bass along current seams and the channel edge, often a few together. Pulls hard for its size and bores for the bottom late in the fight.'},
   {id:'brook',locs:['creek','alpine'],name:'Brook Trout',times:['dawn','day','dusk'],peak:['dawn'],off:.75,weather:['clear','rain','fog'],band:[.3,.9],lures:['ghost','worm','cricket','fly','spinner','minnow','dryfly','nymph','bugger'],likes:'still',power:.32,speed:72,end:.8,bite:.45,rar:8,len:[15,35],price:30,shape:'long',col:'#3f5a3a',belly:'#e8823a',mark:'brookie',wary:true,nibbles:[1,2],jumps:.15,rises:true,hint:'The creek’s native trout. Spooks at thick line. A worm or cricket drifting naturally is perfect.'},
   {id:'brown',locs:['creek'],name:'Brown Trout',times:['dawn','dusk','night'],peak:['night'],off:.8,weather:['clear','rain','fog'],band:[.4,1],lures:['ghost','minnow','spinner','worm','crank','fly','spoon','mouse','dryfly','nymph','bugger'],likes:'move',power:.52,speed:85,end:1.1,bite:.4,rar:4,len:[25,60],price:45,shape:'long',col:'#8a6a38',belly:'#efd9a0',mark:'brownie',wary:true,nibbles:[1,1],jumps:.35,hint:'The wariest fish in the creek. Hides deep by day and hunts at dusk and after dark.'},
   {id:'rockbass',locs:['creek'],name:'Rock Bass',times:['dawn','day','dusk'],peak:['dusk'],off:.85,weather:['clear','rain','fog'],band:[.55,1],lures:['worm','cricket','jig','minnow','spinner','nymph','bugger','popbug'],likes:'still',rises:true,power:.3,speed:45,end:.8,bite:.65,rar:7,len:[15,28],price:12,shape:'round',col:'#6a5a3a',belly:'#cdbd8e',mark:'rockbass',school:[2,4],nibbles:[1,2],hint:'Lives right among the rocks in small groups. Big mouth for its size and red eyes.'},
@@ -1870,7 +1871,7 @@ const PAL={adams:[['Adams','#8a8680'],['Purple Haze','#7a4a9a'],['Black','#2e2a2
   cjig:[['White','#f4f0e6'],['Pink','#f08ab0'],['Black','#2e2e36']],swim:[['Shad','#9fb4b8'],['Firetiger','#f08a1e'],['Black','#2e2e36']],
   prop:[['Bone','#e8dcc0'],['Firetiger','#f08a1e'],['Black','#2e2e36']]};
 const SIZES={small:{name:'Small',tag:'Panfish',hook:-1,sink:.8,draw:.8,mouth:[1.4,1,.65],dive:45},reg:{name:'Regular',tag:'All-round',hook:0,sink:1,draw:1,mouth:[1,1,1],dive:70},large:{name:'Large',tag:'Big fish',hook:1,sink:1.2,draw:1.3,mouth:[.45,.9,1.4],dive:100}};for(const k in LHOOK)LURES[k].hook=LHOOK[k];
-const MOUTH={ulua:2,kaugiant:2,omilu:2,oio:0,moi:1,aholehole:0,menpachi:1,kumu:0,roi:2,taape:1,shad:0,pinfish:0,mullet:0,sprat:0,butterflyfish:0,redbreast:0,distichodus:0,nembwe:2,africanpike:2,tigerfish:2,nileperch:2,vundu:2,goliath:2,piranha:1,peacock:2,arowana:2,pacu:1,oscar:1,redtail:2,arapaima:2,walleye:2,pike:2,whitebass:1,drum:1,tigermuskie:2,flathead:2,smallmouth:2,brook:1,brown:1,rockbass:1,fallfish:1,chub:0,sucker:0,undercut:2,brownbull:1,blackbull:1,pumpkinseed:0,crappie:1,pickerel:2,bowfin:2,bluegill:0,perch:0,trout:1,carp:1,eel:1,koi:1,bass:2,catfish:2,mossback:2,spottedgar:1,alligatorgar:2,warmouth:1,redear:0,flier:0,bluecat:2,cutthroat:1,grayling:0,golden:0,whitefish:0,laketrout:2,mackinaw:2,redfish:2,seatrout:1,sheepshead:0,flounder:2,mackerel:1,pompano:0,hardhead:1,tarpon:2,chinook:2,sockeye:1,coho:1,pink:1,dolly:1,kenaiking:2};SPECIES.forEach(s=>s.mouth=MOUTH[s.id]);
+const MOUTH={ulua:2,kaugiant:2,omilu:2,oio:0,moi:1,aholehole:0,menpachi:1,kumu:0,roi:2,taape:1,shad:0,pinfish:0,mullet:0,sprat:0,butterflyfish:0,redbreast:0,distichodus:0,nembwe:2,africanpike:2,tigerfish:2,nileperch:2,vundu:2,goliath:2,piranha:1,peacock:2,arowana:2,pacu:1,oscar:1,redtail:2,arapaima:2,walleye:2,pike:2,whitebass:1,drum:1,tigermuskie:2,flathead:2,smallmouth:2,spotted:2,brook:1,brown:1,rockbass:1,fallfish:1,chub:0,sucker:0,undercut:2,brownbull:1,blackbull:1,pumpkinseed:0,crappie:1,pickerel:2,bowfin:2,bluegill:0,perch:0,trout:1,carp:1,eel:1,koi:1,bass:2,catfish:2,mossback:2,spottedgar:1,alligatorgar:2,warmouth:1,redear:0,flier:0,bluecat:2,cutthroat:1,grayling:0,golden:0,whitefish:0,laketrout:2,mackinaw:2,redfish:2,seatrout:1,sheepshead:0,flounder:2,mackerel:1,pompano:0,hardhead:1,tarpon:2,chinook:2,sockeye:1,coho:1,pink:1,dolly:1,kenaiking:2};SPECIES.forEach(s=>s.mouth=MOUTH[s.id]);
 // North Lake. Weights: herring and mackerel from the usual length-weight curves, cod about 5 kg at
 // 80 cm, bluefin from the western Atlantic curve (about 300 kg at 250 cm). Bluefin are catch-and-release on the charter
 // tuna rod only; the chum slick brings them up (tunaDraw).
@@ -1890,7 +1891,7 @@ const MOUTHN=['Small','Medium','Large'];
 // Fish with teeth that can cut light line.
 const TEETH={tigerfish:1.5,goliath:2,africanpike:.8,pike:1,tigermuskie:1.2,pickerel:.8,bowfin:.7,piranha:1.5,walleye:.3,mackerel:1.4,spottedgar:.5,alligatorgar:.9,seatrout:.25,flounder:.3,tarpon:.6};
 // New lures (v0.84): which fish take them, added to each species' list.
-const LURE_TAKERS={plastic:['bass','smallmouth','peacock','rockbass'],spinnerbait:['bass','smallmouth','pickerel','pike','tigermuskie','peacock','bowfin'],buzz:['bass','pickerel','pike','tigermuskie','bowfin','peacock'],jerk:['walleye','smallmouth','bass','pike','brown','whitebass','trout','tigermuskie'],lipless:['whitebass','bass','smallmouth','drum','peacock','pike','walleye'],grub:['crappie','perch','rockbass','smallmouth','walleye','whitebass'],cjig:['crappie','perch','bluegill','pumpkinseed','trout','rockbass','whitebass'],swim:['bass','pike','tigermuskie','walleye','peacock','arowana','smallmouth','bowfin','arapaima'],prop:['peacock','arowana','bass','tigermuskie']};
+const LURE_TAKERS={plastic:['bass','smallmouth','spotted','peacock','rockbass'],spinnerbait:['bass','smallmouth','spotted','pickerel','pike','tigermuskie','peacock','bowfin'],buzz:['bass','pickerel','pike','tigermuskie','bowfin','peacock'],jerk:['walleye','smallmouth','spotted','bass','pike','brown','whitebass','trout','tigermuskie'],lipless:['whitebass','bass','smallmouth','spotted','drum','peacock','pike','walleye'],grub:['crappie','perch','rockbass','smallmouth','spotted','walleye','whitebass'],cjig:['crappie','perch','bluegill','pumpkinseed','trout','rockbass','whitebass'],swim:['bass','pike','tigermuskie','walleye','peacock','arowana','smallmouth','spotted','bowfin','arapaima'],prop:['peacock','arowana','bass','tigermuskie']};
 for(const lu in LURE_TAKERS)for(const id of LURE_TAKERS[lu]){const sp=SPECIES.find(x=>x.id===id);if(sp&&!sp.lures.includes(lu))sp.lures.push(lu);}
 // Flies added in v1.30 and the fish that take them. The old Moth Fly no longer counts for saltwater fish: they get
 // saltwater flies instead.
@@ -1901,10 +1902,10 @@ const FLY_TAKERS={adams:['trout','brook','brown','cutthroat','grayling','golden'
   sanjuan:['carp','trout','brown','whitefish','dolly','grayling','redear','bluegill'],
   midge:['trout','cutthroat','golden','brook','whitefish','grayling','bluegill'],
   globug:['trout','dolly','grayling','coho','whitefish','sockeye'],
-  clouser:['smallmouth','bass','walleye','whitebass','pike','rockbass','crappie','peacock','redfish','seatrout','omilu','ulua','mackerel','pompano','taape','roi','nembwe','africanpike','tigerfish','oscar','pinfish'],
-  sculpin:['brown','trout','undercut','cutthroat','laketrout','dolly','smallmouth','walleye'],
+  clouser:['smallmouth','spotted','bass','walleye','whitebass','pike','rockbass','crappie','peacock','redfish','seatrout','omilu','ulua','mackerel','pompano','taape','roi','nembwe','africanpike','tigerfish','oscar','pinfish'],
+  sculpin:['brown','trout','undercut','cutthroat','laketrout','dolly','smallmouth','spotted','walleye'],
   deceiver:['pike','tigermuskie','peacock','tarpon','ulua','omilu','seatrout','redfish','mackerel','tigerfish','africanpike','nileperch','bass','arowana'],
-  leech:['coho','dolly','trout','pink','chinook','brown','smallmouth','bass','walleye','cutthroat','laketrout'],
+  leech:['coho','dolly','trout','pink','chinook','brown','smallmouth','spotted','bass','walleye','cutthroat','laketrout'],
   charlie:['oio','moi','aholehole','redfish','pompano'],
   shrimpfly:['redfish','seatrout','moi','aholehole','pompano','flounder','oio','menpachi','taape','sheepshead','kumu'],
   crabfly:['sheepshead','redfish','oio','kumu','pompano'],
@@ -1930,14 +1931,14 @@ Object.assign(BAITPULL.minnow,{peacock:1.6,arapaima:1.8,redtail:1.4});Object.ass
 Object.assign(BAITPULL.cricket,{arowana:1.5,oscar:1.4});
 BAITPULL.tako={ulua:2.2,kaugiant:2.6,oio:1.4,kumu:1.6,roi:1.2,taape:.7};BAITPULL.shrimp={moi:1.8,oio:1.6,kumu:1.6,aholehole:1.4,menpachi:1.6,taape:1.5,redfish:2,seatrout:2.2,sheepshead:2.4,flounder:1.6,pompano:1.8,hardhead:1.8,tarpon:1.3,mackerel:1.1,spottedgar:1.1,bluecat:1.2};BAITPULL.worm={sheepshead:.6,pompano:.6,redear:1.4};
 Object.assign(BAITPULL.cricket,{flier:1.6,warmouth:1.3,redear:1.2,cutthroat:1.4,grayling:1.4,golden:1.6,whitefish:1.2});Object.assign(BAITPULL.minnow,{spottedgar:1.6,alligatorgar:2,warmouth:1.4,bluecat:1.3,laketrout:1.6,mackinaw:2,redfish:1.4,seatrout:1.6,flounder:1.8,tarpon:1.8,cutthroat:1.2});Object.assign(BAITPULL.liver,{bluecat:2,hardhead:1.4});
-Object.assign(BAITPULL.cricket,{brook:1.5,rockbass:1.3,fallfish:1.2,chub:1.2});Object.assign(BAITPULL.minnow,{smallmouth:1.6,brown:1.5,rockbass:1.3});Object.assign(BAITPULL.corn,{fallfish:1.3,chub:1.3,sucker:1.2});Object.assign(BAITPULL.dough,{sucker:1.4,chub:1.2});
+Object.assign(BAITPULL.cricket,{brook:1.5,rockbass:1.3,fallfish:1.2,chub:1.2});Object.assign(BAITPULL.minnow,{smallmouth:1.6,spotted:1.3,brown:1.5,rockbass:1.3});Object.assign(BAITPULL.corn,{fallfish:1.3,chub:1.3,sucker:1.2});Object.assign(BAITPULL.dough,{sucker:1.4,chub:1.2});
 function lureAppeal(sp,f){const lu=LURES[S.lure];if(lu.sea)return seaAppeal(sp);
   if(S.lure==='livebait'){const o=ownLive();let m=(BAITPULL.minnow[sp.id]||1)*((o&&LIVEPREF[o.sp]&&LIVEPREF[o.sp][sp.id])||1);
     // A fish won't try to swallow bait more than about a third of its own length.
     if(o&&f&&o.len>f.len*.35)m*=Math.max(.04,Math.pow(f.len*.35/o.len,3));return m;}
   if(S.lure==='cutbait'){const src=BK().cs;return(CUTPULL[sp.id]||1)*(OILY[src]?1.3:1);}
   if(lu.bait)return(BAITPULL[S.lure]&&BAITPULL[S.lure][sp.id])||1;const v=lureVar();return(v.color===condPref()?1.5:.8)*SIZES[v.size].mouth[sp.mouth]*((FLYPULL[S.lure]&&FLYPULL[S.lure][sp.id])||1)*(FLYSEAS[S.lure]?FLYSEAS[S.lure][seasonIdx()]:1);}
-const TROPHY={ulua:[83,98,108],kaugiant:[148,156,161],omilu:[52,61,68],oio:[50,60,66],moi:[35,41,45],aholehole:[18,21,24],menpachi:[17,20,23],kumu:[29,34,38],roi:[32,38,42],taape:[23,27,30],shad:[26,29,32],pinfish:[20,23,25],mullet:[36,41,45],bluegill:[18,21,24],pumpkinseed:[15,18,21],perch:[22,27,32],crappie:[25,30,34],bass:[40,50,58],trout:[38,46,52],catfish:[55,68,78],pickerel:[48,56,63],carp:[65,78,88],eel:[70,85,96],bowfin:[65,75,85],brownbull:[30,34,38],blackbull:[25,28,31],smallmouth:[30,40,48],brook:[20,26,31],brown:[38,48,56],rockbass:[18,22,25],fallfish:[25,32,37],chub:[15,19,23],sucker:[33,40,46],undercut:[72,78,83],walleye:[50,61,68],pike:[70,85,97],whitebass:[33,38,42],drum:[45,55,63],tigermuskie:[100,110,120],flathead:[95,105,115],piranha:[22,26,30],peacock:[45,55,63],arowana:[65,75,84],pacu:[45,55,61],oscar:[24,29,33],redtail:[75,90,102],arapaima:[153,179,200],spottedgar:[70,79,85],alligatorgar:[190,212,230],warmouth:[20,24,27],redear:[24,27,29],flier:[15,17,19],bluecat:[80,95,105],cutthroat:[40,47,52],grayling:[36,40,43],golden:[32,38,42],whitefish:[38,44,48],laketrout:[65,76,84],mackinaw:[110,117,122],redfish:[70,82,90],seatrout:[50,57,63],sheepshead:[45,52,57],flounder:[48,56,62],mackerel:[55,62,67],pompano:[38,44,48],hardhead:[34,39,42],tarpon:[170,190,203]};
+const TROPHY={ulua:[83,98,108],kaugiant:[148,156,161],omilu:[52,61,68],oio:[50,60,66],moi:[35,41,45],aholehole:[18,21,24],menpachi:[17,20,23],kumu:[29,34,38],roi:[32,38,42],taape:[23,27,30],shad:[26,29,32],pinfish:[20,23,25],mullet:[36,41,45],bluegill:[18,21,24],pumpkinseed:[15,18,21],perch:[22,27,32],crappie:[25,30,34],bass:[40,50,58],trout:[38,46,52],catfish:[55,68,78],pickerel:[48,56,63],carp:[65,78,88],eel:[70,85,96],bowfin:[65,75,85],brownbull:[30,34,38],blackbull:[25,28,31],smallmouth:[30,40,48],spotted:[33,41,47],brook:[20,26,31],brown:[38,48,56],rockbass:[18,22,25],fallfish:[25,32,37],chub:[15,19,23],sucker:[33,40,46],undercut:[72,78,83],walleye:[50,61,68],pike:[70,85,97],whitebass:[33,38,42],drum:[45,55,63],tigermuskie:[100,110,120],flathead:[95,105,115],piranha:[22,26,30],peacock:[45,55,63],arowana:[65,75,84],pacu:[45,55,61],oscar:[24,29,33],redtail:[75,90,102],arapaima:[153,179,200],spottedgar:[70,79,85],alligatorgar:[190,212,230],warmouth:[20,24,27],redear:[24,27,29],flier:[15,17,19],bluecat:[80,95,105],cutthroat:[40,47,52],grayling:[36,40,43],golden:[32,38,42],whitefish:[38,44,48],laketrout:[65,76,84],mackinaw:[110,117,122],redfish:[70,82,90],seatrout:[50,57,63],sheepshead:[45,52,57],flounder:[48,56,62],mackerel:[55,62,67],pompano:[38,44,48],hardhead:[34,39,42],tarpon:[170,190,203]};
 // Boyoma Falls shipped without trophy sizes, which crashed the Log on its tab. Set the way the others are: bronze about
 // 72%, silver 85% and gold 94% of the biggest the species gets.
 Object.assign(TROPHY,{sprat:[7,8,9],butterflyfish:[9,11,12],redbreast:[29,34,38],distichodus:[50,59,66],nembwe:[36,42,47],africanpike:[40,47,52],tigerfish:[65,76,85],nileperch:[124,145,162],vundu:[94,110,123],goliath:[107,118,125]});
@@ -1956,7 +1957,7 @@ BAITPULL.roe={chinook:2,kenaiking:2,coho:1.5,sockeye:1.6,pink:1.2,dolly:2.2,trou
 // lands above the old top, and the bigger it is the rarer, approaching the record without reaching it, so catches
 // no longer pile up tied at one maximum. Species with no IGFA weight record keep sp.len[1] as their top.
 // every species now has a rare trophy range above its usual size, so no leaderboard tops out at a hard cap
-const SIZE_CEIL={ulua:167.6,kaugiant:167.6,omilu:96.4,oio:89.5,moi:62.7,aholehole:27,menpachi:31,kumu:51,roi:60,taape:37.2,bluegill:44.8,pumpkinseed:30.5,perch:52.7,crappie:54.8,bass:87.6,trout:125.6,catfish:138,pickerel:89.2,carp:129,brownbull:63.6,blackbull:65.7,bowfin:93.3,smallmouth:71.2,brook:84.2,brown:122.3,rockbass:38.4,fallfish:55.1,sucker:64.5,walleye:99.5,pike:160.9,whitebass:59.1,drum:115.6,tigermuskie:157,peacock:94.3,pacu:110.5,redtail:177.6,arapaima:234.1,spottedgar:97.1,warmouth:35.8,redear:49.1,flier:34.1,bluecat:186.5,alligatorgar:277.6,cutthroat:119.1,grayling:62.6,golden:76.8,laketrout:143.7,redfish:157.2,seatrout:89.6,sheepshead:73.8,flounder:89.5,mackerel:86.9,pompano:63,hardhead:64.4,tigerfish:110.2,nileperch:188.8,vundu:143.5,goliath:144.8,tarpon:227.8,herring:48.4,atlmackerel:56.1,cod:168.6,dogfish:104.8,bluefin:325.9,eel:125,chub:30.5,piranha:41,arowana:100,oscar:45,whitefish:65,chinook:135,sockeye:84,coho:102,pink:76,dolly:95,kenaiking:152,mackinaw:132,undercut:95,flathead:140,shad:52,pinfish:33,mullet:70,sprat:13,butterflyfish:15,redbreast:46,distichodus:80,nembwe:60,africanpike:68,blackbass:105};
+const SIZE_CEIL={ulua:167.6,kaugiant:167.6,omilu:96.4,oio:89.5,moi:62.7,aholehole:27,menpachi:31,kumu:51,roi:60,taape:37.2,bluegill:44.8,pumpkinseed:30.5,perch:52.7,crappie:54.8,bass:87.6,trout:125.6,catfish:138,pickerel:89.2,carp:129,brownbull:63.6,blackbull:65.7,bowfin:93.3,smallmouth:71.2,spotted:64.1,brook:84.2,brown:122.3,rockbass:38.4,fallfish:55.1,sucker:64.5,walleye:99.5,pike:160.9,whitebass:59.1,drum:115.6,tigermuskie:157,peacock:94.3,pacu:110.5,redtail:177.6,arapaima:234.1,spottedgar:97.1,warmouth:35.8,redear:49.1,flier:34.1,bluecat:186.5,alligatorgar:277.6,cutthroat:119.1,grayling:62.6,golden:76.8,laketrout:143.7,redfish:157.2,seatrout:89.6,sheepshead:73.8,flounder:89.5,mackerel:86.9,pompano:63,hardhead:64.4,tigerfish:110.2,nileperch:188.8,vundu:143.5,goliath:144.8,tarpon:227.8,herring:48.4,atlmackerel:56.1,cod:168.6,dogfish:104.8,bluefin:325.9,eel:125,chub:30.5,piranha:41,arowana:100,oscar:45,whitefish:65,chinook:135,sockeye:84,coho:102,pink:76,dolly:95,kenaiking:152,mackinaw:132,undercut:95,flathead:140,shad:52,pinfish:33,mullet:70,sprat:13,butterflyfish:15,redbreast:46,distichodus:80,nembwe:60,africanpike:68,blackbass:105};
 // IGFA all-tackle records through the long-body weight formula: king 44.1 kg, coho 15.2, sockeye 6.9, pink 6.7, Dolly Varden 9.5
 Object.assign(SIZE_CEIL,{chinook:158.8,coho:111.3,sockeye:85.5,pink:84.8,dolly:95.1});
 function ceilOf(sp){return Math.max(sp.len[1],SIZE_CEIL[sp.id]||0);}
@@ -1986,7 +1987,7 @@ function trophyCounts(){const c=[0,0,0];for(const sp of SPECIES){const r=S.log[s
 const SPMAP=Object.fromEntries(SPECIES.map(s=>[s.id,s]));
 // ---------- Your own bait: live fish from the bucket, and cut bait ----------
 // Which live baitfish each predator would rather eat. Unlisted pairs count as 1.
-const LIVEPREF={shad:{flathead:1.8,bluecat:1.5,catfish:1.3,whitebass:1.5,walleye:1.3,spottedgar:1.4,alligatorgar:1.7,bass:1.2,pike:1.2},
+const LIVEPREF={shad:{spotted:1.3,flathead:1.8,bluecat:1.5,catfish:1.3,whitebass:1.5,walleye:1.3,spottedgar:1.4,alligatorgar:1.7,bass:1.2,pike:1.2},
   pinfish:{redfish:1.6,seatrout:1.4,flounder:1.5,tarpon:1.4,mackerel:1.2},mullet:{tarpon:1.8,redfish:1.6,flounder:1.5,seatrout:1.4,mackerel:1.2},
   sprat:{goliath:1.7,tigerfish:1.8,africanpike:1.5,nembwe:1.4,nileperch:1.2},butterflyfish:{tigerfish:1.3,africanpike:1.3},
   redbreast:{nileperch:1.8,goliath:1.3,vundu:1.2,nembwe:1.2},bluegill:{flathead:1.7,bass:1.3,bluecat:1.3,alligatorgar:1.2},
@@ -3265,7 +3266,7 @@ function period(m=S.minutes){const h=(m/60)%24;if(h>=5&&h<8)return'dawn';if(h>=8
 const PNAME={dawn:'Dawn',day:'Day',dusk:'Dusk',night:'Night'},WNAME={clear:'Clear',rain:'Rain',fog:'Fog'};
 function snowing(){return S.weather==='rain'&&!LOC().jungle&&!LOC().warm&&sea().temp<(LOC().alpine?.3:.18);}
 function wname(){return snowing()?'Snow':WNAME[S.weather];}
-const REST={bluegill:[[.55,.95],0],pumpkinseed:[[.5,.95],0],perch:[[.82,1],0],crappie:[[.45,.8],.1],bass:[[.35,.8],.12],trout:[[.6,.95],0],catfish:[[.86,1],.1],pickerel:[[.15,.5],0],carp:[[.8,1],.05],eel:[[.97,1],0],bowfin:[[.7,1],0],brownbull:[[.86,1],.12],blackbull:[[.86,1],.15],smallmouth:[[.6,1],.1],brook:[[.6,1],0],brown:[[.75,1],.08],rockbass:[[.7,1],.05],fallfish:[[.5,.9],0],chub:[[.4,.9],0],sucker:[[.9,1],.1],undercut:[[.7,1],0],walleye:[[.85,1],.12],pike:[[.2,.6],.05],whitebass:[[.6,1],0],drum:[[.9,1],.08],tigermuskie:[[.3,.8],0],flathead:[[.9,1],0],piranha:[[.5,.9],.2],peacock:[[.3,.8],.1],arowana:[[0,.3],.1],pacu:[[.5,1],.1],oscar:[[.6,1],.15],redtail:[[.85,1],.2],arapaima:[[.2,.7],.1],spottedgar:[[0,.3],.1],alligatorgar:[[0,.4],0],warmouth:[[.6,1],.1],redear:[[.7,1],0],flier:[[.4,.9],0],bluecat:[[.88,1],.15],cutthroat:[[.4,.9],0],grayling:[[.4,.9],0],golden:[[.4,.9],0],whitefish:[[.85,1],0],laketrout:[[.9,1],.05],mackinaw:[[.9,1],0],redfish:[[.6,1],.1],seatrout:[[.5,1],.1],sheepshead:[[.6,1],0],flounder:[[.97,1],.1],mackerel:[[.3,.8],0],pompano:[[.8,1],0],hardhead:[[.85,1],.3],tarpon:[[.2,.7],0]};
+const REST={bluegill:[[.55,.95],0],pumpkinseed:[[.5,.95],0],perch:[[.82,1],0],crappie:[[.45,.8],.1],bass:[[.35,.8],.12],trout:[[.6,.95],0],catfish:[[.86,1],.1],pickerel:[[.15,.5],0],carp:[[.8,1],.05],eel:[[.97,1],0],bowfin:[[.7,1],0],brownbull:[[.86,1],.12],blackbull:[[.86,1],.15],smallmouth:[[.6,1],.1],spotted:[[.55,.95],.1],brook:[[.6,1],0],brown:[[.75,1],.08],rockbass:[[.7,1],.05],fallfish:[[.5,.9],0],chub:[[.4,.9],0],sucker:[[.9,1],.1],undercut:[[.7,1],0],walleye:[[.85,1],.12],pike:[[.2,.6],.05],whitebass:[[.6,1],0],drum:[[.9,1],.08],tigermuskie:[[.3,.8],0],flathead:[[.9,1],0],piranha:[[.5,.9],.2],peacock:[[.3,.8],.1],arowana:[[0,.3],.1],pacu:[[.5,1],.1],oscar:[[.6,1],.15],redtail:[[.85,1],.2],arapaima:[[.2,.7],.1],spottedgar:[[0,.3],.1],alligatorgar:[[0,.4],0],warmouth:[[.6,1],.1],redear:[[.7,1],0],flier:[[.4,.9],0],bluecat:[[.88,1],.15],cutthroat:[[.4,.9],0],grayling:[[.4,.9],0],golden:[[.4,.9],0],whitefish:[[.85,1],0],laketrout:[[.9,1],.05],mackinaw:[[.9,1],0],redfish:[[.6,1],.1],seatrout:[[.5,1],.1],sheepshead:[[.6,1],0],flounder:[[.97,1],.1],mackerel:[[.3,.8],0],pompano:[[.8,1],0],hardhead:[[.85,1],.3],tarpon:[[.2,.7],0]};
 Object.assign(REST,{chinook:[[.75,1],0],kenaiking:[[.85,1],0],sockeye:[[.4,.85],0],coho:[[.5,.9],0],pink:[[.35,.85],0],dolly:[[.7,1],.05]});
 for(const sp of SPECIES){const r=REST[sp.id];if(r){sp.rest=r[0];sp.restBite=r[1];}}SPMAP.eel.bury=true;
 // ---------------- SEASONS ----------------
@@ -3776,7 +3777,7 @@ function rallySchool(f){if(!f.school)return;let n=0;for(const m of f.school.m){i
 // Different species give each other room; small fish keep clear of big predators; now and then an
 // active predator makes a run at a small fish (about 1 in 3 runs ends in a gulp, never with blood); and a big fish moving in on
 // the bait makes the small ones back off. Nothing gets eaten.
-const PREDATORS=new Set(['ulua','kaugiant','omilu','roi','spottedgar','alligatorgar','bluecat','laketrout','mackinaw','redfish','seatrout','flounder','mackerel','tarpon','cutthroat','bass','smallmouth','pickerel','pike','walleye','brown','trout','catfish','flathead','tigermuskie','bowfin','peacock','arowana','redtail','undercut','tigerfish','goliath','nileperch','africanpike','nembwe','vundu']);
+const PREDATORS=new Set(['ulua','kaugiant','omilu','roi','spottedgar','alligatorgar','bluecat','laketrout','mackinaw','redfish','seatrout','flounder','mackerel','tarpon','cutthroat','bass','smallmouth','spotted','pickerel','pike','walleye','brown','trout','catfish','flathead','tigermuskie','bowfin','peacock','arowana','redtail','undercut','tigerfish','goliath','nileperch','africanpike','nembwe','vundu']);
 for(const id of ['chinook','kenaiking','coho','dolly'])PREDATORS.add(id);for(const id of ['chinook','kenaiking','sockeye','coho','pink','dolly'])COLDWATER.add(id);
 function isPred(sp){return PREDATORS.has(sp.id);}
 function preyOf(p,f){return f!==p&&!f.sp.turtle&&!p.sp.turtle&&!isPred(f.sp)&&f.L<p.L*.5&&f.state!=='fight';}
@@ -4029,15 +4030,15 @@ function nextPhase(F){
   if(F.phase==='rest'){
     // a jumper only rushes up to leap from fairly shallow water; hooked deep it runs instead, and leaps once you've worked it up
     if(sp.jumps&&F.f.y<SURF+110&&Math.random()<sp.jumps*(.4+.6*F.stamina)){F.phase='surge';F.phaseT=.75;SFX.thrash(F.f);vib(25);}
-    else{F.phase='tell';F.phaseT=sp.erratic?.35:.55;SFX.thrash(F.f);vib(25);}}
+    else{F.phase='tell';F.phaseT=(sp.erratic?.35:.55)*(1-.4*(sp.fierce||0));SFX.thrash(F.f);vib(25);}}
   else if(F.phase==='surge'){F.phase='air';F.phaseT=rand(.75,.95);F.airDur=F.phaseT;F.airT=0;F.airSlack=0;F.airX0=F.f.x;F.airDx=rand(-30,30);splash(F.f.x,1.1,false);SFX.jump(F.f,true);vib(40);}
-  else if(F.phase==='air'){splash(F.f.x,1.4,false);SFX.jump(F.f,false);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8);}
-  else if(F.phase==='tell'){F.flashT=0;F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1);F.thrashT=rand(.3,.8);
+  else if(F.phase==='air'){splash(F.f.x,1.4,false);SFX.jump(F.f,false);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8)*(1-.4*(sp.fierce||0));F.shakeR=sp.fierce?rand(.2,.4):0;}
+  else if(F.phase==='tell'){F.flashT=0;F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1)*(1+.3*(sp.fierce||0));F.thrashT=rand(.3,.8)*(1-.5*(sp.fierce||0));
     const out=F.f.x-DOCKX,tc=(out<110?0:out>400?.42:.3)*(sp.giant?.35:1);F.dir=(F.f.x>WX-60&&!G.sea)||Math.random()<tc?-1:1;F.ty=fightTy(sp,F.f.x);
     // A tuna runs first; once the runs have taken something out of it, it sounds and fights deep, near the bottom.
     if(F.dir<0&&sp.giant)F.phaseT/=sp.runs;
     // It only sounds once it's tired and close: it stops running out and goes straight down under the boat.
-    if(sp.sounds&&(F.sounded||F.stamina<.6&&out<600)){F.sounded=true;F.ty=lerp(SURF+10,bottomAt(F.f.x),.8);}
+    if(sp.sounds&&(F.sounded||F.stamina<(sp.sounds===true?.6:sp.sounds)&&out<600)){F.sounded=true;F.ty=lerp(SURF+10,bottomAt(F.f.x),.8);}
     if(F.tim){const tx=clamp(F.f.x,F.tim.x0,F.tim.x1);F.dir=tx<F.f.x-2?-1:1;F.ty=F.tim.y;}
     // a bass or pike may dive into the weed bed under it and bury itself there
     F.weed=null;if(F.weedDone===undefined)F.weedDone=Math.random()>.25;   // about one fight in four, once
@@ -4048,7 +4049,7 @@ function nextPhase(F){
     F.yawGoal=sp.shape!=='eel'&&F.ty>F.f.y+40&&Math.random()<.35?rand(.32,.48):0;
     // an eel heads for the bottom to hold there, and most runs are spins
     if(sp.shape==='eel'){F.ty=Math.max(F.ty,bottomAt(F.f.x)-F.f.L*.08);F.rollV=Math.random()<.75?rand(2.2,3.4)*TAU*(Math.random()<.5?-1:1):0;}}
-  else{const wasRun=F.phase==='run';F.phase='rest';F.phaseT=rand(1.3,2.5)*(1.4-.5*tired);F.dir=Math.random()<.5?-1:1;
+  else{const wasRun=F.phase==='run';F.phase='rest';F.phaseT=rand(1.3,2.5)*(1.4-.5*tired)*(1-.5*(sp.fierce||0));F.dir=Math.random()<.5?-1:1;F.shakeR=sp.fierce?rand(.25,.6):0;
     if(wasRun&&sp.shape!=='eel'&&Math.random()<.5)F.flashT=.45;
     // a catfish or carp near the bottom may sulk there instead of resting: it won't come up and gives ground slowly
     if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<45&&Math.random()<.35){F.phase='sulk';F.phaseT=rand(4,8);F.thumpT=rand(.6,1.1);}}
@@ -4064,20 +4065,21 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   // Toothy fish can bite through light line. Heavier line helps; a wire leader stops it.
   {const tz=TEETH[sp.id];if(tz&&!sp.turtle&&!gearOn('leader')){const r=tz*.012*Math.max(0,1-lineTest()/30)*(running||F.phase==='air'?1.6:1);if(Math.random()<r*dt){snap('Toothy fish can cut light line. A wire leader stops it','Bit through the line!');return;}}}
   f.wig+=dt*(sp.shape==='eel'?(running?9:4+F.stamina*2):running?20:8+F.stamina*4);
-  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8);SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.5);F.kick=Math.max(F.kick||0,.05+.05*Math.min(1,fishLb(f)/lineTest()));}}
+  if(sp.fierce&&F.phase==='rest'&&F.shakeR>0){F.shakeR-=dt;if(F.shakeR<=0){F.shakeR=rand(.5,1)/sp.fierce;if(Math.random()<.6*F.stamina+.2){F.thrash=.35;SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.4);F.kick=Math.max(F.kick||0,.04+.04*Math.min(1,fishLb(f)/lineTest()));}}}
+  if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8)*(1-.45*(sp.fierce||0));SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.5);F.kick=Math.max(F.kick||0,.05+.05*Math.min(1,fishLb(f)/lineTest()));}}
   F.kick=(F.kick||0)*Math.exp(-dt*5);
   if(F.thrash>0)F.thrash-=dt;
   // a fish above the everyday range pulls harder, but capped so a record fish is still landable on good tackle
   const size=Math.min(1.6,(f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]));
   const tired=.35+.65*F.stamina;
   let p=sp.power*(.75+.5*size)*line.f*tired*mods().fightPull*(F.heft||1);
-  p*=running?1.6:F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:F.phase==='sulk'?.8:.35;
+  p*=running?1.6*(1+.2*(sp.fierce||0)):F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:F.phase==='sulk'?.8:.35;
   if(F.thrash>0)p*=1+.6*rod.damp;
   const reeling=G.input.reel;
   // Cranking against a running fish loads the line, more so the closer the fish is to the line's rating.
   const wk=Math.min(1.2,fishLb(f)/lineTest());
   const charge=running&&F.dir<0;
-  const swim=sp.speed*.4*tired*(running?1.3*Math.min(1.8,Math.sqrt(F.lbDrag||1)):.35);
+  const swim=sp.speed*.4*tired*(running?1.3*Math.min(1.8,Math.sqrt(F.lbDrag||1))*(1+.25*(sp.fierce||0)):.35);
   const crank=reeling?reel.speed*(sp.power>=.5?U.pull:1):0;
   // A fish swimming at you puts no load on the drag. Crank faster than it swims to stay tight; otherwise the line goes slack.
   const runF=running&&!charge?wk*(.45+.75*F.stamina):0;
@@ -6501,7 +6503,7 @@ const PROF={walleye:{px:.06,sn:.14,fh:.62,pd:.13,bl:.9,mo:.02},round:{px:.02,sn:
   carp:{px:.03,sn:.1,fh:.95,pd:.18,bl:.95,mo:.1},crappie:{px:0,sn:.08,fh:1.05,pd:.12,bl:1,mo:-.04},bowfin:{px:.05,sn:.09,fh:.7,pd:.34,bl:.9,mo:.02},
   bullhead:{px:.12,sn:.12,fh:.55,pd:.28,bl:.95,mo:.08},koi:{px:.03,sn:.1,fh:.95,pd:.18,bl:.95,mo:.08},
   gar:{px:-.06,sn:.04,fh:.8,pd:.38,bl:.92,mo:.02},mack:{px:-.02,sn:.16,fh:.5,pd:.1,bl:.85,mo:.02},flounder:{px:0,sn:.08,fh:.9,pd:.16,bl:1,mo:0}};
-const ART={piranha:{tail:'fork',dorsal:'soft',anal:'long',adipose:true,iris:'#c0392b',bigMouth:true},peacock:{tail:'round',dorsal:'twin',anal:'short',iris:'#c0392b',bigMouth:true,tailCol:'rgba(200,90,40,.85)'},arowana:{tail:'round',dorsal:'rear',anal:'rear',iris:'#d9c88a',barbels:2,bigMouth:true},pacu:{tail:'fork',dorsal:'soft',anal:'long',adipose:true,iris:'#c9b98a'},oscar:{tail:'round',dorsal:'long',anal:'long',iris:'#d9783a'},redtail:{tail:'fork',dorsal:'cat',anal:'long',adipose:true,iris:'#5a4a30',barbels:4,smallEye:true,tailCol:'rgba(214,72,40,.95)'},arapaima:{tail:'round',dorsal:'rear',anal:'rear',iris:'#c9b98a',tailCol:'rgba(170,50,40,.9)'},walleye:{tail:'fork',dorsal:'twin',anal:'short',iris:'#f2eebf'},pike:{tail:'fork',dorsal:'rear',anal:'rear',iris:'#d9b34a'},tigermuskie:{tail:'fork',dorsal:'rear',anal:'rear',iris:'#d9b34a'},whitebass:{tail:'fork',dorsal:'twin',anal:'short',iris:'#d9c88a'},drum:{tail:'round',dorsal:'long',anal:'short',iris:'#c9c6b0'},flathead:{tail:'square',dorsal:'cat',anal:'long',adipose:true,iris:'#5a4a30',barbels:4,smallEye:true,bigMouth:true},smallmouth:{tail:'fork',dorsal:'twin',anal:'short',iris:'#c0392b'},brook:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#c9c6b0',lowFin:'#e8662a'},brown:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#d9b34a'},undercut:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#d9b34a',bigMouth:true},rockbass:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#c0392b'},fallfish:{tail:'fork',dorsal:'soft',anal:'short',iris:'#c9c6b0'},chub:{tail:'fork',dorsal:'soft',anal:'short',iris:'#c9b98a'},sucker:{tail:'fork',dorsal:'soft',anal:'short',iris:'#d9c88a'},bluegill:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#2e3640'},pumpkinseed:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#b04a2a'},
+const ART={piranha:{tail:'fork',dorsal:'soft',anal:'long',adipose:true,iris:'#c0392b',bigMouth:true},peacock:{tail:'round',dorsal:'twin',anal:'short',iris:'#c0392b',bigMouth:true,tailCol:'rgba(200,90,40,.85)'},arowana:{tail:'round',dorsal:'rear',anal:'rear',iris:'#d9c88a',barbels:2,bigMouth:true},pacu:{tail:'fork',dorsal:'soft',anal:'long',adipose:true,iris:'#c9b98a'},oscar:{tail:'round',dorsal:'long',anal:'long',iris:'#d9783a'},redtail:{tail:'fork',dorsal:'cat',anal:'long',adipose:true,iris:'#5a4a30',barbels:4,smallEye:true,tailCol:'rgba(214,72,40,.95)'},arapaima:{tail:'round',dorsal:'rear',anal:'rear',iris:'#c9b98a',tailCol:'rgba(170,50,40,.9)'},walleye:{tail:'fork',dorsal:'twin',anal:'short',iris:'#f2eebf'},pike:{tail:'fork',dorsal:'rear',anal:'rear',iris:'#d9b34a'},tigermuskie:{tail:'fork',dorsal:'rear',anal:'rear',iris:'#d9b34a'},whitebass:{tail:'fork',dorsal:'twin',anal:'short',iris:'#d9c88a'},drum:{tail:'round',dorsal:'long',anal:'short',iris:'#c9c6b0'},flathead:{tail:'square',dorsal:'cat',anal:'long',adipose:true,iris:'#5a4a30',barbels:4,smallEye:true,bigMouth:true},smallmouth:{tail:'fork',dorsal:'twin',anal:'short',iris:'#c0392b'},spotted:{tail:'fork',dorsal:'twin',anal:'short',iris:'#9a3a20'},brook:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#c9c6b0',lowFin:'#e8662a'},brown:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#d9b34a'},undercut:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#d9b34a',bigMouth:true},rockbass:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#c0392b'},fallfish:{tail:'fork',dorsal:'soft',anal:'short',iris:'#c9c6b0'},chub:{tail:'fork',dorsal:'soft',anal:'short',iris:'#c9b98a'},sucker:{tail:'fork',dorsal:'soft',anal:'short',iris:'#d9c88a'},bluegill:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#2e3640'},pumpkinseed:{tail:'fork',dorsal:'spiny',anal:'long',iris:'#b04a2a'},
   perch:{tail:'fork',dorsal:'twin',anal:'short',iris:'#d9b34a',lowFin:'#e8862a'},crappie:{tail:'fork',dorsal:'tall',anal:'tall',iris:'#7a6a48'},
   bass:{tail:'round',dorsal:'twin',anal:'short',iris:'#c9902a',bigMouth:true},trout:{tail:'square',dorsal:'soft',anal:'short',adipose:true,iris:'#c9c6b0'},
   catfish:{tail:'deepfork',dorsal:'cat',anal:'long',adipose:true,iris:'#5a5a40',barbels:4,smallEye:true},brownbull:{tail:'square',dorsal:'cat',anal:'long',adipose:true,iris:'#5a4a30',barbels:4,smallEye:true},
@@ -7086,6 +7088,108 @@ R.S.smallmouth=(()=>{const D=shape({id:'smallmouth',band:.44,scale:.0115,scaleDo
     c.strokeStyle='rgba(220,160,120,.35)';c.lineWidth=.0018;c.beginPath();c.arc(ex,ey,er*1.02,Math.PI*.15,Math.PI*.85);c.stroke();
     c.save();D.bodyPath(c);c.clip();g=c.createRadialGradient(.37,-.07,0,.37,-.07,.09);g.addColorStop(0,'rgba(255,248,220,.18)');g.addColorStop(1,'rgba(255,248,220,0)');c.fillStyle=g;c.fillRect(.26,-.16,.24,.16);c.restore();};
   return D;})();
+
+// ===== Spotted Bass =====
+// Between the largemouth and smallmouth in build; the upper jaw ends at the back edge of the eye; the dorsals are joined
+// with a shallow notch like the smallmouth's; olive-green with a broad midside stripe of wavy-edged blotches, broken
+// toward the head and solid toward the tail; dark spots on the lower sides line up in rows that read as thin stripes.
+R.S.spotted=(()=>{const D=shape({id:'spotted',band:.44,scale:.0112,scaleDots:false,headDark:[.17,.30],bellyTint:[240,230,200,.25],
+  top:[[.478,-.004],[.454,-.029],[.420,-.052],[.364,-.084],[.298,-.114],[.222,-.133],[.140,-.142],[.044,-.143],[-.050,-.133],[-.140,-.109],[-.220,-.079],[-.290,-.060],[-.335,-.053],[-.362,-.051]],
+  bot:[[.500,.019],[.470,.041],[.434,.060],[.382,.083],[.320,.101],[.245,.118],[.160,.136],[.060,.144],[-.040,.137],[-.110,.118],[-.180,.096],[-.250,.073],[-.300,.060],[-.335,.055],[-.362,.053]],
+  rear:[[-.362,-.051],[-.372,-.034],[-.377,0],[-.372,.035],[-.362,.053]],
+  grad:[[0,'#2e3416'],[.16,'#46501f'],[.32,'#6e7430'],[.46,'#9c9a4a'],[.58,'#c0bb78'],[.68,'#e0dcc0'],[.80,'#f0efe4'],[1,'#f2efe8']],
+  gillAt:y=>.209+(y<-.02?7.8:3.4)*(y+.02)*(y+.02),lateral:{x0:.21,x1:-.34,f:.27,col:'rgba(44,46,16,.32)'},edgeCol:'rgba(36,38,12,.55)'});
+  const {topAt,botAt,bandAt}=D;
+  D.fins=sway=>{const F={},s=sway||0;
+    // tail: a little more forked than the largemouth's, lobes rounded
+    const up=cr([[-.330,-.050],[-.378,-.062],[-.426,-.090],[-.466,-.120+s*.3],[-.490,-.133+s*.32],[-.498,-.126+s*.35]],8),
+      edge=cr([[-.498,-.126+s*.35],[-.490,-.094+s*.5],[-.468,-.050+s*.8],[-.448,.001+s],[-.469,.050+s*.8],[-.493,.092+s*.5],[-.502,.118+s*.35]],10),
+      lo=cr([[-.502,.118+s*.35],[-.492,.127+s*.32],[-.467,.113+s*.3],[-.424,.085],[-.378,.060],[-.330,.052]],8);
+    const tr=[];for(let i=0;i<=20;i++){const t=i/20,e=edge[Math.round(t*(edge.length-1))];tr.push([-.338,lerp(-.038,.040,t),e[0]+.002,e[1]]);}
+    F.tail={o:[...up,...edge.slice(1),...lo.slice(1)],rays:tr,base:-.33,tip:-.5};
+    // spiny dorsal: ten lower spines, membrane dipping only a little; it runs straight into the soft dorsal (shallow notch)
+    const H=[.034,.046,.050,.048,.045,.042,.039,.036,.034,.033],n=H.length,sp=[],tips=[];
+    for(let i=0;i<n;i++){const bx=lerp(.150,-.036,i/(n-1)),tx=bx-.018,ty=topAt(bx)-H[i];sp.push([bx,topAt(bx)+.004,tx-.003,ty-.007]);tips.push([tx,ty]);}
+    const sd=[[.158,topAt(.158)+.004],tips[0]];for(let i=1;i<n;i++){const a=tips[i-1],b=tips[i],dip=Math.min(H[i-1],H[i])*.28;sd.push(...cr([a,[(a[0]+b[0])/2+.004,(a[1]+b[1])/2+dip],b],6).slice(1));}
+    sd.push([-.058,topAt(-.058)-.030]);for(let x=-.058;x<=.158;x+=.008)sd.push([x,topAt(x)+.004]);
+    F.spiny={o:sd,spines:sp};
+    const sE=cr([[-.050,topAt(-.050)-.034],[-.080,topAt(-.080)-.064],[-.120,topAt(-.12)-.076],[-.170,topAt(-.17)-.072],[-.212,topAt(-.212)-.052],[-.236,topAt(-.233)-.022],[-.236,topAt(-.236)+.002]],10);
+    const soft=[[-.046,topAt(-.046)+.004],...sE];for(let x=-.234;x<=-.046;x+=.008)soft.push([x,topAt(x)+.004]);
+    const sr=[];for(let i=0;i<14;i++){const t=(i+.6)/14.4,bx=lerp(-.052,-.230,t),e=sE[Math.min(sE.length-1,Math.round(t*(sE.length-1)))];sr.push([bx,topAt(bx)+.003,e[0]+.001,e[1]+.002]);}
+    F.soft={o:soft,rays:sr};
+    const aE=cr([[-.094,botAt(-.094)+.008],[-.110,botAt(-.11)+.036],[-.122,botAt(-.122)+.056],[-.160,botAt(-.16)+.070],[-.212,botAt(-.212)+.062],[-.248,botAt(-.246)+.034],[-.244,botAt(-.244)-.002]],8);
+    const anal=[[-.090,botAt(-.090)-.004],...aE];for(let x=-.242;x<=-.09;x+=.008)anal.push([x,botAt(x)-.004]);
+    const ar=[];for(let i=0;i<11;i++){const t=(i+1)/11.5,bx=lerp(-.112,-.238,t),e=aE[Math.min(aE.length-1,Math.round(lerp(.3,1,t)*(aE.length-1)))];ar.push([bx,botAt(bx)-.003,e[0]+.001,e[1]-.002]);}
+    F.anal={o:anal,rays:ar,spines:[[-.094,botAt(-.094),-.100,botAt(-.094)+.015],[-.099,botAt(-.099),-.110,botAt(-.099)+.033],[-.104,botAt(-.104),-.121,botAt(-.104)+.052]]};
+    const pb=botAt(.180);const pel=[...cr([[.204,botAt(.204)-.006],[.196,botAt(.196)+.012],[.172,pb+.040],[.140,pb+.068],[.114,pb+.082],[.100,pb+.078],[.104,pb+.062],[.118,pb+.038],[.132,botAt(.132)+.014],[.140,botAt(.140)-.004]],6)];for(let x=.14;x<=.204;x+=.006)pel.push([x,botAt(x)-.006]);
+    const pr=[];for(let i=1;i<7;i++){const t=i/6,bx=lerp(.196,.146,t);pr.push([bx,botAt(bx)-.002,lerp(.108,.130,t),pb+lerp(.080,.020,t)]);}
+    F.pelvic={o:pel,rays:pr,spines:[[.200,botAt(.2)-.002,.110,pb+.080]]};
+    const pc=[.212,.034],pe=cr([[.214,.020],[.180,.003],[.130,-.008],[.086,-.001],[.058,.020],[.052,.041],[.068,.060],[.110,.069],[.164,.063],[.210,.049]],8);
+    const pk=[];for(let i=0;i<14;i++){const t=(i+.5)/14,e=pe[Math.round(lerp(1,pe.length-2,t))];pk.push([pc[0]-.004,pc[1]+lerp(-.010,.012,t),e[0]+.002,e[1]]);}
+    F.pect={o:[pc,...pe,pc],rays:pk};
+    return F;};
+  const shade='rgba(70,46,16,.10)';
+  D.finStyle={
+    tail:{horiz:true,mem:[[0,'rgba(80,72,30,.98)'],[.55,'rgba(98,84,34,.94)'],[1,'rgba(136,112,56,.78)']],ray:'rgba(120,64,34,.55)',shade,w:.0019,edge:.45,margin:'rgba(255,236,200,.22)'},
+    soft:{mem:[[0,'rgba(170,140,70,.62)'],[.6,'rgba(140,116,50,.86)'],[1,'rgba(108,92,38,.95)']],ray:'rgba(128,62,34,.55)',shade,w:.0018,edge:.4},
+    spiny:{mem:[[0,'rgba(146,128,64,.58)'],[1,'rgba(110,96,42,.92)']],ray:'',shade,w:.0016,edge:.35,sw:.0030},
+    anal:{mem:[[0,'rgba(210,184,130,.90)'],[1,'rgba(226,204,160,.72)']],ray:'rgba(170,108,60,.5)',shade:'rgba(150,96,40,.08)',w:.0016,edge:.3,margin:'rgba(255,250,236,.5)',sw:.0026,spineCol:'rgba(186,146,100,.95)'},
+    pect:{mem:[[0,'rgba(206,168,104,.40)'],[1,'rgba(190,146,84,.48)']],ray:'rgba(150,86,44,.5)',shade:'rgba(120,80,30,.06)',w:.0015,edge:.28,margin:'rgba(255,244,210,.2)'},
+    pelvic:{mem:[[0,'rgba(226,206,160,.15)'],[.22,'rgba(226,206,160,.88)'],[1,'rgba(234,218,182,.80)']],ray:'rgba(180,120,70,.45)',shade:'rgba(150,96,40,.07)',w:.0015,edge:.08,margin:'rgba(255,252,242,.35)',sw:.0026,spineCol:'rgba(190,154,110,.95)'}};
+  D.backFins=['soft','spiny','anal'];D.frontFins={pre:['pect'],post:['pelvic']};
+  // midside stripe: a row of dark blotches with wavy edges, broken toward the head and running together toward the tail;
+  // dark mottling above it; below it, the dark scale centres line up into 5-6 rows of spots that read as thin stripes
+  const PAT=(()=>{const r=rng(53),B=[],M=[],S=[];let x=.19;
+    while(x>-.35){const merge=ss(-.02,-.24,x),d=botAt(x)-topAt(x),w=lerp(.026,.022,merge)+r()*.010,h=d*(lerp(.24,.20,merge)+r()*.05),y=bandAt(x)+(r()-.5)*d*.05,pts=[];
+      for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=.78+r()*.34,dia=1-.30*Math.abs(Math.sin(a))*Math.abs(Math.cos(a))*2;pts.push([x+Math.cos(a)*w*rr*dia,y+Math.sin(a)*h*rr*.5]);}B.push(cr([...pts,pts[0]],4));
+      x-=lerp(.050,.020,merge)+r()*.012;}
+    for(let i=0;i<26;i++){const x=lerp(.20,-.30,r()),t=topAt(x),y=lerp(t+.02,bandAt(x)-.028,r()),w=.010+r()*.014,h=.007+r()*.010,pts=[];
+      for(let k=0;k<8;k++){const a=k/8*Math.PI*2,rr=.65+r()*.55;pts.push([x+Math.cos(a)*w*rr,y+Math.sin(a)*h*rr]);}M.push(cr([...pts,pts[0]],4));}
+    const st=.0112;for(let row=0;row<6;row++){const f=.555+row*.058;for(let x=.17-(row&1)*st*.5;x>-.30;x-=st){const t=topAt(x),b=botAt(x),y=lerp(t,b,f);if(y>b-.012)continue;
+      const fade=ss(.18,.10,x)*ss(-.31,-.22,x)*(row>3?.75:1);if(r()<.12)continue;S.push([x+(r()-.5)*.002,y+(r()-.5)*.0015,st*(.34+r()*.10),fade*(.45+r()*.35)]);}}
+    return{B,M,S};})();
+  D.markings=k=>{k.lineCap='round';k.strokeStyle='rgba(50,56,18,.72)';
+    for(const [w,pts] of [[.010,[[.466,-.026],[.428,-.026],[.390,-.020],[.334,-.008],[.276,-.002]]],[.009,[[.386,.006],[.346,.020],[.302,.032],[.272,.038]]],[.007,[[.378,-.048],[.338,-.058],[.298,-.068]]]]){k.lineWidth=w;const q=cr(pts,6);k.beginPath();k.moveTo(...q[0]);for(const p of q)k.lineTo(...p);k.stroke();}
+    for(const m of PAT.M){k.fillStyle='rgba(44,50,14,.42)';poly(k,m);k.fill();}
+    for(const q of PAT.B){k.fillStyle='rgba(46,52,16,.86)';poly(k,q);k.fill();}
+    k.strokeStyle='rgba(40,44,18,.22)';k.lineWidth=.005;for(let row=0;row<5;row++){const f=.555+row*.058;k.beginPath();for(let x=.15;x>-.29;x-=.01){const y=lerp(topAt(x),botAt(x),f);x>.145?k.moveTo(x,y):k.lineTo(x,y);}k.stroke();}
+    k.fillStyle='rgba(46,52,16,.6)';k.beginPath();for(let x=-.10;x>=-.35;x-=.01)k.lineTo(x,bandAt(x)-(botAt(x)-topAt(x))*.06);for(let x=-.35;x<=-.10;x+=.01)k.lineTo(x,bandAt(x)+(botAt(x)-topAt(x))*.065);k.closePath();k.fill();};
+  D.sharp=k=>{for(const [x,y,r,a] of PAT.S){k.fillStyle=`rgba(40,42,20,${a*.8})`;k.beginPath();k.ellipse(x,y,r*1.25,r*.7,0,0,Math.PI*2);k.fill();}};
+  D.head=(c,H)=>{let g;
+    c.strokeStyle='rgba(44,32,12,.55)';c.lineWidth=.0042;c.beginPath();c.moveTo(.268,-.104);c.bezierCurveTo(.232,-.084,.205,-.048,.205,-.020);c.bezierCurveTo(.206,.028,.228,.074,.258,.100);c.stroke();
+    c.strokeStyle='rgba(255,236,200,.28)';c.lineWidth=.003;c.beginPath();c.moveTo(.272,-.098);c.bezierCurveTo(.240,-.080,.214,-.048,.214,-.020);c.bezierCurveTo(.215,.026,.234,.070,.262,.095);c.stroke();
+    c.strokeStyle='rgba(214,136,116,.40)';c.lineWidth=.003;c.beginPath();c.moveTo(.214,.038);c.bezierCurveTo(.222,.064,.238,.084,.258,.100);c.stroke();
+    c.strokeStyle='rgba(44,32,12,.38)';c.lineWidth=.0034;c.beginPath();c.moveTo(.320,-.090);c.bezierCurveTo(.298,-.046,.290,.010,.302,.056);c.quadraticCurveTo(.312,.078,.344,.082);c.stroke();
+    c.strokeStyle='rgba(255,236,200,.2)';c.lineWidth=.0025;c.beginPath();c.moveTo(.326,-.086);c.bezierCurveTo(.306,-.046,.298,.010,.309,.054);c.stroke();
+    // closed mouth: shorter than the largemouth's, the corner sits under the middle of the eye
+    const ML=[[.490,.009],[.467,.020],[.442,.030],[.416,.039],[.396,.045],[.382,.049]];
+    const ml=()=>{const q=cr(ML,6);c.beginPath();c.moveTo(...q[0]);for(const p of q)c.lineTo(...p);};
+    c.save();D.bodyPath(c);c.clip();g=c.createLinearGradient(0,.012,0,.085);g.addColorStop(0,'rgba(104,82,40,.55)');g.addColorStop(.45,'rgba(150,126,80,.15)');g.addColorStop(1,'rgba(240,230,214,.4)');c.fillStyle=g;
+    H.blur(3);c.beginPath();c.moveTo(.51,.005);for(const p of ML)c.lineTo(...p);c.quadraticCurveTo(.358,.060,.34,.095);c.lineTo(.51,.07);c.closePath();c.fill();H.blur(0);
+    c.strokeStyle='rgba(60,42,22,.30)';c.lineWidth=.0022;c.beginPath();c.moveTo(.492,.030);c.bezierCurveTo(.472,.046,.444,.058,.414,.064);c.quadraticCurveTo(.398,.067,.386,.066);c.stroke();c.restore();
+    c.strokeStyle='rgba(150,124,80,.75)';c.lineWidth=.006;c.lineCap='round';ml();c.stroke();
+    c.save();c.translate(0,.003);c.strokeStyle='rgba(240,228,200,.45)';c.lineWidth=.0016;ml();c.stroke();c.restore();
+    c.strokeStyle='rgba(28,18,10,.85)';c.lineWidth=.0031;c.lineCap='round';ml();c.stroke();
+    c.strokeStyle='rgba(200,120,110,.55)';c.lineWidth=.0022;c.beginPath();c.moveTo(.489,.011);c.quadraticCurveTo(.478,.015,.468,.019);c.stroke();
+    // maxilla: ends in a rounded tip below the middle of the eye
+    const mx=[[.462,-.007],[.442,.001],[.422,.010],[.404,.019],[.390,.027],[.380,.035],[.377,.044],[.383,.050],[.396,.047],[.418,.038],[.442,.026],[.462,.014],[.474,.004],[.474,-.002]];
+    const mq=cr([...mx,mx[0]],5);
+    c.save();H.blur(1.5);c.fillStyle='rgba(30,22,8,.22)';c.beginPath();c.ellipse(.380,.049,.009,.006,0,0,Math.PI*2);c.fill();H.blur(0);c.restore();
+    g=c.createLinearGradient(.47,-.01,.38,.05);g.addColorStop(0,'#7c7836');g.addColorStop(.6,'#98944a');g.addColorStop(1,'#8c8840');c.fillStyle=g;poly(c,mq);c.fill();
+    c.save();poly(c,mq);c.clip();c.strokeStyle='rgba(255,244,214,.36)';c.lineWidth=.0033;c.beginPath();c.moveTo(.460,-.005);c.bezierCurveTo(.440,.004,.414,.016,.400,.026);c.quadraticCurveTo(.380,.038,.380,.047);c.stroke();c.restore();
+    c.strokeStyle='rgba(34,24,10,.62)';c.lineWidth=.0019;poly(c,mq);c.stroke();
+    c.strokeStyle='rgba(104,84,48,.9)';c.lineWidth=.0034;c.beginPath();c.moveTo(.486,.006);c.bezierCurveTo(.470,.013,.454,.020,.438,.026);c.stroke();
+    c.fillStyle='rgba(30,22,10,.6)';for(const [x,y] of [[.450,-.029],[.440,-.033]]){c.beginPath();c.ellipse(x,y,.0033,.0024,0,0,Math.PI*2);c.fill();}
+    // eye: red-orange iris
+    const ex=.400,ey=-.025,er=.019;
+    c.fillStyle='rgba(50,34,16,.6)';c.beginPath();c.arc(ex,ey,er*1.22,0,Math.PI*2);c.fill();
+    g=c.createRadialGradient(ex,ey,er*.4,ex,ey,er);g.addColorStop(0,'#b2442a');g.addColorStop(.7,'#80301a');g.addColorStop(1,'#3a140a');c.fillStyle=g;c.beginPath();c.arc(ex,ey,er,0,Math.PI*2);c.fill();
+    c.fillStyle='#050403';c.beginPath();c.arc(ex+er*.04,ey+er*.02,er*.58,0,Math.PI*2);c.fill();
+    g=c.createRadialGradient(ex-er*.35,ey-er*.4,0,ex-er*.35,ey-er*.4,er*.75);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(ex,ey,er,0,Math.PI*2);c.fill();
+    c.strokeStyle='rgba(220,160,120,.35)';c.lineWidth=.0018;c.beginPath();c.arc(ex,ey,er*1.02,Math.PI*.15,Math.PI*.85);c.stroke();
+    c.save();D.bodyPath(c);c.clip();g=c.createRadialGradient(.37,-.07,0,.37,-.07,.09);g.addColorStop(0,'rgba(255,248,220,.18)');g.addColorStop(1,'rgba(255,248,220,0)');c.fillStyle=g;c.fillRect(.26,-.16,.24,.16);c.restore();};
+  return D;})();
+
 
 // ===== Shared builder: a species is its outline, fins, palette, markings and head, in fish units =====
 // o.top / o.bot: outline points from snout back to the peduncle. The scaled rear lobe and everything else follow from them.
@@ -10473,10 +10577,19 @@ function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=Date.now()){t
   save();const bak=JSON.stringify(SEA_KEEP?Object.assign({},S,{lure:SEA_KEEP.lure}):S),T=JSON.parse(bak);
   Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(),minutes:tourMin(),wtimer:999});
   for(const id of te.lures)T.lures[id]=99;
-  // lures start at the size whose hook fits the target's mouth (colour stays the angler's own pick)
-  {const mo=SPMAP[te.species].mouth|0;T.variant=Object.assign({},T.variant);for(const id of te.lures){const lu=LURES[id];if(lu.bait||lu.sea||lu.hook==null)continue;const dz=clamp(mo-lu.hook,-1,1);T.variant[id]=Object.assign({},T.variant[id],{size:dz<0?'small':dz>0?'large':'reg'});}}
+  // each lure comes in a size the loaner rod can cast, the one whose hook suits the target's mouth when more than one
+  // will do (colour stays the angler's own pick). Events that started before this rule keep the tackle they began with.
+  const kit2=new Date(te.starts)>=new Date('2026-12-21T14:00:00Z');
+  {const mo=SPMAP[te.species].mouth|0,u=SETUPS[te.rod];T.variant=Object.assign({},T.variant);for(const id of te.lures){const lu=LURES[id];if(lu.bait||lu.sea||lu.hook==null)continue;
+    const dz=clamp(mo-lu.hook,-1,1),pref=dz<0?'small':dz>0?'large':'reg',base=tackleWeight(id)/({small:.7,reg:1,large:1.4}[lureVar(id).size]||1);
+    const order=[pref,'reg','small','large'].filter((v,i,a)=>a.indexOf(v)===i),fit=v=>{const w=base*{small:.7,reg:1,large:1.4}[v];return w>=u.cast[0]&&w<=u.cast[1];};
+    T.variant[id]=Object.assign({},T.variant[id],{size:kit2?order.find(fit)||pref:pref});}}
   const own={willow:1,tin:1,l4:1,h4:1,h10:1,h20:1,none:1,net:1,dropnet:1,lantern:1,leader:1,shades:1};T.packs={};for(const id of PACKED){own[id]=1;T.packs[id]=99;}T.owned=own;
   const rs=S.respect||0;G.sea=null;SEA_KEEP=null;S=T;G.tour={ev:te,bak,joined:false,me:te.me||null,respect:rs};S.weather=tourWx();
+  // baits come rigged with a sinker that suits the loaner rod (a catfish or surf rod can't cast a bare liver)
+  if(kit2&&te.lures.some(id=>LURES[id].bait)){const pick={ultra:['split','free','bobber'],fly:['free'],medium:['split','carolina','free']}[te.rod]||['carolina','threeway','split'];
+    S.rig=Object.assign({},S.rig||{},{type:'free'});const bait=te.lures.find(id=>LURES[id].bait),keep=S.lure;S.lure=bait;
+    S.rig.type=pick.find(t=>{if(!rigOK(t))return false;S.rig.type=t;return !castFit().why;})||pick[0];S.lure=keep;}
   document.body.classList.add('tour');tourReset();
   G.mode='play';G.paused=false;G.stack=[];show(null);inGameUI(true);G.spawnT=6;updateHUD(true);refreshControls();
   toast(te.name,`${SPMAP[te.species].name} · ${SETUPS[te.rod].short}${te.line_lb?` rod, ${+te.line_lb} lb line`:' only'}`);G.tour.t0=Date.now();ev('tour',{act:'enter',tid:te.tid});
@@ -13054,6 +13167,7 @@ brownbull:{s:'Ameiurus nebulosus',r:'Eastern North America; stocked in the West'
 blackbull:{s:'Ameiurus melas',r:'Central North America; stocked widely',e:'Insects, worms, small fish, plants',f:'The toughest of the bullheads: muddy, warm, stagnant ponds suit it fine.'},
 eel:{s:'Anguilla rostrata',r:'Atlantic coast rivers from Greenland to Venezuela',e:'Fish, crayfish, worms, insects',f:'Every American eel is born in the Sargasso Sea, drifts to the coast as a see-through larva, and swims back there to spawn once and die.'},
 bowfin:{s:'Amia calva',r:'Eastern North America, the Great Lakes to the Gulf',e:'Fish, crayfish, frogs',f:'A living fossil whose family dates to the dinosaurs. Its swim bladder works as a lung, so it gulps air in stagnant water.'},
+spotted:{s:'Micropterus punctulatus',r:'Ohio and Mississippi basins south to the Gulf',e:'Crayfish, fish, insects',f:'Named for the rows of dark spots on its lower sides. The upper jaw stops at the back of the eye, and it has a rough patch of teeth on its tongue.'},
 smallmouth:{s:'Micropterus dolomieu',r:'Upper Mississippi, Great Lakes and St. Lawrence; stocked widely',e:'Crayfish, fish, insects',f:'Crayfish are its main food in most rivers, and it fights harder for its size than its largemouth cousin.'},
 brook:{s:'Salvelinus fontinalis',r:'Eastern North America, Appalachians to Hudson Bay; stocked in western mountain lakes',e:'Insects, crustaceans, small fish',f:'Not really a trout but a char. It needs cold, clean water.'},
 brown:{s:'Salmo trutta',r:'Native to Europe and western Asia; brought to North America in 1883',e:'Insects, fish, crayfish; big ones eat mice',f:'Big browns turn mostly nocturnal and take mice, frogs and other trout.'},
@@ -13712,8 +13826,8 @@ const LINFO={
   spinner:{how:'Cast and reel steadily so the blade keeps spinning. Faster in warm water, slower when it\u2019s cold.',reg:['trout','brook','brown','pike','smallmouth','pickerel','whitebass']},
   spoon:{how:'Let it flutter down, then reel with pauses so it wobbles and flashes. Count it down to fish deeper.',reg:['pike','trout','perch','whitebass','pickerel']},
   popper:{how:'Cast it out and let the rings fade. Twitch it to pop the surface, pause, then twitch again.',reg:['bass','smallmouth','arowana','peacock']},
-  crank:{how:'Reel to make it dive and wobble; stop and it floats back up. Bump it off rocks and logs for strikes.',reg:['bass','smallmouth','walleye','pike','peacock']},
-  jig:{how:'Let it sink to the bottom, then hop it with short twitches like a fleeing crawfish. Most bites come as it falls.',reg:['bass','smallmouth','rockbass','walleye','drum']},
+  crank:{how:'Reel to make it dive and wobble; stop and it floats back up. Bump it off rocks and logs for strikes.',reg:['bass','smallmouth','walleye','pike','peacock','spotted']},
+  jig:{how:'Let it sink to the bottom, then hop it with short twitches like a fleeing crawfish. Most bites come as it falls.',reg:['bass','smallmouth','rockbass','walleye','drum','spotted']},
   dryfly:{how:'Cast it out and leave it. It sits on the film like a bug, and fish come up to sip it. A tiny twitch now and then, no more.',reg:['trout','brook','brown','bluegill','pumpkinseed','fallfish'],rod:'Fly Rod only. Flies are too light to cast on spinning gear.'},
   popbug:{how:'Pop it once, then let it sit until the rings fade. Pop, wait, pop. Most hits come while it sits still.',reg:['bluegill','pumpkinseed','bass','smallmouth','rockbass'],rod:'Fly Rod only. Flies are too light to cast on spinning gear.'},
   nymph:{how:'Let it sink and drift down slowly. Strip it in short, slow pulls. Watch your line for the take; it\u2019s often just a little tick.',reg:['trout','brook','brown','bluegill','fallfish','perch'],rod:'Fly Rod only. Flies are too light to cast on spinning gear.'},
@@ -13737,12 +13851,12 @@ const LINFO={
   fly:{how:'Barely weighs a thing. Let it drift down slowly near the surface with tiny twitches. Wary fish trust it.',reg:['trout','brook','bluegill','pumpkinseed','fallfish'],rod:'Fly Rod only. Flies are too light to cast on spinning gear.'},
   frog:{how:'Cast over weeds and pads and walk it back with twitches. When a fish blows up on it, wait a beat before setting the hook.',reg:['bass','pike','pickerel','bowfin']},
   mouse:{how:'Skitter it slowly across the top, mostly after dark. Big fish eat real mice that fall in.',reg:['bass','brown']},
-  plastic:{how:'Let it sink to the bottom on a slack line, then crawl it slowly with small lifts. It slips through rocks and weeds.',reg:['bass','smallmouth','peacock']},
+  plastic:{how:'Let it sink to the bottom on a slack line, then crawl it slowly with small lifts. It slips through rocks and weeds.',reg:['bass','smallmouth','peacock','spotted']},
   spinnerbait:{how:'Reel it steadily at mid-depth past cover. Slow down to let it sink deeper; speed up to keep it high.',reg:['bass','pike','pickerel']},
   buzz:{how:'Start reeling the moment it lands and keep it coming across the top. If you stop, it sinks.',reg:['bass','pike','pickerel']},
   jerk:{how:'Reel a few turns to dive it, then twitch, twitch, pause. Bites usually come while it hangs still.',reg:['walleye','smallmouth','pike','brown']},
   lipless:{how:'Let it sink to the depth you want, then reel it back fast. Great for covering water to find a school.',reg:['whitebass','bass','peacock']},
-  grub:{how:'Cast, let it fall, and reel slowly. The curly tail swims at any speed, even straight in.',reg:['crappie','smallmouth','rockbass','perch']},
+  grub:{how:'Cast, let it fall, and reel slowly. The curly tail swims at any speed, even straight in.',reg:['crappie','smallmouth','rockbass','perch','spotted']},
   cjig:{how:'Tiny and slow. Let it sink near cover and reel very gently, or hang it still and let it breathe.',reg:['crappie','perch','bluegill']},
   swim:{how:'Reel it slow and steady so the tail thumps. You\u2019ll get fewer bites than smaller lures, but bigger fish.',reg:['bass','pike','tigermuskie','peacock']},
   prop:{how:'Reel in short bursts so the props churn the surface, then pause. Strikes often come right after a pause.',reg:['peacock','arowana']}};
@@ -13812,6 +13926,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.42", "Spotted bass", ["New fish at Iron Ferry River: the spotted bass, which bores for the bottom late in the fight","Smallmouth fight harder now, with more runs and jumps","Tournament lures now come in a size your rod can cast, and baits come rigged with a sinker"]],
   ["v1.41", "Tournament page fix", ["Fixed the tournament page drawing only partly on iPhones the first time after an update"]],
   ["v1.40", "Livelier fights", ["The rod tip kicks with head shakes and the drag screams as a fish takes line","Line throws spray where it cuts the water on a run","Fish flash their bellies as they roll, and a beaten fish lies over near the dock","Bass, pike and pickerel can bury themselves in the weeds; keep pressure on to pull them out","Catfish and carp can sulk on the bottom, thumping their heads","A short slow-motion at the top of a jump","Updates wait until nothing is open, so they no longer interrupt the tournament page"]],
   ["v1.39", "Fights and lures", ["Hooked fish turn instead of flipping, and now and then dive away or shake their heads","Eels back away up the line and spin, and the line stays in every fish's mouth","The buzzbait planes up, churns across the top and calls fish up","Lures sink at real rates and hold their depth while reeled instead of skimming the top","Crankbaits and jerkbaits dive to the same depth at every place","How to Play explains selling and releasing"]],
