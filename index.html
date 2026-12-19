@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.42a';
+const VERSION='v1.43a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -2613,6 +2613,336 @@ function drawCrab(c,x,y,kind,o,D){const K=CRAB[kind],W=K.w,bh=W*.36,legH=W*.3,cy
 // Blue crabs at Pelican Point Pier: a few on the sand and in the grass, always in the same spots for a given place.
 function drawPierCrabs(c,dk,vx0,vx1){const D=(col,a=1)=>rgbStr(mix(col,'#0a1418',dk*.75+.12),a);
   for(let i=0;DOCKX+60+i*170<WX;i++){const h=hash2(i,911);if(h>.5)continue;const hx=DOCKX+60+i*170+h*90;if(hx<vx0-40||hx>vx1+40||bottomAt(hx)-SURF<40)continue;crabAt(c,'blue',hx,hash2(i,913),D);}}
+// ---------- Crayfish ----------
+// Crayfish live on the bottom at the creek, the river, the lake, the pond and the bayou. They walk forward slowly on
+// their legs with the big claws held out in front, stop to pick at the bottom, and turn around now and then. When
+// something comes at them (a fish, your lure, a splash) they escape the way real crayfish do: a hard flip of the tail
+// that shoots them backward, tail first, up off the bottom; then they drift down and face the threat with claws raised.
+// Bass, smallmouth, spotted bass, walleye, catfish, drum, trout, eels and bowfin hunt them. Nothing here can be caught.
+// Kinds: the virile crayfish (olive-brown, claws with pale bumps and orange tips) in the north, the rusty crayfish
+// (rust patches on each side of the carapace, orange claw tips with a black band) at the creek, and the red swamp
+// crawfish of Louisiana (dark red, the claws studded with bright red bumps, a black wedge down the middle of the tail).
+const CRAYK={virile:{body:'#6a5a34',back:'#4a3e22',under:'#c8b88a',claw:'#7a6a3a',tip:'#d8823a',band:null,bump:'#c8b87a',spot:null,wedge:null},
+  rusty:{body:'#6e5c38',back:'#4c3e24',under:'#cdbd90',claw:'#7c6a40',tip:'#e0883a',band:'#1c1410',bump:'#b8a878',spot:'#a0482a',wedge:null},
+  red:{body:'#8a2a1e',back:'#5a1812',under:'#c88a6a',claw:'#9a2e20',tip:'#e8583a',band:null,bump:'#e8503a',spot:null,wedge:'#1a0c0a'}};
+const CRAY_AT={creek:{n:7,k:['rusty','virile'],len:[6,11]},river:{n:6,k:['virile'],len:[7,12]},lake:{n:4,k:['virile'],len:[6,11]},pond:{n:4,k:['virile'],len:[5,10]},bayou:{n:7,k:['red'],len:[6,11]}};
+const CRAY_EATERS=new Set(['bass','smallmouth','spotted','walleye','catfish','drum','brown','trout','eel','bowfin','rockbass','perch','flathead','bluecat','brownbull','yellowbull','blackbull','undercut','pickerel','pike']);
+function crayFlat(x){return Math.abs(bottomAt(x+6)-bottomAt(x-6))<5.5;}   // they keep to the flatter bottom, not the steep banks
+function crayKey(){return (S.loc||'pond')+':'+Math.round(WX);}
+function crayAct(){const t=LOC().cypress?Math.max(.6,sea().temp):sea().temp;return .35+.65*smooth(.15,.5,t);}   // cold water: fewer about, and slow
+function crayBuild(){const at=CRAY_AT[S.loc||'pond'];G.cray=[];G.crayKey=crayKey();G.crayRespawn=[];if(!at)return;
+  const n=Math.round(at.n*(.5+.5*crayAct()));for(let i=0;i<n;i++){const k=crayNew(at);if(k)G.cray.push(k);}}
+// where it can stand: flat bottom inside the world, not in a spawning bed
+function crayOK(x){return x>DOCKX+30&&x<WX-30&&crayFlat(x)&&bottomAt(x)-SURF>=12&&!(G.beds||[]).some(b=>Math.abs(b.x-x)<b.r+8)&&!cboulders.some(b=>!b.log&&Math.abs(b.x-x)<b.r*.95);}
+function crayNew(at,avoid){const r=Math.random;for(let tries=0;tries<40;tries++){
+    // most live near rocks, logs and stones, where they can back in under cover
+    let x;const cover=[...cboulders.map(b=>b.x+(r()<.5?-1:1)*(b.r+rand(2,18))),...(stones||[]).map(s=>s.x)];
+    x=cover.length&&r()<.7?cover[Math.floor(r()*cover.length)]+rand(-10,10):rand(DOCKX+30,WX-30);
+    if(x<DOCKX+40||x>WX-40||bottomAt(x)-SURF<14||!crayFlat(x)||!crayFlat(x-10)||!crayFlat(x+10))continue;if(avoid&&Math.abs(x-avoid)<W*.7)continue;
+    if((G.cray||[]).some(o=>Math.abs(o.x-x)<28)||(G.beds||[]).some(b=>Math.abs(b.x-x)<b.r+12))continue;
+    const len=rand(at.len[0],at.len[1]);return{cray:true,kind:at.k[Math.floor(r()*at.k.length)],x,home:x,y:bottomAt(x),len,L:9+len*.55,face:r()<.5?-1:1,
+      st:'pick',t:rand(1,5),ph:r()*9,vx:0,vy:0,lift:0,curl:0,claw:0,dead:false,state:'wander',seen:null};}
+  return null;}
+function crayFlee(k,src){if(k.dead||k.st==='flip')return;k.face=Math.sign(src.x-k.x)||k.face;   // head toward the threat, then shoot away tail first
+  if(!crayOK(k.x-k.face*35))k.face=-k.face;   // the way behind it is a bank or a bed: it turns and goes the other way
+  k.st='flip';k.t=.32;k.vx=-k.face*rand(150,210);k.vy=-rand(70,120);k.lift=Math.max(k.lift,1);k.threat=src;
+  for(let i=0;i<3;i++)G.parts.push({k:'mud',x:k.x+rand(-3,3),y:bottomAt(k.x)-1,vx:rand(-12,12),vy:rand(-14,-4),life:rand(.6,1),r:rand(.8,1.6)});}
+function updateCray(dt){const at=CRAY_AT[S.loc||'pond'];if(!at||LOC().ocean){G.cray=null;return;}if(!G.cray||G.crayKey!==crayKey())crayBuild();
+  const act=crayAct(),night=darkness()>.5,L=G.lure;
+  for(const k of G.cray){if(k.dead)continue;k.t-=dt;
+    // what might scare it: a lure landing or moving close by, or any fish bearing down on it
+    if(k.st!=='flip'&&k.st!=='drift'){let thr=null;
+      if(L&&(L.state==='water'||L.state==='hooked')){const d=Math.hypot(L.x-k.x,L.y-(k.y-k.L*.15)),busy=L.moving||G.t-(L.landT||-9)<.6||L.state==='hooked';
+        if(busy&&d<22+k.L*.6)thr=L;else if(!busy&&d<60&&k.st!=='guard'&&isBait())k.face=Math.sign(L.x-k.x)||k.face;}   // a still bait draws it over
+      if(!thr)for(const f of G.fish){if(f.state==='fight'&&f!==(G.fight&&G.fight.f))continue;const d=Math.hypot(f.x-k.x,f.y-k.y)-f.L*.45;if(f.state==='hunt'&&f.prey===k)continue;   // the strike itself is settled when the fish gets there
+        const fast=Math.hypot(f.vx||0,f.vy||0)>50||f.state==='fight';if(fast&&d<14){thr=f;break;}if(!fast&&d<6&&k.st!=='guard'&&crayOK(k.x)){k.st='guard';k.t=rand(1,2);k.threat=f;}}
+      if(thr){crayFlee(k,thr);continue;}}
+    if((k.st==='pick'||k.st==='guard'||k.st==='walk')&&!crayOK(k.home)){for(let d=10;d<=90;d+=10){if(crayOK(k.home+d)){k.home+=d;break;}if(crayOK(k.home-d)){k.home-=d;break;}}}
+    if((k.st==='pick'||k.st==='guard')&&!crayOK(k.x)){k.st='walk';k.t=4;k.face=Math.sign(k.home-k.x)||1;k.claw=0;}
+    if(k.st==='flip'){// the tail snaps under: a fast backward dart that slows quickly, curving up off the bottom
+      k.vx*=Math.exp(-dt*5.5);k.vy+=dt*260;k.x+=k.vx*dt;k.y+=k.vy*dt;k.curl=Math.min(1,k.curl+dt*14);
+      if(k.t<=0){k.st='drift';k.t=rand(.6,1);}}
+    else if(k.st==='drift'){// tail opening out again, settling to the bottom with the claws up
+      k.vx*=Math.exp(-dt*3);k.x+=k.vx*dt;k.y=Math.min(bottomAt(k.x),k.y+dt*rand(30,40));k.curl=Math.max(0,k.curl-dt*2.5);k.claw=Math.min(1,k.claw+dt*4);
+      if(k.y>=bottomAt(k.x)-.5&&k.t<=0){k.st='guard';k.t=rand(1.5,3.5);if(!crayOK(k.x)){k.st='walk';k.t=4;k.face=Math.sign(k.home-k.x)||1;}}}
+    else if(k.st==='guard'){k.claw=Math.min(1,k.claw+dt*3);if(k.threat&&k.threat.x!=null&&Math.abs(k.threat.x-k.x)<120)k.face=Math.sign(k.threat.x-k.x)||k.face;if(k.t<=0){k.st='pick';k.t=rand(1,3);k.threat=null;}}
+    else{k.claw=Math.max(0,k.claw-dt*1.5);
+      if(k.st==='walk'){const v=(night?7:4.5)*act;k.x+=k.face*v*dt;k.ph+=dt*v*1.6;
+        // turn back before it wanders far from its rock, or into water too shallow
+        const far=Math.abs(k.x-k.home)>(night?90:45)&&Math.sign(k.x-k.home)===k.face,okHere=crayOK(k.x);
+        if((far||!crayOK(k.x+k.face*8)||(G.sculp||[]).some(o=>Math.abs(o.x-(k.x+k.face*10))<8))&&okHere){if(crayOK(k.x-k.face*8)){k.face*=-1;}else{k.st='pick';k.t=rand(2,5);}}
+        else if(!okHere)k.face=Math.sign(k.home-k.x)||k.face;
+        if(k.t<=0){k.st='pick';k.t=rand(1.5,5)/(night?1.5:1)/act;}}
+      else if(k.t<=0){k.st='walk';k.t=rand(1.5,4)*(night?1.6:1)*act;if(Math.random()<.35)k.face*=-1;}
+      k.y=bottomAt(k.x);}
+    k.x=clamp(k.x,DOCKX+24,WX-24);if(k.y>bottomAt(k.x))k.y=bottomAt(k.x);}
+  // one that was eaten is replaced later, somewhere out of sight
+  if(G.cray.some(k=>k.dead)){G.cray=G.cray.filter(k=>!k.dead);G.crayRespawn.push(rand(40,90));}
+  for(let i=G.crayRespawn.length-1;i>=0;i--){G.crayRespawn[i]-=dt;if(G.crayRespawn[i]<=0){G.crayRespawn.splice(i,1);const k=crayNew(at,(G.cam||0)+W/2);if(k)G.cray.push(k);}}}
+// Side view, head to the right at face 1. Units are the crayfish's length (tail fan to rostrum); the claws reach out
+// past that. A crayfish is built like a small lobster: a deep, round-backed carapace about half its length, a thick
+// tail of six segments ending in a wide fan, and big claws about as long as the carapace.
+function drawCray(c,k,D,a){const L=k.L,K=CRAYK[k.kind],b=bottomAt(k.x),slope=Math.atan2(bottomAt(k.x+4)-bottomAt(k.x-4),8);
+  const up=Math.max(0,b-k.y),walk=k.st==='walk',pick=k.st==='pick',cl=k.claw,cu=k.curl;
+  c.save();c.globalAlpha=a;c.translate(k.x,k.y-.6);c.rotate(up>2?clamp(-k.vy*.002,-.5,.5)*k.face:clamp(slope,-.5,.5));c.scale(k.face*L,L);
+  c.lineCap='round';c.lineJoin='round';const by=-.13;   // the body's centre line above the bottom
+  // walking legs: four on the near side, hip under the carapace, knee up, foot on the bottom; they step while walking
+  // and trail back while it darts
+  const legs=()=>{for(let i=0;i<4;i++){const hx=.05+i*.07,st=walk?Math.sin(k.ph*2.2+i*1.7):pick&&i<2?Math.sin(G.t*5+k.ph+i*2)*.6:0,dart=up>1?1:0,
+      kx=hx+.035+st*.02,ky=by-.02,fx=hx-.005+st*.045-dart*.1,fy=dart?by+.09:-.004-Math.max(0,st)*.025;
+    c.strokeStyle=D(K.claw);c.lineWidth=.022;c.beginPath();c.moveTo(hx,by+.05);c.lineTo(kx,ky+.03);c.lineTo(fx,fy);c.stroke();}};
+  // tail: six segments, deep at the front and tapering, ending in the fan; snapped down and under during a flip
+  const seg=6,pts=[];let x=-.01,y=by-.005,ang=Math.PI;for(let i=0;i<=seg;i++){pts.push([x,y,ang]);const sl=.072-i*.003;ang+=(.025+cu*.5)*(i>0?1:.4);x+=Math.cos(ang)*sl;y-=Math.sin(ang)*sl;}
+  {const [tx,ty,ta]=pts[seg],sp=.045+.035*(1-cu);c.save();c.translate(tx,ty);c.rotate(ta-Math.PI);
+    c.fillStyle=D(K.body,.95);c.beginPath();c.moveTo(.01,-.03);c.lineTo(-.1,-sp-.02);c.quadraticCurveTo(-.135,0,-.1,sp+.02);c.lineTo(.01,.03);c.closePath();c.fill();
+    c.strokeStyle=D(K.back,.75);c.lineWidth=.007;c.beginPath();for(const t of[-.7,-.25,.25,.7]){c.moveTo(0,t*.03);c.lineTo(-.115,t*(sp+.015));}c.stroke();
+    c.strokeStyle=D(K.under,.5);c.lineWidth=.005;c.beginPath();c.moveTo(-.1,-sp-.02);c.quadraticCurveTo(-.135,0,-.1,sp+.02);c.stroke();c.restore();}
+  for(let i=seg-1;i>=0;i--){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],h=.15-i*.012,mx=(x0+x1)/2,my=(y0+y1)/2,an=Math.atan2(y1-y0,x1-x0);
+    c.save();c.translate(mx,my);c.rotate(an+Math.PI);
+    c.fillStyle=D(K.body);
+    c.beginPath();c.moveTo(-.042,h*.42);c.quadraticCurveTo(-.05,-h*.62,0,-h*.55);c.quadraticCurveTo(.05,-h*.6,.045,h*.4);c.quadraticCurveTo(0,h*.55,-.042,h*.42);c.fill();
+    c.fillStyle=D(K.back);c.beginPath();c.moveTo(-.044,-h*.1);c.quadraticCurveTo(-.05,-h*.62,0,-h*.55);c.quadraticCurveTo(.05,-h*.6,.046,-h*.12);c.closePath();c.fill();
+    c.strokeStyle=D(K.back,.6);c.lineWidth=.006;c.beginPath();c.moveTo(.042,-h*.5);c.quadraticCurveTo(.05,0,.044,h*.38);c.stroke();
+    c.fillStyle=D(K.under,.7);c.beginPath();c.ellipse(.01,h*.46,.012,.02,0,0,TAU);c.fill();c.restore();}   // a little swimmeret under each segment
+  if(K.wedge){c.fillStyle=D(K.wedge,.85);c.beginPath();for(let i=0;i<=5;i++){const [x0,y0]=pts[i],h=.15-i*.012;c.lineTo(x0,y0-h*.5+.004);}for(let i=5;i>=0;i--){const [x0,y0]=pts[i],h=.15-i*.012,w=.028*(1-i/6);c.lineTo(x0,y0-h*.5+.004+w);}c.closePath();c.fill();}
+  legs();
+  // carapace: deep and round-backed, with the groove across it; the rostrum points forward between the eyes
+  let g=c.createLinearGradient(0,by-.11,0,by+.09);g.addColorStop(0,D(K.back));g.addColorStop(.55,D(K.body));g.addColorStop(1,D(K.under));c.fillStyle=g;
+  c.beginPath();c.moveTo(-.03,by-.06);c.bezierCurveTo(-.02,by-.12,.2,by-.125,.34,by-.085);c.lineTo(.47,by-.06);c.lineTo(.37,by-.035);c.bezierCurveTo(.37,by+.03,.3,by+.085,.17,by+.085);c.bezierCurveTo(.05,by+.085,-.03,by+.07,-.03,by-.06);c.fill();
+  c.strokeStyle=D(K.back,.75);c.lineWidth=.009;c.beginPath();c.moveTo(.2,by-.12);c.quadraticCurveTo(.16,by-.02,.21,by+.08);c.stroke();
+  c.strokeStyle=D(K.under,.35);c.lineWidth=.006;c.beginPath();c.moveTo(-.01,by-.09);c.bezierCurveTo(.06,by-.115,.2,by-.12,.32,by-.09);c.stroke();
+  if(K.spot){c.fillStyle=D(K.spot,.85);c.beginPath();c.ellipse(.08,by-.01,.055,.035,.15,0,TAU);c.fill();}
+  c.fillStyle=D('#0c0806');c.beginPath();c.arc(.39,by-.07,.02,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(.394,by-.076,.006,0,TAU);c.fill();
+  // antennae: two long feelers swept back over the body, flicking a little; the short pair in front
+  {const fl=Math.sin(G.t*2.3+k.ph)*.04;c.strokeStyle=D(K.claw,.85);c.lineWidth=.008;
+    c.beginPath();c.moveTo(.42,by-.05);c.quadraticCurveTo(.75,by-.3+fl,.98,by-.2+fl*1.5);c.stroke();
+    c.beginPath();c.moveTo(.42,by-.06);c.quadraticCurveTo(.7,by-.4+fl,.4,by-.42+fl*1.5);c.stroke();
+    c.lineWidth=.007;c.beginPath();c.moveTo(.44,by-.05);c.lineTo(.56,by-.12+fl*.5);c.moveTo(.44,by-.05);c.lineTo(.58,by-.08);c.stroke();}
+  // claw: a thick arm from under the head out to a big claw held in front; up and open when it faces something,
+  // working down to the bottom and back while it picks
+  {const pk=pick?(Math.sin(G.t*2.4+k.ph)+1)/2*.25:0,ex=.44+.03*cl,ey=by+.06-.1*cl+pk*.04,cx=.52+.04*cl,cy=by+.02-.2*cl+pk*.08,ang=-.3*cl+pk*.4,op=.15+.35*cl;
+    c.strokeStyle=D(K.claw);c.lineWidth=.05;c.beginPath();c.moveTo(.3,by+.06);c.lineTo(ex,ey);c.stroke();c.lineWidth=.045;c.beginPath();c.moveTo(ex,ey);c.lineTo(cx,cy);c.stroke();
+    c.save();c.translate(cx,cy);c.rotate(ang);
+    g=c.createLinearGradient(0,-.05,0,.05);g.addColorStop(0,D(K.back));g.addColorStop(.6,D(K.claw));g.addColorStop(1,D(K.under));c.fillStyle=g;
+    c.beginPath();c.ellipse(.1,0,.11,.05,0,0,TAU);c.fill();
+    // the two fingers, a little apart; the movable one is the lower
+    c.beginPath();c.moveTo(.18,-.04);c.quadraticCurveTo(.29,-.05-op*.05,.34,-.02-op*.07);c.quadraticCurveTo(.27,-.015,.19,-.005);c.closePath();c.fill();
+    c.beginPath();c.moveTo(.19,.01);c.quadraticCurveTo(.27,.03+op*.05,.32,.025+op*.07);c.quadraticCurveTo(.26,.045,.18,.04);c.closePath();c.fill();
+    if(K.band){c.fillStyle=D(K.band);c.beginPath();c.ellipse(.27,-.035-op*.035,.013,.018,0,0,TAU);c.ellipse(.26,.035+op*.035,.012,.016,0,0,TAU);c.fill();}
+    c.fillStyle=D(K.tip);c.beginPath();c.arc(.33,-.022-op*.068,.013,0,TAU);c.arc(.315,.027+op*.066,.012,0,TAU);c.fill();
+    c.fillStyle=D(K.bump,.85);for(let i=0;i<6;i++){c.beginPath();c.arc(.03+i*.03,-.03+(i%2)*.012,.007,0,TAU);c.fill();}c.restore();}
+  c.restore();}
+function drawCrays(c,dk,vx0,vx1){if(!G.cray||!G.cray.length||G.crayKey!==crayKey())return;const D=(col,a=1)=>rgbStr(mix(col,'#0a1418',dk*.75+.1),a),vis=visMul();
+  for(const k of G.cray){if(k.dead||k.x<vx0-20||k.x>vx1+20)continue;const depth=(k.y-SURF)/(GROUND-SURF);drawCray(c,k,D,(.3+.7*vis)*(1-depth*.4));}}
+// ---------- Minnow schools ----------
+// Small schools of minnows along the weed edges and shallows: golden shiners in the pond, spottail shiners in Big Rock
+// Lake, blacknose dace in Willow Creek. A school drifts about its patch of water, every fish turning with it and the
+// odd one flashing silver as it rolls. A lure landing in it or a big fish coming through scatters it in all directions;
+// it gathers again a moment later. Hunting bass, pike, pickerel, trout and walleye charge into the schools, and near the
+// surface the minnows spray out of the water ahead of them. Nothing here can be caught.
+// At Iron Ferry and Tupelo Bayou it's pods of young shad, silver with a dark shoulder spot, up near the top where
+// white bass and bass push them to the surface.
+// At Pelican Point Pier it's clouds of glass minnows (bay anchovies), nearly see-through but for a silver stripe,
+// hanging around the pilings where trout, reds and Spanish mackerel tear into them.
+const MINNOWK={golden:{side:'#c8b464',back:'#5e5c2c',belly:'#e8dcae',h:.27,len:[6,10],stripe:null,spot:false},
+  spottail:{side:'#c6d0cc',back:'#5c7268',belly:'#eef0ea',h:.2,len:[6,9],stripe:null,spot:true},
+  dace:{side:'#b4ac88',back:'#4e4c30',belly:'#e6dcc0',h:.19,len:[5,8],stripe:'#2a2618',spot:false},
+  yshad:{side:'#ccd6d8',back:'#56707a',belly:'#f2f4f2',h:.3,len:[5,9],stripe:null,spot:false,shoulder:true,top:.3},
+  anchovy:{side:'#c4d4d0',back:'#8aa4a0',belly:'#e6eeec',h:.18,len:[4,6],stripe:'#f4fbfa',spot:false,top:.4,glass:true}};
+const MINNOW_AT={pond:{k:'golden',n:2,size:[10,18]},lake:{k:'spottail',n:3,size:[12,22]},creek:{k:'dace',n:2,size:[8,14]},river:{k:'yshad',n:3,size:[16,28]},bayou:{k:'yshad',n:2,size:[14,24]},pier:{k:'anchovy',n:3,size:[24,36]}};
+function mnKey(){return (S.loc||'pond')+':'+Math.round(WX);}
+function mnXmax(){return LOC().undercut?WX-UC.front-12:WX-40;}   // the creek's undercut bank is solid sod and earth
+function mnBand(x,kind){const b=bottomAt(x),d=b-SURF,top=(MINNOWK[kind]||{}).top;return[SURF+6,Math.max(SURF+10,Math.min(b-8,SURF+d*(top?Math.min(top,70/Math.max(1,d)):darkness()>.5?.75:.5)))];}
+function mnBuild(){const at=MINNOW_AT[S.loc||'pond'];G.mn=[];G.mnKey=mnKey();if(!at)return;const act=crayAct();
+  const n=Math.max(1,Math.round(at.n*(.4+.6*act)));for(let i=0;i<n;i++){const s=mnSchool(at);if(s)G.mn.push(s);}}
+function mnSchool(at,avoid){for(let tries=0;tries<30;tries++){
+    const wx=LOC().shore==='pier'&&Math.random()<.6?DOCKX+rand(45,170):weeds.length&&Math.random()<.7?weeds[Math.floor(Math.random()*weeds.length)].x+rand(-30,30):rand(DOCKX+50,WX-50);
+    if(wx<DOCKX+40||wx>mnXmax()||bottomAt(wx)-SURF<26)continue;if(avoid!=null&&Math.abs(wx-avoid)<W*.7)continue;if((G.mn||[]).some(o=>Math.abs(o.home-wx)<130))continue;
+    const [a,b]=mnBand(wx,at.k),cy=rand(a,b),K=MINNOWK[at.k],n=Math.round(rand(at.size[0],at.size[1])),S0={kind:at.k,x:wx,y:cy,home:wx,tx:wx,ty:cy,dir:Math.random()<.5?-1:1,scared:0,m:[],want:n,regrow:0};
+    for(let i=0;i<n;i++){const len=rand(K.len[0],K.len[1]),a2=Math.random()*TAU,r=Math.sqrt(Math.random());
+      S0.m.push({mn:true,sch:S0,x:wx+Math.cos(a2)*r*20,y:cy+Math.sin(a2)*r*8,vx:0,vy:0,ox:Math.cos(a2)*r*(10+n*.9),oy:Math.sin(a2)*r*(4+n*.25),L:4+len*.6,face:S0.dir,ph:Math.random()*9,state:'wander',dead:false});}
+    return S0;}
+  return null;}
+function mnScatter(s,src){if(s.scared>.5)return;s.scared=rand(1.4,2.4);s.threat={x:src.x,y:src.y};
+  for(const m of s.m){const dx=m.x-src.x,dy=m.y-src.y,d=Math.hypot(dx,dy)||1,v=rand(110,170);m.vx=dx/d*v+rand(-30,30);m.vy=dy/d*v*.7+rand(-20,20);
+    // near the surface they spray out of the water
+    if(m.y<SURF+10&&Math.random()<.5)for(let i=0;i<2;i++)G.parts.push({k:'drop',x:m.x,y:SURF,vx:m.vx*.3+rand(-15,15),vy:rand(-80,-40),life:.45,r:1});}
+  if(s.y<SURF+16)ripple(s.x,.5);}
+function updateMinnows(dt){const at=MINNOW_AT[S.loc||'pond'];if(!at){G.mn=null;return;}if(!G.mn||G.mnKey!==mnKey())mnBuild();
+  const night=darkness()>.5,L=G.lure;
+  for(const s of G.mn){
+    // what scatters the school: a lure landing in it or pulled through it, or a big fish moving fast nearby
+    if(s.calm>0)s.calm-=dt;
+    if(s.scared<=0){let thr=null;const R=22+s.m.length*1.2;
+      if(L&&L.state==='water'&&Math.hypot(L.x-s.x,(L.y-s.y)*1.6)<R&&(L.moving||G.t-(L.landT||-9)<.8))thr=L;
+      if(!thr)for(const f of G.fish){if(f.L<18||f.sp.turtle&&Math.hypot(f.x-s.x,f.y-s.y)>R*.5)continue;const sp=Math.hypot(f.vx||0,f.vy||0),d=Math.hypot(f.x-s.x,f.y-s.y)-f.L*.5;
+        if(f.state==='hunt'){if(f.prey&&f.prey.sch===s&&Math.hypot(f.x-f.prey.x,f.y-f.prey.y)<f.L*.5+10){thr=f;break;}continue;}
+        if(f.state==='fight'&&d<R+20||(s.calm>0?false:sp>40&&d<R*.6||d<R*.25)){thr=f;break;}}
+      if(thr)mnScatter(s,thr);}
+    if(s.scared>0){s.scared-=dt;for(const m of s.m){m.vx*=Math.exp(-dt*2.2);m.vy*=Math.exp(-dt*2.2);m.x+=m.vx*dt;m.y+=m.vy*dt;if(Math.abs(m.vx)>14)m.face=Math.sign(m.vx);}
+      if(s.scared<=0){s.calm=5;// regroup where most of them ended up
+        let sx=0,sy=0;for(const m of s.m){sx+=m.x;sy+=m.y;}if(s.m.length){s.x=clamp(sx/s.m.length,DOCKX+40,mnXmax());const [a2,b2]=mnBand(s.x,s.kind);s.y=clamp(sy/s.m.length,a2,b2);}s.tx=s.x;s.ty=s.y;
+        // they drift back together over several seconds, each from where it ended up, rather than all snapping back at once
+        s.gather=0;for(const m of s.m){m.rx=m.x-s.x;m.ry=m.y-s.y;m.gd=rand(0,1.2);}}}
+    else{// the school drifts about its patch; slower and lower at night
+      const v=night?5:11,dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);
+      if(d<4){s.tx=clamp(s.home+rand(-110,110),DOCKX+40,mnXmax());if(bottomAt(s.tx)-SURF<26)s.tx=s.home;const [a2,b2]=mnBand(s.tx,s.kind);s.ty=rand(a2,b2);}
+      else{s.x+=dx/d*v*dt;s.y+=dy/d*v*.6*dt;if(Math.abs(dx)>2)s.dir=Math.sign(dx);}
+      if(s.gather!=null){s.gather+=dt;if(s.gather>7)s.gather=null;}
+      for(const m of s.m){m.ph+=dt;// each holds its place in the school, weaving a little
+        let ox=m.ox,oy=m.oy;if(s.gather!=null&&m.rx!=null){const u=clamp((s.gather-m.gd)/5,0,1),e=u*u*(3-2*u);ox=lerp(m.rx,m.ox,e);oy=lerp(m.ry,m.oy,e);}
+        const tx=s.x+ox*(1+.12*Math.sin(m.ph*.7))+Math.sin(m.ph*1.3)*2,ty=s.y+oy+Math.sin(m.ph*.9)*1.5;
+        let ax=(tx-m.x)*2.2,ay=(ty-m.y)*2.2;const am=Math.hypot(ax,ay);if(am>30){ax*=30/am;ay*=30/am;}   // never a dash back into place
+        m.vx+=(ax+s.dir*v*.6-m.vx)*Math.min(1,dt*3);m.vy+=(ay-m.vy)*Math.min(1,dt*3);m.x+=m.vx*dt;m.y+=m.vy*dt;
+        if(Math.sign(m.vx)!==m.face&&Math.abs(m.vx)>14)m.face=Math.sign(m.vx);else if(Math.abs(m.vx)<3)m.face=s.dir;}}
+    const xm=LOC().undercut?WX-UC.front-4:WX-8;for(const m of s.m){if(m.x>xm){m.x=xm;if(m.vx>0)m.vx=-m.vx*.4;}if(m.x<DOCKX+8){m.x=DOCKX+8;if(m.vx<0)m.vx=-m.vx*.4;}m.y=clamp(m.y,SURF+3,bottomAt(m.x)-3);if(m.y<=SURF+3&&m.vy<0)m.vy=-m.vy*.3;}
+    // one that was eaten leaves a gap that fills again slowly
+    s.m=s.m.filter(m=>!m.dead);if(s.m.length<s.want){s.regrow+=dt;if(s.regrow>25&&s.scared<=0&&Math.abs(s.x-((G.cam||0)+W/2))>W*.6){s.regrow=0;const K=MINNOWK[s.kind],len=rand(K.len[0],K.len[1]),a2=Math.random()*TAU,r=Math.sqrt(Math.random());
+      s.m.push({mn:true,sch:s,x:s.x,y:s.y,vx:0,vy:0,ox:Math.cos(a2)*r*(10+s.want*.9),oy:Math.sin(a2)*r*(4+s.want*.25),L:4+len*.6,face:s.dir,ph:Math.random()*9,state:'wander',dead:false});}}}}
+function drawMinnows(c,dk,vx0,vx1){if(!G.mn||!G.mn.length||G.mnKey!==mnKey())return;const vis=visMul(),T=(col,a=1)=>rgbStr(mix(col,'#0a1418',dk*.75+.08),a);
+  for(const s of G.mn){if(s.x<vx0-80||s.x>vx1+80)continue;const K=MINNOWK[s.kind],depth=(s.y-SURF)/(GROUND-SURF),cs=T(K.side),cb=T(K.back),cl=T(K.belly);c.save();c.globalAlpha=(.3+.7*vis)*(1-depth*.4)*(K.glass?.6:1);
+    for(const m of s.m){const L=m.L,H=L*K.h,f=m.face,x=m.x,y=m.y,sw=Math.sin(m.ph*(s.scared>0?24:9))*.12;
+      c.save();c.translate(x,y);c.scale(f,1);c.rotate(clamp(m.vy/90,-.5,.5)*f*.6);
+      // tail
+      c.fillStyle=T(K.back,.85);c.beginPath();c.moveTo(-L*.36,0);c.lineTo(-L*.52,-H*.62+sw*L);c.lineTo(-L*.46,sw*L*.6);c.lineTo(-L*.52,H*.62+sw*L);c.closePath();c.fill();
+      // body: dark back, bright side, pale belly
+      c.fillStyle=cs;c.beginPath();c.moveTo(L*.5,0);c.quadraticCurveTo(L*.3,-H*.55,-L*.1,-H*.5);c.quadraticCurveTo(-L*.32,-H*.38,-L*.38,0);c.quadraticCurveTo(-L*.32,H*.36,-L*.1,H*.5);c.quadraticCurveTo(L*.3,H*.55,L*.5,0);c.fill();
+      c.fillStyle=cb;c.beginPath();c.moveTo(L*.46,-H*.12);c.quadraticCurveTo(L*.3,-H*.55,-L*.1,-H*.5);c.quadraticCurveTo(-L*.32,-H*.38,-L*.38,0);c.quadraticCurveTo(-L*.1,-H*.15,L*.46,-H*.12);c.fill();
+      c.fillStyle=cl;c.beginPath();c.moveTo(L*.4,H*.18);c.quadraticCurveTo(L*.1,H*.5,-L*.25,H*.3);c.quadraticCurveTo(0,H*.2,L*.4,H*.18);c.fill();
+      if(K.stripe){c.strokeStyle=T(K.stripe,.8);c.lineWidth=Math.max(.5,H*.16);c.beginPath();c.moveTo(L*.48,-H*.02);c.lineTo(-L*.42,0);c.stroke();}
+      if(K.spot){c.fillStyle=T('#141414',.85);c.beginPath();c.arc(-L*.34,0,Math.max(.45,H*.18),0,TAU);c.fill();}
+      if(K.shoulder){c.fillStyle=T('#2a3a44',.75);c.beginPath();c.arc(L*.2,-H*.16,Math.max(.45,H*.15),0,TAU);c.fill();}
+      c.fillStyle=T('#0c0c0c');c.beginPath();c.arc(L*.36,-H*.08,Math.max(.4,H*.13),0,TAU);c.fill();
+      c.restore();
+      // the flash of a minnow rolling on its side
+      if(Math.sin(G.t*2.2+m.ph*3.1)>.93||s.scared>0&&Math.sin(G.t*9+m.ph*5)>.6){c.fillStyle=`rgba(255,255,250,${.75*(1-dk*.8)})`;c.beginPath();c.ellipse(x,y,L*.3,Math.max(.4,H*.25),0,0,TAU);c.fill();}}
+    c.restore();}}
+// ---------- Sculpins ----------
+// Mottled sculpins at Willow Creek and slimy sculpins in the Kenai: small bottom fish with a big flat head, eyes on
+// top, and wide fan-shaped pectoral fins they prop themselves on. They have no swim bladder, so they sit tight on the
+// stones, then dart a short way to the next one and stop dead again. Trout, browns and Dollies root them out.
+const SCULPK={mottled:{body:'#6e5c3c',dark:'#3a2e1c',belly:'#d6c8a4',fin:'#7a6a48',band:'#2e2416'},slimy:{body:'#5e5a44',dark:'#33301e',belly:'#d2ccb0',fin:'#6c6850',band:'#2a281a'}};
+const SCULP_AT={creek:{n:6,k:'mottled',len:[6,11]},kenai:{n:5,k:'slimy',len:[5,9]}};
+const SCULP_EATERS=new Set(['brown','trout','undercut','cutthroat','dolly','smallmouth','rockbass','walleye']);   // not the run salmon: they stop feeding in fresh water
+function scKey(){return (S.loc||'pond')+':'+Math.round(WX);}
+function scBuild(){const at=SCULP_AT[S.loc||'pond'];G.sculp=[];G.scKey=scKey();G.scRespawn=[];if(!at)return;for(let i=0;i<at.n;i++){const k=scNew(at);if(k)G.sculp.push(k);}}
+function scNew(at,avoid){for(let tries=0;tries<80;tries++){const cover=[...cboulders.map(b=>b.x+(Math.random()<.5?-1:1)*(b.r+rand(3,14))),...(stones||[]).map(s=>s.x)];
+    const x=cover.length&&Math.random()<.8?cover[Math.floor(Math.random()*cover.length)]+rand(-6,6):rand(DOCKX+30,WX-30);
+    if(!crayOK(x))continue;if(avoid!=null&&Math.abs(x-avoid)<W*.7)continue;
+    if((G.sculp||[]).some(o=>Math.abs(o.x-x)<26)||(G.cray||[]).some(o=>Math.abs(o.x-x)<20))continue;
+    const len=rand(at.len[0],at.len[1]);return{scul:true,kind:at.k,x,home:x,y:bottomAt(x),len,L:9+len*.65,face:Math.random()<.5?-1:1,st:'sit',t:rand(2,8),vx:0,hop:0,hopT:0,ph:Math.random()*9,dead:false,state:'wander'};}
+  return null;}
+function scLand(k,dir,far){return k.x+dir*(far?60:30);}
+function scFree(x){return crayOK(x)&&!(G.cray||[]).some(o=>Math.abs(o.x-x)<12);}
+function scDart(k,dir,far){if(k.dead)return;if(!scFree(scLand(k,dir,far))||!crayOK(k.x+dir*12)){if(scFree(scLand(k,-dir,far))&&crayOK(k.x-dir*12))dir=-dir;else if(far&&scFree(scLand(k,dir,false)))far=false;else{k.t=rand(2,5);return;}}k.face=dir;k.st='hop';k.hopT=k.hop=far?rand(.35,.5):rand(.22,.34);k.vx=dir*(far?rand(150,200):rand(70,120));
+  G.parts.push({k:'mud',x:k.x-dir*k.L*.3,y:bottomAt(k.x)-1,r:rand(.8,1.4),life:rand(.5,.8)});}
+function updateSculpins(dt){const at=SCULP_AT[S.loc||'pond'];if(!at){G.sculp=null;return;}if(!G.sculp||G.scKey!==scKey())scBuild();
+  const night=darkness()>.5,L=G.lure;
+  for(const k of G.sculp){if(k.dead)continue;k.ph+=dt;
+    if(k.st==='sit'){k.t-=dt;let thr=null;
+      if(L&&(L.state==='water'||L.state==='hooked')){const d=Math.hypot(L.x-k.x,L.y-k.y);if(d<(L.moving?20:8)+k.L*.5)thr=L;}
+      if(!thr)for(const f of G.fish){const d=Math.hypot(f.x-k.x,f.y-k.y)-f.L*.45,fast=Math.hypot(f.vx||0,f.vy||0)>25||f.state==='hunt'||f.state==='fight';if(d<(fast?18:7)){thr=f;break;}}
+      if(thr){scDart(k,Math.sign(k.x-thr.x)||1,true);if(k.st==='sit')k.t=Math.max(k.t,1);continue;}
+      if(k.t<=0){let dir=Math.random()<.5?-1:1;if(Math.abs(k.x-k.home)>40)dir=Math.sign(k.home-k.x);scDart(k,dir,false);}}
+    else{k.hopT-=dt;const u=1-k.hopT/k.hop;k.x+=k.vx*dt*(1-u*.6);const nb=bottomAt(k.x);k.y=nb-Math.sin(Math.PI*clamp(u,0,1))*k.L*.35;
+      if(!crayOK(k.x+Math.sign(k.vx)*6)){k.vx=0;k.hopT=Math.min(k.hopT,.06);}
+      if(k.hopT<=0){k.st='sit';k.y=bottomAt(k.x);k.t=rand(3,10)/(night?1.8:1);}}}
+  if(G.sculp.some(k=>k.dead)){G.sculp=G.sculp.filter(k=>!k.dead);G.scRespawn.push(rand(50,100));}
+  for(let i=G.scRespawn.length-1;i>=0;i--){G.scRespawn[i]-=dt;if(G.scRespawn[i]<=0){G.scRespawn.splice(i,1);const k=scNew(at,(G.cam||0)+W/2);if(k)G.sculp.push(k);}}}
+// Side view, head to the right at face 1, in units of the fish's length: a big blunt head as deep as the body is
+// anywhere, a body that tapers fast to a slim tail, a small spiny dorsal and a long soft one, and the pectoral fins,
+// huge rounded fans that it props itself on.
+function drawSculpin(c,k,D,a){const K=SCULPK[k.kind],L=k.L,slope=clamp(Math.atan2(bottomAt(k.x+4)-bottomAt(k.x-4),8),-.45,.45),hop=k.st==='hop';
+  c.save();c.globalAlpha=a;c.translate(k.x,k.y-.6);c.rotate(slope);c.scale(k.face*L,L);c.lineJoin='round';c.lineCap='round';
+  const sw=hop?Math.sin(k.ph*40)*.05:Math.sin(k.ph*1.5)*.006,by=-.085;
+  const top=x=>x>.3?by-.02-.09*Math.sqrt(Math.max(0,(.5-x)/.2)):by-.11+(.3-x)*.11,bot=x=>by+.07-Math.max(0,(.1-x))*.07;
+  // tail fin, rounded, and the long soft dorsal and anal fins
+  c.fillStyle=D(K.fin,.92);c.beginPath();c.moveTo(-.4,by-.005);c.quadraticCurveTo(-.52,by-.07+sw,-.53,by+.01+sw);c.quadraticCurveTo(-.52,by+.08+sw,-.4,by+.025);c.closePath();c.fill();
+  c.strokeStyle=D(K.band,.55);c.lineWidth=.014;c.beginPath();c.moveTo(-.46,by-.045+sw);c.quadraticCurveTo(-.475,by+.01+sw,-.46,by+.06+sw);c.stroke();
+  c.fillStyle=D(K.fin,.85);c.beginPath();c.moveTo(.16,top(.16)+.01);c.quadraticCurveTo(.1,top(.1)-.05,.02,top(.02)+.005);c.closePath();c.fill();
+  c.beginPath();c.moveTo(.01,top(.01)+.01);c.lineTo(-.02,top(-.02)-.055);c.lineTo(-.3,top(-.3)-.04);c.lineTo(-.37,top(-.37)+.005);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-.02,bot(-.02)-.01);c.lineTo(-.05,bot(-.05)+.04);c.lineTo(-.32,bot(-.32)+.03);c.lineTo(-.37,bot(-.37)-.005);c.closePath();c.fill();
+  c.strokeStyle=D(K.band,.45);c.lineWidth=.007;c.beginPath();for(let x=-.04;x>-.32;x-=.04){c.moveTo(x,top(x));c.lineTo(x-.012,top(x)-.045);c.moveTo(x,bot(x));c.lineTo(x-.012,bot(x)+.035);}c.stroke();
+  // body
+  const g=c.createLinearGradient(0,by-.11,0,by+.08);g.addColorStop(0,D(K.dark));g.addColorStop(.5,D(K.body));g.addColorStop(1,D(K.belly));c.fillStyle=g;
+  c.beginPath();c.moveTo(.5,by+.005);for(let x=.5;x>=-.41;x-=.02)c.lineTo(x,top(x));c.lineTo(-.41,by+.025);for(let x=-.41;x<=.5;x+=.02)c.lineTo(x,bot(x));c.quadraticCurveTo(.52,by+.05,.5,by+.005);c.fill();
+  // dark saddles running down from the back, and mottling
+  c.save();c.beginPath();c.moveTo(.5,by);for(let x=.5;x>=-.41;x-=.02)c.lineTo(x,top(x));c.lineTo(-.41,by+.03);for(let x=-.41;x<=.5;x+=.02)c.lineTo(x,bot(x));c.clip();
+  c.fillStyle=D(K.band,.7);for(const [x0,w] of[[.1,.07],[-.06,.07],[-.2,.06],[-.32,.05]]){c.beginPath();c.moveTo(x0+w*.6,top(x0)-.01);c.quadraticCurveTo(x0+w*.3,by+.02,x0,by+.04);c.quadraticCurveTo(x0-w*.3,by+.02,x0-w*.6,top(x0)-.01);c.closePath();c.fill();}
+  c.fillStyle=D(K.dark,.4);for(let i=0;i<9;i++){const x=.45-i*.1+Math.sin(i*3.1)*.03,y=by-.01+Math.cos(i*2.3)*.035;c.beginPath();c.ellipse(x,y,.022,.014,0,0,TAU);c.fill();}c.restore();
+  // gill cover, the wide mouth, and the eye high on the head
+  c.strokeStyle=D(K.dark,.7);c.lineWidth=.011;c.beginPath();c.moveTo(.3,top(.3)+.01);c.quadraticCurveTo(.25,by,.29,bot(.29)-.005);c.stroke();
+  c.beginPath();c.moveTo(.505,by+.03);c.quadraticCurveTo(.46,by+.05,.41,by+.045);c.stroke();
+  c.fillStyle=D('#c8b060');c.beginPath();c.arc(.41,by-.07,.03,0,TAU);c.fill();c.fillStyle=D('#0a0806');c.beginPath();c.arc(.415,by-.07,.018,0,TAU);c.fill();
+  // the big fan of a pectoral fin: spread and propped on the bottom while it sits, laid back along the body as it darts
+  c.save();c.translate(.24,by+.02);c.rotate(hop?-.25:-.2+Math.sin(k.ph*1.2)*.04);const sp=hop?.4:1,R=.18;
+  c.fillStyle=D(K.fin,.92);c.beginPath();c.moveTo(0,0);for(let t=0;t<=1.001;t+=.1){const an=Math.PI*(.98-.38*sp*t)+(hop?0:0),rr=R*(.85+.15*Math.sin(Math.PI*t));c.lineTo(Math.cos(an)*rr,-Math.sin(an)*rr*(hop?.5:1)*-1*(t>0?1:1)+0);}c.closePath();c.fill();
+  c.strokeStyle=D(K.band,.55);c.lineWidth=.008;c.beginPath();for(let t=.1;t<1;t+=.15){const an=Math.PI*(.98-.38*sp*t);c.moveTo(0,0);c.lineTo(Math.cos(an)*R*.95,Math.sin(an)*R*.95*(hop?.5:1));}c.stroke();
+  c.strokeStyle=D(K.band,.6);c.lineWidth=.016;c.beginPath();for(let t=0;t<=1.001;t+=.1){const an=Math.PI*(.98-.38*sp*t);const x=Math.cos(an)*R*.62,y=Math.sin(an)*R*.62*(hop?.5:1);t?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();c.restore();
+  c.restore();}
+function drawSculpins(c,dk,vx0,vx1){if(!G.sculp||!G.sculp.length||G.scKey!==scKey())return;const D=(col,a=1)=>rgbStr(mix(col,'#0a1418',dk*.75+.1),a),vis=visMul();
+  for(const k of G.sculp){if(k.dead||k.x<vx0-20||k.x>vx1+20)continue;const depth=(k.y-SURF)/(GROUND-SURF);drawSculpin(c,k,D,(.3+.7*vis)*(1-depth*.4));}}
+// ---------- Frogs ----------
+// Bullfrogs at the pond, pig frogs in Tupelo Bayou. In warm weather they sit on the lily pads or
+// float at the surface among the weeds and duckweed with just the head and eyes out, legs hanging. They're skittish:
+// a lure landing close or something big coming near sends them off: one off a pad leaps and plops in, one floating
+// kicks down and away, and either swims down out of sight. Now and then a bass, pickerel, pike or bowfin blows up on one.
+const FROGK={bull:{back:'#5e7034',head:'#76863e',spot:'#3a4420',belly:'#e8e2b4',throat:'#e2d48a',eye:'#c09a3a',len:[9,15]},
+  pig:{back:'#4a5a2a',head:'#5e6c30',spot:'#262c14',belly:'#e4dcb0',throat:'#d8cc96',eye:'#b08a3a',len:[8,13]}};
+const FROG_AT={pond:{n:4,k:'bull'},bayou:{n:4,k:'pig'}};   // Big Rock Lake is fished from a boat over deep water: no frogs out there
+const FROG_EATERS=new Set(['bass','spotted','pickerel','pike','bowfin','tigermuskie','spottedgar','alligatorgar','flathead','catfish']);
+function frogKey(){return (S.loc||'pond')+':'+Math.round(WX)+':'+(frogSeason()?1:0);}
+function frogSeason(){const t=LOC().cypress?Math.max(sea().temp,.55):sea().temp;return t>.42;}   // too cold and they're dug into the mud
+function frogPerches(){const P=[],Zp=sea();
+  if(!LOC().cypress&&Zp.pads>.3)for(const p of pads){const R=p.r*(.35+.65*Zp.pads);if(R>8)P.push({k:'pad',x:p.x,pad:p,R});}
+  for(const d of duck)P.push({k:'float',x:d.x+rand(.2,.8)*d.w});
+  for(const w of weeds){if(w.pk&&w.x>DOCKX+40&&bottomAt(w.x)-SURF<90&&Math.random()<.25)P.push({k:'float',x:w.x+rand(-8,8)});}
+  return P.filter(p=>p.x>DOCKX+36&&p.x<WX-30&&bottomAt(p.x)-SURF>14);}
+function frogBuild(){const at=FROG_AT[S.loc||'pond'];G.frogs=[];G.frogKey=frogKey();G.frogRespawn=[];if(!at||!frogSeason())return;
+  const P=frogPerches();for(let i=0;i<at.n&&P.length;i++){const p=P.splice(Math.floor(Math.random()*P.length),1)[0];if(G.frogs.some(o=>Math.abs(o.x-p.x)<24)){i--;continue;}G.frogs.push(frogNew(at,p));}}
+function frogNew(at,p){const K=FROGK[at.k],len=rand(K.len[0],K.len[1]);return{frog:true,kind:at.k,perch:p,x:p.x,y:SURF,L:8+len*.6,face:Math.random()<.5?-1:1,st:p.k==='pad'?'sit':'float',t:0,vx:0,vy:0,a:1,ph:Math.random()*9,dead:false,state:'wander'};}
+function frogGo(k,src){if(k.dead||k.st==='leap'||k.st==='swim')return;const away=Math.sign(k.x-src.x)||k.face;k.face=away;
+  if(k.st==='sit'){k.st='leap';k.t=0;k.vx=away*rand(55,80);k.vy=-rand(60,80);}
+  else{k.st='swim';k.t=0;k.vx=away*rand(30,45);k.vy=rand(30,45);ripple(k.x,.6);}}
+function updateFrogs(dt){const at=FROG_AT[S.loc||'pond'];if(!at){G.frogs=null;return;}if(!G.frogs||G.frogKey!==frogKey())frogBuild();
+  const L=G.lure;
+  for(const k of G.frogs){if(k.dead)continue;k.ph+=dt;
+    if(k.st==='sit'||k.st==='float'){if(k.perch.pad)k.x=k.perch.pad.x+Math.sin(G.t*.4+k.perch.pad.a)*3;k.y=SURF;
+      let thr=null;if(L&&L.state==='water'){const d=Math.abs(L.x-k.x)+Math.max(0,L.y-SURF-10)*.5;if(d<(G.t-(L.landT||-9)<.6?55:L.moving?28:0))thr=L;}
+      if(!thr)for(const f of G.fish){if(f.L<20||f.state==='hunt'&&f.prey===k)continue;const d=Math.hypot(f.x-k.x,f.y-SURF)-f.L*.5;if(d<22&&(Math.hypot(f.vx||0,f.vy||0)>30||f.state==='hunt')){thr=f;break;}}
+      if(thr)frogGo(k,thr);
+      else if(Math.random()<dt*.03)k.face*=-1;}
+    else if(k.st==='leap'){k.t+=dt;k.vy+=dt*300;k.x+=k.vx*dt;k.y+=k.vy*dt;if(k.y>=SURF+2&&k.vy>0){ripple(k.x,.7);if(k.x>(G.cam||0)&&k.x<(G.cam||0)+W)try{SFX.plop(.3);}catch(e){}for(let i=0;i<4;i++)G.parts.push({k:'drop',x:k.x+rand(-3,3),y:SURF,vx:rand(-25,25),vy:rand(-60,-25),life:.4,r:1});k.st='swim';k.t=0;k.vy=40;k.vx*=.6;}}
+    else if(k.st==='swim'){// kick, glide, kick: down and away until it's out of sight in the weeds and mud
+      k.t+=dt;const kick=(k.t%0.7)<.25;k.vx+=(k.face*(kick?55:0)-k.vx*1.2)*dt;k.vy+=((kick?50:0)-k.vy*1.2)*dt+dt*8;k.x+=k.vx*dt;k.y+=k.vy*dt;
+      k.y=Math.min(k.y,bottomAt(k.x)-3);if(k.x<DOCKX+34||k.x>WX-20){k.face=-k.face;k.vx=-k.vx;}k.x=clamp(k.x,DOCKX+30,WX-20);if(k.t>1.4)k.a=Math.max(0,k.a-dt*.9);if(k.a<=0)k.dead=true;}}
+  if(G.frogs.some(k=>k.dead)){const n=G.frogs.filter(k=>k.dead).length;G.frogs=G.frogs.filter(k=>!k.dead);for(let i=0;i<n;i++)G.frogRespawn.push(rand(40,90));}
+  for(let i=G.frogRespawn.length-1;i>=0;i--){G.frogRespawn[i]-=dt;if(G.frogRespawn[i]<=0){G.frogRespawn.splice(i,1);const cx=(G.cam||0)+W/2,P=frogPerches().filter(p=>Math.abs(p.x-cx)>W*.7&&!G.frogs.some(o=>Math.abs(o.x-p.x)<20));if(P.length)G.frogs.push(frogNew(at,P[Math.floor(Math.random()*P.length)]));}}}
+// Side view, head to the right at face 1; units of the frog's body length.
+function drawFrog(c,k,D){const K=FROGK[k.kind],L=k.L,st=k.st;c.save();c.globalAlpha=k.a;c.translate(k.x,k.y);c.scale(k.face*L,L);c.lineCap='round';c.lineJoin='round';
+  const body=(ang,by)=>{c.save();c.translate(0,by);c.rotate(ang);
+      const g=c.createLinearGradient(0,-.22,0,.18);g.addColorStop(0,D(K.back));g.addColorStop(.55,D(K.head));g.addColorStop(1,D(K.belly));c.fillStyle=g;
+      c.beginPath();c.moveTo(.46,.02);c.quadraticCurveTo(.44,-.1,.3,-.15);c.quadraticCurveTo(.05,-.22,-.22,-.16);c.quadraticCurveTo(-.36,-.1,-.36,.02);c.quadraticCurveTo(-.3,.15,0,.16);c.quadraticCurveTo(.3,.16,.4,.1);c.quadraticCurveTo(.47,.07,.46,.02);c.fill();
+      c.fillStyle=D(K.spot,.55);for(const [x,y,r] of[[-.18,-.1,.045],[-.05,-.15,.035],[.08,-.13,.03],[-.26,-.02,.035],[-.1,-.04,.03]]){c.beginPath();c.ellipse(x,y,r*1.3,r,0,0,TAU);c.fill();}
+      c.fillStyle=D(K.throat,.8);c.beginPath();c.ellipse(.32,.08+(st==='sit'||st==='float'?Math.sin(k.ph*3)*.01:0),.1,.05+(st==='sit'||st==='float'?Math.max(0,Math.sin(k.ph*3))*.02:0),0,0,TAU);c.fill();
+      // eardrum, then the big eye up on top of the head
+      c.strokeStyle=D(K.spot,.7);c.lineWidth=.018;c.beginPath();c.arc(.17,-.06,.055,0,TAU);c.stroke();
+      c.fillStyle=D(K.head);c.beginPath();c.arc(.3,-.13,.075,0,TAU);c.fill();c.fillStyle=D(K.eye);c.beginPath();c.arc(.31,-.14,.055,0,TAU);c.fill();c.fillStyle=D('#0a0806');c.beginPath();c.ellipse(.315,-.14,.04,.022,0,0,TAU);c.fill();
+      c.strokeStyle=D(K.spot,.8);c.lineWidth=.012;c.beginPath();c.moveTo(.46,.03);c.quadraticCurveTo(.36,.06,.24,.03);c.stroke();c.restore();};
+  const leg=(pts,w)=>{c.strokeStyle=D(K.back);c.lineWidth=w;c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.stroke();
+    c.strokeStyle=D(K.spot,.4);c.lineWidth=w*.35;c.beginPath();c.moveTo(...pts[0]);c.lineTo(...pts[1]);c.stroke();};
+  const foot=(x,y,a)=>{c.fillStyle=D(K.back,.95);c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.lineTo(.16,-.05);c.lineTo(.17,.02);c.lineTo(.14,.06);c.closePath();c.fill();c.restore();};
+  if(st==='sit'){// crouched on the pad: hind leg folded along the side, front leg propping the chest up
+    leg([[-.28,-.1],[.02,-.02],[-.22,.0],[-.05,0]],.09);foot(-.05,0,0);body(-.22,-.17);leg([[.28,-.1],[.33,-.02],[.36,0]],.045);foot(.36,0,0);}
+  else if(st==='float'){// head and back out, body angled down, hind legs hanging and spread
+    leg([[-.25,.24],[-.45,.37],[-.3,.54],[-.45,.62]],.07);foot(-.45,.62,2.6);body(-.42,.16);leg([[.2,.24],[.28,.36],[.3,.42]],.04);}
+  else if(st==='leap'){leg([[-.3,.0],[-.55,.05],[-.75,.06]],.07);foot(-.75,.06,Math.PI);body(clamp(Math.atan2(k.vy,Math.abs(k.vx)),-.8,.9),0);leg([[.3,.05],[.45,.12]],.04);}
+  else{// swimming: stretched out, hind legs kicking back together and drawing up again
+    const kick=((k.t%0.7)/0.7),ext=kick<.35?kick/.35:1-(kick-.35)/.65,ang=clamp(Math.atan2(k.vy,Math.abs(k.vx)+1),-.3,.9);
+    c.save();c.rotate(ang);leg([[-.3,0],[-.38-.25*ext,.12-.1*ext],[-.5-.35*ext,.02]],.07);foot(-.5-.35*ext,.02,Math.PI-.3*ext);body(0,0);leg([[.28,.08],[.2,.18]],.035);c.restore();}
+  c.restore();}
+function drawFrogs(c,dk,vx0,vx1,wet){if(!G.frogs||!G.frogs.length||G.frogKey!==frogKey())return;const D=(col,a=1)=>rgbStr(mix(col,'#0a1418',dk*.75+.05),a);
+  for(const k of G.frogs){if(k.dead||k.x<vx0-20||k.x>vx1+20||(k.st==='float'||k.st==='swim')!==!!wet)continue;drawFrog(c,k,D);}}
 function drawLobster(c,x,y,h,D){const f=h<.3?1:-1,col=D('#3e4630');c.save();c.translate(x,y-2.2);c.scale(f*1.5,1.5);
   c.fillStyle=col;c.beginPath();c.ellipse(-1,0,3.2,1.25,0,0,TAU);c.fill();for(let i=0;i<4;i++){c.beginPath();c.ellipse(-4.6-i*1.4,.2+i*.1,.9,1-i*.08,0,0,TAU);c.fill();}
   c.beginPath();c.moveTo(-9.6,.4);c.lineTo(-11,-.8);c.lineTo(-11,1.6);c.closePath();c.fill();
@@ -3651,7 +3981,7 @@ function cast(){{const why=baitBanned(S.lure);if(why&&!kiteOn()){toast(why[0],wh
   SFX.cast(p,curSetup().fly?1:0);
 }
 function landLure(){
-  const L=G.lure;L.state='water';G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();toast('The liver flew off the hook','Soft bait. Cast a little gentler');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
+  const L=G.lure;L.state='water';L.landT=G.t;G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();toast('The liver flew off the hook','Soft bait. Cast a little gentler');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
   for(const f of G.fish){if(f.state==='wander'&&dist(f.x,f.y,L.x,L.y)<(f.sp.spooky?70:26)+(isBait()?(rig().type==='bobber'?12:['bank','egg'].includes(rigSinker())?8:0):0)&&Math.random()<(f.sp.spooky?.65:.3)*(1-.85*farZ(f.x))*(curSetup().fly?.35:1)&&!(S.lure==='popper'||S.lure==='frog')){flee(f,3);} }
 }
 function retrieve(){const L=G.lure;L.lift=false;L.bare=false;L.kite=false;L.vert=false;L.dropping=false;L.string=[];G.bob=null;if(L.fish&&L.fish.state!=='fight'){L.fish.state='wander';newWanderTarget(L.fish);}L.fish=null;L.state='ready';refreshControls();}
@@ -3777,7 +4107,7 @@ function rallySchool(f){if(!f.school)return;let n=0;for(const m of f.school.m){i
 // Different species give each other room; small fish keep clear of big predators; now and then an
 // active predator makes a run at a small fish (about 1 in 3 runs ends in a gulp, never with blood); and a big fish moving in on
 // the bait makes the small ones back off. Nothing gets eaten.
-const PREDATORS=new Set(['ulua','kaugiant','omilu','roi','spottedgar','alligatorgar','bluecat','laketrout','mackinaw','redfish','seatrout','flounder','mackerel','tarpon','cutthroat','bass','smallmouth','spotted','pickerel','pike','walleye','brown','trout','catfish','flathead','tigermuskie','bowfin','peacock','arowana','redtail','undercut','tigerfish','goliath','nileperch','africanpike','nembwe','vundu']);
+const PREDATORS=new Set(['ulua','kaugiant','omilu','roi','spottedgar','alligatorgar','bluecat','laketrout','mackinaw','redfish','seatrout','flounder','mackerel','tarpon','cutthroat','bass','smallmouth','spotted','whitebass','pickerel','pike','walleye','brown','trout','catfish','flathead','tigermuskie','bowfin','peacock','arowana','redtail','undercut','tigerfish','goliath','nileperch','africanpike','nembwe','vundu']);
 for(const id of ['chinook','kenaiking','coho','dolly'])PREDATORS.add(id);for(const id of ['chinook','kenaiking','sockeye','coho','pink','dolly'])COLDWATER.add(id);
 function isPred(sp){return PREDATORS.has(sp.id);}
 function preyOf(p,f){return f!==p&&!f.sp.turtle&&!p.sp.turtle&&!isPred(f.sp)&&f.L<p.L*.5&&f.state!=='fight';}
@@ -3805,10 +4135,19 @@ function fishSocial(dt){
     const big=fs.find(o=>o!==sm&&o.state==='follow'&&o.L>sm.L*1.7&&dist(o.x,o.y,L.x,L.y)<o.L+60);
     if(big){fleeFrom(sm,big,1.8);big.state='approach';L.fish=big;big.t2=0;refreshControls();}}
   // now and then an active predator chases a small fish
-  if(G.mode==='play'||G.mode==='menu')for(const p of fs){if(hunting>=2)break;if(p.state!=='wander'||!isPred(p.sp)||!isActive(p.sp)||p.alpha<.9||p.cool>0)continue;
+  // (fish that eat crayfish go after them along the bottom too)
+  if(G.mode==='play'||G.mode==='menu')for(const p of fs){if(hunting>=2)break;const fe=!!(G.frogs&&G.frogs.length&&FROG_EATERS.has(p.sp.id)),pe=isPred(p.sp),ce=!!(G.cray&&G.cray.length&&CRAY_EATERS.has(p.sp.id)),se=!!(G.sculp&&G.sculp.length&&SCULP_EATERS.has(p.sp.id));if(p.state!=='wander'||!(pe||ce||se||fe)||!isActive(p.sp)||p.alpha<.9||p.cool>0)continue;
     p.huntCD=(p.huntCD??rand(10,50))-dt;if(p.huntCD>0)continue;p.huntCD=rand(8,20);
-    const prey=fs.filter(q=>preyOf(p,q)&&q.alpha>.8&&calm(q.state)&&q!==L.fish&&dist(p.x,p.y,q.x,q.y)<140).sort((u,v)=>dist(p.x,p.y,u.x,u.y)-dist(p.x,p.y,v.x,v.y))[0];
+    const cands=pe?fs.filter(q=>preyOf(p,q)&&q.alpha>.8&&calm(q.state)&&q!==L.fish&&dist(p.x,p.y,q.x,q.y)<140):[];
+    if(pe&&G.mn)for(const sc of G.mn)if(sc.scared<=0&&dist(p.x,p.y,sc.x,sc.y)<150)for(const m of sc.m)if(m.L<p.L*.5&&dist(p.x,p.y,m.x,m.y)<140){cands.push(m);break;}
+    if(fe&&p.y-SURF<90&&Math.random()<.35)for(const k of G.frogs)if(!k.dead&&(k.st==='sit'||k.st==='float')&&k.L<p.L*.6&&dist(p.x,p.y,k.x,k.y)<110)cands.push(k);
+    if(se&&bottomAt(p.x)-p.y<90)for(const k of G.sculp)if(!k.dead&&k.st==='sit'&&k.L<p.L*.5&&dist(p.x,p.y,k.x,k.y)<110)cands.push(k);
+    if(ce&&bottomAt(p.x)-p.y<90)for(const k of G.cray)if(!k.dead&&(k.st==='walk'||k.st==='pick')&&k.L<p.L*.5&&dist(p.x,p.y,k.x,k.y)<120)cands.push(k);
+    const prey=cands.sort((u,v)=>dist(p.x,p.y,u.x,u.y)-dist(p.x,p.y,v.x,v.y))[0];
     if(!prey)continue;p.state='hunt';p.prey=prey;p.timer=rand(1.8,3);hunting++;
+    if(prey.cray)continue;   // it holds still until the fish is on it
+    if(prey.scul||prey.frog)continue;   // it sits tight, trusting its colour, until the fish is on it
+    if(prey.mn)continue;   // the school only breaks once the charge reaches it
     if(prey.school)for(const m of prey.school.m)if(m!==prey&&!m.dead&&calm(m.state)&&dist(m.x,m.y,p.x,p.y)<160)fleeFrom(m,p,rand(1.4,2.4));
     fleeFrom(prey,p,2.4);}
 }
@@ -3850,12 +4189,24 @@ function aimAt(f,L,gap){
   const a=clamp(Math.atan2(L.y-f.y,Math.abs(dx)+.001),-1.05,1.05);f.aim=a;
   const r=f.L*.5+gap;return[L.x-f.face*Math.cos(a)*r,L.y-Math.sin(a)*r];
 }
+function mulletRoom(x){return x>Math.max(DOCKX+30,LOC().shore==='pier'?100:0)&&x<WX-30&&bottomAt(x)-SURF>20;}   // somewhere clear to come down: open water, not the pier
 function updateFish(f,dt){
   const sp=f.sp,L=G.lure;
   f.wig+=dt*(f.hang&&f.breath!=null&&f.y<SURF+f.L*.22?.6:5+Math.hypot(f.vx,f.vy)*.09);if(f.state!=='leave'){if(f.fz==null)f.fz=1-f.alpha;f.fz=Math.max(0,f.fz-dt*.5);f.alpha=1-f.fz;}f.cool=Math.max(0,f.cool-dt);if(f.wise){if(f.wiseT==null)f.wiseT=wiseFor(f.sp);if((f.wiseT-=dt)<=0){f.wise=false;f.wiseT=null;}}
   if(f.state==='fight')return;
   if(f.bust){tunaBust(f,dt);return;}
   if(f.charge){tunaCharge(f,dt);return;}
+  // Mullet jump clear of the water, often two or three times in a row, and come down flat with a slap.
+  if((f.leap||f.leapNext)&&(f.state!=='wander'||L.fish===f||G.net)){f.leap=f.leapNext=null;f.pitch=0;}   // netted, hooked or after the bait: no more jumping
+  if(f.leap){const J=f.leap;J.t+=dt;const u=Math.min(1,J.t/J.T);f.face=Math.sign(J.dx)||f.face;f.x=J.x0+J.dx*u;f.y=lerp(J.y0??SURF+4,SURF+4,Math.min(1,u*3))-Math.sin(Math.PI*u)*J.h;f.pitch=-Math.cos(Math.PI*u)*.75*(J.flat&&u>.6?.3:1);
+    if(u>=1){ripple(f.x,.9);for(let i=0;i<6;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.4,f.L*.4),y:SURF,vx:rand(-35,35),vy:rand(-90,-30),life:.5,r:rand(1,1.8)});if(f.x>(G.cam||0)&&f.x<(G.cam||0)+W)try{SFX.plop(.45);}catch(e){}
+      f.pitch=0;f.y=SURF+6;const ndx=f.face*rand(20,40),nx=f.x+ndx;if(--J.n>0&&mulletRoom(nx)){J.t=0;J.T=rand(.55,.8);J.h=rand(12,24);J.x0=f.x;J.y0=SURF+6;J.dx=ndx;J.flat=Math.random()<.5;J.wait=rand(.3,.8);f.leap=null;f.leapNext=J;}else{f.leap=null;}f.vx=0;f.vy=0;}
+    return;}
+  if(f.leapNext){f.leapNext.wait-=dt;f.y=SURF+6;f.vx=f.vy=0;f.face=Math.sign(f.leapNext.dx)||f.face;if(f.leapNext.wait<=0){f.leap=f.leapNext;f.leapNext=null;ripple(f.x,.5);}return;}
+  // mullet cruise up to the top now and then, and that's where they jump from
+  if(sp.id==='mullet'&&f.state==='wander'&&!f.leap&&L.fish!==f&&isActive(sp)&&f.y>SURF+20&&Math.random()<dt*.05){f.ty=SURF+rand(6,12);f.timer=Math.max(f.timer||0,rand(4,8));}
+  if(sp.id==='mullet'&&f.state==='wander'&&!f.leap&&!f.leapNext&&L.fish!==f&&!G.net&&f.y<SURF+16&&f.alpha>.9&&Math.random()<dt*.25){const dx=f.face*rand(25,45),nx=f.x+dx;
+    if(mulletRoom(nx)&&mulletRoom(f.x)){f.leap={t:0,T:rand(.6,.85),h:rand(14,28),x0:f.x,y0:f.y,dx,n:1+Math.floor(Math.random()*3),flat:Math.random()<.5};ripple(f.x,.6);for(let i=0;i<3;i++)G.parts.push({k:'drop',x:f.x,y:SURF,vx:rand(-20,20),vy:rand(-70,-30),life:.4,r:1});}}
   if(sp.turtle)turtleMove(f,dt);
   let tx=f.tx,ty=f.ty,spd=sp.speed*(f.breath!=null?(f.hang&&f.y<SURF+f.L*.22?.04:.7):f.crawl?(fishFloor(f,.45)-f.y<10?.22:.6):.32);
   const engaged=L.fish===f&&L.state==='water';
@@ -3913,7 +4264,11 @@ function updateFish(f,dt){
       if(dist(f.x,f.y,pr.x,pr.y)<f.L*.45+pr.L*.3){// the lunge: a swirl, then either a clean gulp or a near miss
         if(f.y<SURF+40){ripple(f.x,.7);for(let i=0;i<4;i++)G.parts.push({k:'drop',x:f.x+rand(-5,5),y:SURF,vx:rand(-30,30),vy:rand(-70,-30),life:.5,r:1.2});}
         else for(let i=0;i<5;i++)G.parts.push({k:'bub',x:f.x+f.face*f.L*.4,y:f.y,vy:-24,life:1.2,r:1+Math.random()*1.5});
-        if(Math.random()<.3&&pr!==G.lure.fish){pr.dead=true;if(pr.school)for(const m of pr.school.m)if(m!==pr&&!m.dead&&m.state!=='fight')fleeFrom(m,f,2.5);endHunt(f);f.huntCD=rand(90,160);f.cool=Math.max(f.cool,20);}
+        if(pr.mn){mnScatter(pr.sch,f);if(Math.random()<.4)pr.dead=true;endHunt(f);if(pr.dead){f.huntCD=rand(60,120);}}
+        else if(pr.frog){ripple(pr.x,1.2);for(let i=0;i<10;i++)G.parts.push({k:'drop',x:pr.x+rand(-6,6),y:SURF,vx:rand(-50,50),vy:rand(-110,-40),life:.6,r:rand(1,2)});if(Math.random()<.5)pr.dead=true;else frogGo(pr,f);endHunt(f);if(pr.dead)f.huntCD=rand(120,200);}
+        else if(pr.scul){if(Math.random()<.35)pr.dead=true;else scDart(pr,Math.sign(pr.x-f.x)||1,true);endHunt(f);if(pr.dead)f.huntCD=rand(90,160);G.parts.push({k:'mud',x:pr.x,y:bottomAt(pr.x)-1,r:1.4,life:.9});}
+        else if(pr.cray){if(Math.random()<.35)pr.dead=true;else crayFlee(pr,f);endHunt(f);if(pr.dead){f.huntCD=rand(90,160);f.cool=Math.max(f.cool,20);}for(let i=0;i<4;i++)G.parts.push({k:'mud',x:pr.x+rand(-4,4),y:bottomAt(pr.x)-1,vx:rand(-16,16),vy:rand(-18,-5),life:rand(.7,1.1),r:rand(.8,1.6)});}
+        else if(Math.random()<.3&&pr!==G.lure.fish){pr.dead=true;if(pr.school)for(const m of pr.school.m)if(m!==pr&&!m.dead&&m.state!=='fight')fleeFrom(m,f,2.5);endHunt(f);f.huntCD=rand(90,160);f.cool=Math.max(f.cool,20);}
         else{fleeFrom(pr,f,2.2);endHunt(f);}}
       break;}
     case'guard':{const bd=f.bed;if(!bd||!(G.beds||[]).includes(bd)){f.bed=null;f.state='wander';newWanderTarget(f);break;}
@@ -4331,9 +4686,9 @@ function render(){
   c.lineCap='round';
   // weeds: about a third of the taller clumps stand in front of the fish, so fish slip behind them
   const drawWeed=w=>{if(!w.pk)return;const Zw=sea(),H=w.pH;if(w.shake>0)w.shake=Math.max(0,w.shake-1/60*1.5);const sw=Math.sin(G.t*1.2+w.ph)*(4+H*.06)-(LOC().current?H*.25:0)+(w.shake||0)*Math.sin(G.t*13)*H*.08;
-    // on the pier's sloping sand a clump sits at the deepest point under it, so no blades hang in the water; the sand,
+    // on sloping bottom a clump sits at the deepest point under it, so no blades hang in the water; the bottom,
     // drawn over the plants, buries the uphill side a little
-    if(w.pb==null)w.pb=LOC().salt?Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*H*.36))):bottomAt(w.x);
+    if(w.pb==null)w.pb=Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*Math.max(H*.36,6))));   // the deepest point under the clump, so on a slope none of its base hangs in the water
     drawPlant(c,w.pk,H,w.pseed,w.x,w.pb+3,sw,{flip:w.pflip,extra:w.pred,sy:Zw.weed,brown:(1-Zw.weed)*.8,dk:dk*.9});};
   const isFront=w=>w.front??(w.front=Math.random()<.32&&w.blades.some(bl=>bl.h>28));
   for(const w of weeds){if(w.x<vx0||w.x>vx1||isFront(w))continue;drawWeed(w);}
@@ -4361,6 +4716,7 @@ function render(){
   if(LOC().ocean){drawBaitClouds(c,dk);drawJellies(c,dk,vx0,vx1);drawBig(c,dk,vx0,vx1);} // bait schools, jellies and passing seals and whales behind the fish you can catch
   if(cboulders.length)drawBoulders(c,dk,vx0,vx1);
   if(LOC().kau)drawKauLife(c,dk,vx0,vx1);
+  drawMinnows(c,dk,vx0,vx1);drawFrogs(c,dk,vx0,vx1,true);
   for(const f of G.fish)if(!back.includes(f))dF(f);
   for(const w of weeds){if(w.x<vx0||w.x>vx1||!w.front)continue;drawWeed(w);}
   drawSpecks(c,dk,vx0,vx1);
@@ -4372,6 +4728,7 @@ function render(){
   if(LOC().ocean){drawSeaFloor(c,dk,vx0,vx1);drawSeaGear(c,dk,vx0,vx1,false);drawChum(c,dk);}
   drawRockWater(c,dk,vx0,vx1);
   drawBeds(c,dk,vx0,vx1);
+  drawCrays(c,dk,vx0,vx1);drawSculpins(c,dk,vx0,vx1);
   if(LOC().riffles)drawRiffles(c,dk,vx0,vx1,48);if(LOC().flow)drawRiffles(c,dk,vx0,vx1,9999);if(LOC().undercut)drawUndercut(c,dk);
   // depth haze
   g=c.createLinearGradient(0,SURF,0,GROUND);g.addColorStop(0,'rgba(10,40,45,0)');g.addColorStop(1,`rgba(4,16,22,${fog?.45:.3})`);c.fillStyle=g;c.fillRect(cam-10,SURF,W+20,H+(G.camY||0)-SURF);
@@ -4385,6 +4742,7 @@ function render(){
     if(uc)c.restore();}
   if(knees.length)drawKnees(c,dk,vx0,vx1);
   drawPads(c,dk,vx0,vx1);
+  drawFrogs(c,dk,vx0,vx1);
   drawCritters(c,dk,vx0,vx1);
   // dock
   drawDock(c,dk);
@@ -9067,7 +9425,7 @@ function drawEel(c,sp,L,wig,alpha,sil,col,belly){
 }
 
 // ---------- wildlife you can't catch: an alligator cruising the bayou, dolphins and moon jellies off the pier, fireflies over the swamp ----------
-function updateCritters(dt){const Lc=LOC();if(G.mode!=='play'&&G.mode!=='menu')return;
+function updateCritters(dt){const Lc=LOC();if(G.mode!=='play'&&G.mode!=='menu')return;updateCray(dt);updateMinnows(dt);updateSculpins(dt);updateFrogs(dt);
   if(Lc.cypress){const A=G.gator;if(A){A.t+=dt;if(A.t<A.life){A.x+=A.dir*A.v*dt;if(A.x<DOCKX+110||A.x>WX-40)A.dir*=-1;A.sub=Math.max(0,A.sub-dt*.5);}else{A.sub+=dt*.35;if(A.sub>=1.2){G.gator=null;G.gatorT=rand(40,110);}}}
     else{G.gatorT=(G.gatorT??rand(8,25))-dt;if(G.gatorT<=0){const x=rand(DOCKX+160,WX-80);G.gator={x,dir:Math.random()<.5?-1:1,v:rand(3,6),t:0,life:rand(30,70),sub:1};}}}else G.gator=null;
   if(Lc.salt){const D=G.dolph;if(D){D.t+=dt;D.x+=D.dir*16*dt;if(D.t>D.n*3.2+1.5)G.dolph=null;}else{G.dolphT=(G.dolphT??rand(10,30))-dt;if(G.dolphT<=0){G.dolphT=rand(45,100);const dir=Math.random()<.5?-1:1;G.dolph={x:dir>0?rand(TW*.5,TW):rand(TW*1.1,WX-80),dir,t:0,n:2+Math.floor(Math.random()*3),pod:Math.random()<.6?2:1};}}
@@ -9245,7 +9603,7 @@ function updateCamY(dt){let ty=0;if(G.mode==='play'){const L=G.lure,yy=G.fight?G
 function camMin(){return LOC().ocean?-Math.round(Math.min(90,W*.22)):0;}
 function updateCam(dt){updateCamY(dt);if(G.pan!=null){if(!canPan())G.pan=null;else{if(!panS){G.panHold=(G.panHold??3)-dt;if(G.panHold<=0){G.pan=null;G.slowBack=true;}}if(G.pan!=null){G.cam=G.pan;return;}}}const L=G.lure;let t=0;if(G.mode==='play'){const fx=G.fight?G.fight.f.x:(L.state==='water'||L.state==='flying')?L.x:0;// At sea the water has no far edge, so the view follows a hooked fish however far it runs.
     t=clamp(fx-W*.62,camMin(),G.sea&&G.fight?1e6:WX-W);}else t=camMin();const rate=G.slowBack&&!G.fight&&L.state==='ready'?1.1:3;G.cam=(G.cam||0)+(t-(G.cam||0))*Math.min(1,dt*rate);if(Math.abs(t-G.cam)<2||L.state!=='ready')G.slowBack=false;}
-function demoUpdate(dt){fishSocial(dt);for(const f of G.fish)updateFish(f,dt);G.fish=G.fish.filter(f=>!f.dead);G.spawnT-=dt;if(G.spawnT<=0){spawnTick(false);G.spawnT=8;}}
+function demoUpdate(dt){try{updateCray(dt);updateMinnows(dt);updateSculpins(dt);updateFrogs(dt);}catch(e){}fishSocial(dt);for(const f of G.fish)updateFish(f,dt);G.fish=G.fish.filter(f=>!f.dead);G.spawnT-=dt;if(G.spawnT<=0){spawnTick(false);G.spawnT=8;}}
 let last=performance.now();
 // Frame pacing. Full speed (every screen refresh) whenever something needs it: casting, a fish coming to the bait or
 // fighting, reeling, a thrown net, and for a moment after a touch on the fishing scene (touches on menus don't count). Otherwise the scene is redrawn less often, which
@@ -13926,6 +14284,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.43", "Life in the water", ["Crayfish crawl the bottom at the pond, creek, lake, river and bayou, and tail-flip away when something comes at them","Minnow schools in the pond, lake and creek, and young shad at the river and bayou; bass and white bass charge into them","Sculpins sit on the stones at Willow Creek and the Kenai and dart from rock to rock","Bullfrogs on the pond's lily pads and pig frogs in the bayou duckweed, and now and then a bass blows up on one","Glass minnows around the pier pilings, and mullet jumping","Fixed a plant at Big Rock Lake whose roots showed on the slope"]],
   ["v1.42", "Spotted bass", ["New fish at Iron Ferry River: the spotted bass, which bores for the bottom late in the fight","Smallmouth fight harder now, with more runs and jumps","Tournament lures now come in a size your rod can cast, and baits come rigged with a sinker"]],
   ["v1.41", "Tournament page fix", ["Fixed the tournament page drawing only partly on iPhones the first time after an update"]],
   ["v1.40", "Livelier fights", ["The rod tip kicks with head shakes and the drag screams as a fish takes line","Line throws spray where it cuts the water on a run","Fish flash their bellies as they roll, and a beaten fish lies over near the dock","Bass, pike and pickerel can bury themselves in the weeds; keep pressure on to pull them out","Catfish and carp can sulk on the bottom, thumping their heads","A short slow-motion at the top of a jump","Updates wait until nothing is open, so they no longer interrupt the tournament page"]],
@@ -14083,6 +14442,7 @@ function updateNet(dt){
   if(N.ph==='fly'){if(N.t>=N.T){N.ph='sink';N.t=0;splash(N.cx,.8);for(let i=-2;i<=2;i++)ripple(N.cx+i*N.R*.45,.5);
       // fish under the falling net bolt; the quick ones and the ones near the edge mostly get out
       const floor=netFloor(N);N.pen=[];
+      for(const sc of G.mn||[])if(Math.abs(sc.x-N.cx)<N.R*1.4&&sc.y<floor+4){N.tiny=(N.tiny||0)+sc.m.length;mnScatter(sc,{x:N.cx,y:SURF});}
       for(const f of G.fish){if(f.dead||f.sp.turtle||f.state==='fight'||G.lure.fish===f)continue;const dx=Math.abs(f.x-N.cx);if(dx>N.R*1.6||f.y>floor+4)continue;
         const inside=dx<N.R&&!f.sp.legend&&f.len<=50;f.netEsc=!NET_OK.has(f.sp.id);f.escaped=false;const p=inside?clamp(.04+f.sp.speed/1000+Math.pow(dx/N.R,2)*.45,.04,.6):1;
         if(Math.random()<p){flee(f,6);f.tx=clamp(N.cx+Math.sign(f.x-N.cx||1)*(N.R*2+40),fxMin(),WX-10);}else N.pen.push(f);}}
@@ -14123,7 +14483,7 @@ function finishNet(){const N=G.net;G.net=null;refreshControls();if(!N)return;con
     else if(LIVE_OK.has(sp.id)){const n=cutStrips(SHAPES[sp.shape].k*Math.pow(g.len,3)),k=addCut(sp.id,n);if(k){cut++;strips+=k;}else back++;if(k<n)noRoom=true;}
     else back++;}
   syncOwnBait(true);S.stats.caught+=N.got.length;if(N.got.length)gainXP(N.got.length);save();updateHUD(true);
-  if(!N.got.length){toast('Empty net','Throw it over a school of baitfish',4000);return;}
+  if(!N.got.length){if(N.tiny)toast('Empty net','Those little minnows slip right through a cast net’s mesh',4000);else toast('Empty net','Throw it over a school of baitfish',4000);return;}
   const kinds=Object.entries(names),title=kinds.length===1?`Netted ${kinds[0][1]} ${kinds[0][0].toLowerCase()}`:`Netted ${N.got.length} fish`;
   const bits=[];if(live)bits.push(`${live} in the bucket`);if(cut)bits.push(`${strips} strips of cut bait`);if(back)bits.push(`${back} let go`);
   const why=full?'Bucket full':noRoom?(gearOn('cooler')?'Cooler full':'Bag full'):back&&!gearOn('bucket')&&N.got.some(g=>LIVE_OK.has(g.sp.id))?'No bait bucket':'';if(why)bits.push(why);
