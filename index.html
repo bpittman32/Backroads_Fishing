@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.44a';
+const VERSION='v1.45a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -5040,7 +5040,7 @@ function drawBackdrop(c,cam,dk,fog,rain,h){
   });
   if(jg||(!Z.jungle&&Z.leaf<.97&&trees.some(t=>!t.con&&t.cyp===undefined))||(Z.snow>.02&&!Z.jungle&&Z.leaf<.3))c.lineCap='round';
   const dropT=Z.leafDrop>.02?trees.filter(t=>!t.con&&t.cyp===undefined&&!(jg&&t.t<.35)):[];
-  if(dropT.length){for(let i=0;i<22;i++){const tt=(G.t*.12+i*.137)%1,t=dropT[(i*7+Math.floor(G.t*.12+i*.137))%dropT.length],cy=SURF-10-t.h*.5,y0=cy+(hs(i,3)-.6)*t.h*.5,x=t.x+(hs(i,5)-.5)*t.w*1.4+Math.sin(G.t*.8+i)*4+tt*10,y=y0+tt*(SURF-4-y0);c.save();c.translate(x,y);c.rotate(G.t*2+i);c.fillStyle=rgbStr(mx(FALLC[i%FALLC.length],'#0a0806',dk*.8),Z.leafDrop*fa);c.beginPath();c.ellipse(0,0,1.8,.9,0,0,TAU);c.fill();c.restore();}}
+  if(dropT.length){for(let i=0;i<22;i++){const gt=Math.max(0,G.t||0),tt=(gt*.12+i*.137)%1,t=dropT[(i*7+Math.floor(gt*.12+i*.137))%dropT.length];if(!t)continue;const cy=SURF-10-t.h*.5,y0=cy+(hs(i,3)-.6)*t.h*.5,x=t.x+(hs(i,5)-.5)*t.w*1.4+Math.sin(G.t*.8+i)*4+tt*10,y=y0+tt*(SURF-4-y0);c.save();c.translate(x,y);c.rotate(G.t*2+i);c.fillStyle=rgbStr(mx(FALLC[i%FALLC.length],'#0a0806',dk*.8),Z.leafDrop*fa);c.beginPath();c.ellipse(0,0,1.8,.9,0,0,TAU);c.fill();c.restore();}}
   for(const m of nearMarks)drawFarMark(c,m,dk,fog,Z);
   drawFireweed(c,dk);drawBankTurkey(c,dk);
   drawReeds(c,dk);
@@ -9723,7 +9723,7 @@ function frameGap(now){const scr=currentScreen();if(scr!==lastScr){lastScr=scr;s
   const L=G.lure;if(G.fight||G.charging||G.fc||G.net||G.input.reel||L.state==='flying'||L.state==='hooked')return full;
   if(G.fish.some(f=>f.state==='approach'||f.state==='follow'||f.state==='nibble'||f.state==='bite'))return full;
   return 33.3;}
-function frame(now){audioIdle();{const dt=Math.min(.1,(now-(frame.at||now))/1000);frame.at=now;try{ambTick(dt);reelWhirIdle();dragIdle();}catch(e){}}const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  let dt=Math.min(.05,(now-last)/1000);last=now;{const F=G.fight;if(F&&F.phase==='air'&&G.mode==='play'){const u=F.airT/F.airDur;dt*=1-.45*Math.sin(Math.PI*clamp((u-.2)/.6,0,1));}}G.t+=dt;
+function frame(now){audioIdle();{const dt=Math.min(.1,(now-(frame.at||now))/1000);frame.at=now;try{ambTick(dt);reelWhirIdle();dragIdle();}catch(e){}}const gap=frameGap(now);if(gap&&now-lastDraw<gap-4){requestAnimationFrame(frame);return;}lastDraw=now;REAL.frameReset();  let dt=clamp((now-last)/1000,0,.05);last=now;{const F=G.fight;if(F&&F.phase==='air'&&G.mode==='play'){const u=F.airT/F.airDur;dt*=1-.45*Math.sin(Math.PI*clamp((u-.2)/.6,0,1));}}G.t+=dt;
   if(G.mode==='play'&&!G.paused)update(dt);else if(G.mode==='menu')demoUpdate(dt);
   updateAmbient(dt);updateCam(dt);uiFade(now);render();REAL.frameEnd();requestAnimationFrame(frame);
 }
@@ -14384,6 +14384,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.45", "Bug fix", ["Fixed a rare error when the game opened during leaf fall"]],
   ["v1.44", "Trees", ["Leafy trees redrawn: rounder, lumpier crowns, with mixed colors in the fall","Bare trees have real branching, with oaks, maples and the odd white birch","New spruce, fir and white pine along the shore, with snow that sits on the branches","Fall leaves drop from the trees instead of out of the sky"]],
   ["v1.43", "Life in the water", ["Crayfish crawl the bottom at the pond, creek, lake, river and bayou, and tail-flip away when something comes at them","Minnow schools in the pond, lake and creek, and young shad at the river and bayou; bass and white bass charge into them","Sculpins sit on the stones at Willow Creek and the Kenai and dart from rock to rock","Bullfrogs on the pond's lily pads and pig frogs in the bayou duckweed, and now and then a bass blows up on one","Glass minnows around the pier pilings, and mullet jumping","Fixed a plant at Big Rock Lake whose roots showed on the slope"]],
   ["v1.42", "Spotted bass", ["New fish at Iron Ferry River: the spotted bass, which bores for the bottom late in the fight","Smallmouth fight harder now, with more runs and jumps","Tournament lures now come in a size your rod can cast, and baits come rigged with a sinker"]],
