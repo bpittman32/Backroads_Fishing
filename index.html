@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.45a';
+const VERSION='v1.46a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -11058,16 +11058,30 @@ function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=Date.now()){t
 // Starts with the events after Boyoma Tigerfish, so that one runs the week out under the rules it began with.
 const TOUR_SEED_FROM=Date.parse('2026-11-30T00:00:00Z'),TOUR_BLOCK=30*60e3;
 function seededRandom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+// From the events starting Dec 21 2026 on (after Ultralight Largemouth, so that one finishes under the rules it began
+// with): every stock holds at least a small group of the target fish somewhere in the water, so no visit is a blank;
+// and a fish you land stays caught for the rest of that half hour, even if you leave and come back.
+const TOUR_STOCK2=Date.parse('2026-12-21T14:00:00Z');
+function tourTakenKey(T){return'tt|'+T.ev.tid+'|'+Math.floor(Date.now()/TOUR_BLOCK);}
+function tourTaken(T){try{const o=JSON.parse(localStorage.getItem('mossback-tour-taken')||'{}');return o[tourTakenKey(T)]||[];}catch(e){return[];}}
+function tourTake(T,id){if(id==null)return;try{const k=tourTakenKey(T),o=JSON.parse(localStorage.getItem('mossback-tour-taken')||'{}');for(const key of Object.keys(o))if(key!==k)delete o[key];(o[k]=o[k]||[]).push(id);localStorage.setItem('mossback-tour-taken',JSON.stringify(o));}catch(e){}}
 function tourStock(){const T=G.tour;if(!T||Date.parse(T.ev.starts)<TOUR_SEED_FROM){repopulate();return;}
   const seed=Math.floor(tourHash(T.ev.tid+'|'+sbPid()+'|'+Math.floor(Date.now()/TOUR_BLOCK))*4294967296),mr=Math.random;Math.random=seededRandom(seed);
-  try{repopulate();}finally{Math.random=mr;}}
+  const v2=Date.parse(T.ev.starts)>=TOUR_STOCK2;
+  try{repopulate();
+    if(v2){const sp=SPMAP[T.ev.species],have=G.fish.filter(f=>f.sp===sp).length,need=2+Math.floor(Math.random()*2);
+      if(sp&&have<need){let x=rand(DOCKX+60,WX-30);if(sp.home==='far')x=rand(WX-170,WX-50);if(sp.home==='pier')x=rand(DOCKX+40,DOCKX+150);x=deepX(sp,x);
+        for(let k=have;k<need;k++){const f=makeFish(sp,clamp(x+rand(-30,30),DOCKX+40,WX-20));G.fish.push(f);}}
+      G.fish.forEach((f,i)=>f.tsid=i);}}
+  finally{Math.random=mr;}
+  if(v2){const gone=new Set(tourTaken(T));G.fish=G.fish.filter(f=>!gone.has(f.tsid));}}
 function tourReset(){if(G.fight){G.fight.f.state='wander';endFight();}G.fish=[];G.parts=[];G.ripples=[];G.bubble=null;G.lure.state='ready';G.lure.fish=null;G.lure.bare=false;G.net=null;G.cam=0;G.pan=null;G.schoolHint=null;G.dry=0;G.pending=null;G.hatch=null;ROPE.pts=null;
   if(LOC().ocean)G.seaX=seaStart();resize();if(G.tour)tourStock();else repopulate();for(const f of G.fish){f.alpha=1;f.fz=0;}}
 function tourLeave(){const T=G.tour;if(!T)return;ev('tour',{act:'leave',tid:T.ev.tid,min:+((Date.now()-(T.t0||Date.now()))/6e4).toFixed(1)});const sq=S.sessQ||[];G.tour=null;G.tcatch=null;S=JSON.parse(T.bak);for(const b of sq)queueSession(b);S.dev=!!window.DEV_BUILD;S.tRun=new Date().toDateString()+'|'+T.ev.tid;
   document.body.classList.remove('tour');tourReset();save();
   G.mode='menu';G.paused=false;G.stack=[];inGameUI(false);show('menu');renderMenu();updateHUD(true);refreshControls();}
 
-function tourLand(){const F=G.fight,f=F.f,sp=f.sp,T=G.tour;f.dead=true;splash(DOCKX+20,1);
+function tourLand(){const F=G.fight,f=F.f,sp=f.sp,T=G.tour;f.dead=true;splash(DOCKX+20,1);if(f.tsid!=null&&Date.parse(T.ev.starts)>=TOUR_STOCK2)tourTake(T,f.tsid);
   const kg=SHAPES[sp.shape].k*Math.pow(f.len,3),hit=sp.id===T.ev.species;endFight();SFX.fanfare();vib([60,40,60,40,120]);
   const c={sp,len:f.len,kg,hit,state:!hit?'off':S.dev?'dev':'send'};G.tcatch=c;ev('tcatch',fishEv(f,{hit:hit?1:0,fs:Math.round(F.t||0)}));
   if(c.state==='send'){const q={tid:T.ev.tid,sp:sp.id,len:+f.len.toFixed(2),lb:+(kg*2.2046).toFixed(3)};if(!T.q||q.len>T.q.len)T.q=q;try{localStorage.setItem(TOUR_Q,JSON.stringify(T.q));}catch(e){}tourSend(c);}
@@ -14384,6 +14398,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.46", "Tournament water", ["Starting with Iron Ferry Catfish, every visit has some of the target fish in the water","A fish you land in a tournament stays caught if you leave and come back"]],
   ["v1.45", "Bug fix", ["Fixed a rare error when the game opened during leaf fall"]],
   ["v1.44", "Trees", ["Leafy trees redrawn: rounder, lumpier crowns, with mixed colors in the fall","Bare trees have real branching, with oaks, maples and the odd white birch","New spruce, fir and white pine along the shore, with snow that sits on the branches","Fall leaves drop from the trees instead of out of the sky"]],
   ["v1.43", "Life in the water", ["Crayfish crawl the bottom at the pond, creek, lake, river and bayou, and tail-flip away when something comes at them","Minnow schools in the pond, lake and creek, and young shad at the river and bayou; bass and white bass charge into them","Sculpins sit on the stones at Willow Creek and the Kenai and dart from rock to rock","Bullfrogs on the pond's lily pads and pig frogs in the bayou duckweed, and now and then a bass blows up on one","Glass minnows around the pier pilings, and mullet jumping","Fixed a plant at Big Rock Lake whose roots showed on the slope"]],
