@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.46a';
+const VERSION='v1.47a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1764,7 +1764,7 @@ const SPECIES=[
   {id:'crappie',locs:['pond','lake'],name:'Black Crappie',times:['dawn','dusk','night'],peak:['dawn'],off:.85,weather:['clear','rain','fog'],band:[.3,.7],lures:['minnow','cricket','worm','jig','spinner','nymph','bugger'],likes:'still',power:.3,speed:45,end:.8,bite:.6,rar:6,len:[15,38],price:18,shape:'crappie',col:'#9aa392',belly:'#e3e8d6',mark:'speckle',school:[4,7],nibbles:[1,2],paper:true,hint:'Schools around cover, best early in the morning. Paper-thin mouth: keep the tension light or the hook tears out.'},
   {id:'bass',locs:['pond','bayou'],name:'Largemouth Bass',times:['dawn','day','dusk','night'],peak:['dawn','dusk'],off:.55,weather:['clear','rain','fog'],band:[0,.6],lures:['minnow','worm','popper','spinner','jig','frog','crank','mouse','popbug','bugger'],likes:'twitch',power:.55,speed:70,end:1.1,bite:.5,rar:6,len:[25,62],price:32,shape:'bass',col:'#5f7f3b',belly:'#d9dca0',mark:'lateral',school:[1,3],nibbles:[1,2],jumps:.45,rises:true,hint:'Cruises the edges of cover alone or in small groups, hunting hardest at dawn and dusk. Jumps when hooked.'},
   {id:'trout',locs:['pond','kenai'],name:'Rainbow Trout',times:['dawn','day','dusk'],peak:['dawn','dusk'],off:.7,weather:['clear','rain','fog'],band:[.3,.75],lures:['ghost','worm','corn','cricket','minnow','spinner','fly','spoon','dryfly','nymph','bugger'],likes:'move',power:.5,speed:85,end:1,bite:.42,rar:5,len:[25,55],price:36,shape:'long',col:'#9fb3b0',belly:'#f0e6e0',mark:'rainbow',wary:true,nibbles:[1,2],jumps:.5,rises:true,hint:'Stocked fish that hold in cool, deeper water and rise at dawn and dusk. Wary of thick line. Jumps and runs.'},
-  {id:'catfish',locs:['pond','river'],name:'Channel Catfish',times:['dusk','night'],peak:['night'],off:.8,weather:['clear','rain','fog'],band:[.6,1],lures:['liver','minnow','dough','worm','jig'],likes:'still',power:.65,speed:45,end:1.5,bite:.9,rar:6,len:[35,82],price:42,shape:'cat',col:'#6b6a62',belly:'#cfc9b4',mark:'spots',scent:true,deep:true,nibbles:[1,3],hint:'Hunts by smell along the bottom from dusk on. A still worm works even when the water is pitch black. Fights deep.'},
+  {id:'catfish',locs:['pond','river'],name:'Channel Catfish',times:['dusk','night'],peak:['night'],off:.8,weather:['clear','rain','fog'],band:[.6,1],lures:['liver','minnow','dough','worm','jig'],likes:'still',power:.72,speed:60,end:1.5,runs:.8,bulldog:true,rolls:.35,seeYou:.62,bite:.9,rar:6,len:[35,82],price:42,shape:'cat',col:'#6b6a62',belly:'#cfc9b4',mark:'spots',scent:true,deep:true,nibbles:[1,3],hint:'Hunts by smell along the bottom from dusk on. A still worm works even when the water is pitch black. Bulldogs deep before it runs, and rolls on the line.'},
   {id:'pickerel',name:'Chain Pickerel',times:['dawn','day','dusk'],peak:['day'],off:.7,weather:['clear','rain','fog'],band:[.05,.5],lures:['ghost','minnow','spinner','popper','frog','crank','spoon','bugger'],likes:'move',power:.6,speed:105,end:1,bite:.4,rar:3.5,len:[35,66],price:50,shape:'pike',col:'#5d7a3a',belly:'#e6e2b0',mark:'chain',ambush:true,lie:.5,nibbles:[1,1],jumps:.3,hint:'Waits in the weeds and darts out at fast-moving lures. A daylight hunter.'},
   {id:'carp',locs:['pond','river'],name:'Common Carp',times:['dawn','day','dusk'],peak:['dawn','dusk'],off:.7,weather:['clear','rain','fog'],band:[.65,1],lures:['dough','corn','worm','nymph'],likes:'still',power:.72,speed:40,end:2,bite:.7,rar:4,len:[45,95],price:55,shape:'carp',col:'#9a7a3a',belly:'#e6cf8f',mark:'scales',wary:true,spooky:true,mud:true,school:[2,4],nibbles:[2,4],runs:1.6,hint:'Grubs the bottom in small groups and leaves clouds of mud. Spooky: cast past them, let a worm sit, and hold on for long runs.'},
   {id:'brownbull',name:'Brown Bullhead',times:['dusk','night'],peak:['night'],off:.85,weather:['clear','rain','fog'],band:[.6,1],lures:['liver','corn','worm','jig'],likes:'still',power:.38,speed:40,end:1.1,bite:.85,rar:7,len:[18,38],price:16,shape:'bullhead',col:'#6a5338',belly:'#e3d6a8',mark:'mottle',scent:true,deep:true,nibbles:[2,3],hint:'Noses along soft, weedy bottoms by smell after dark. A still worm on the bottom is all it takes.'},
@@ -2615,8 +2615,8 @@ function drawCrab(c,x,y,kind,o,D){const K=CRAB[kind],W=K.w,bh=W*.36,legH=W*.3,cy
 // those into branches and twigs, with the fine twigs reading as a grey-brown haze around the crown. Three builds,
 // fixed per tree: spreading oaks with low, crooked, wide limbs; upright maples with an oval crown of climbing
 // branches; and the odd white birch, slim, with dark marks on the bark and drooping twig tips.
-function bareTree(c,t,b,trunk,a,dk,snow,noHaze){if(a<=.01&&!snow)return null;const segs=[];let si=0;const sd=Math.round(t.x*97)%9973+7,r=()=>hs(sd,++si*.731),kind=t.t<.35?'oak':t.t<.86?'maple':'birch',H=t.h,Wd=t.w;
-  const bark=kind==='birch'?rgbStr(mix('#d8d4c8','#0b0a08',dk*.85),a):rgbStr(trunk,a),twig=rgbStr(mix(kind==='birch'?'#5a4a3e':'#4a3c30','#0a0806',dk*.85),a);
+function bareTree(c,t,b,trunk,a,dk,snow,noHaze){if(a<=.01&&!snow)return null;const segs=[];let si=0;const sd=Math.round(t.x*97)%9973+7,r=()=>hs(sd,++si*.731),kind=t.kind==='cottonwood'||t.kind==='sycamore'?'oak':t.t<.35?'oak':t.t<.86?'maple':'birch',pale=t.kind==='sycamore',H=t.h,Wd=t.w;
+  const bark=kind==='birch'?rgbStr(mix('#d8d4c8','#0b0a08',dk*.85),a):pale?rgbStr(mix('#cfc8b6','#0b0a08',dk*.85),a):rgbStr(trunk,a),twig=rgbStr(mix(kind==='birch'?'#5a4a3e':'#4a3c30','#0a0806',dk*.85),a);
   const top=b-6-H,spread=kind==='oak'?.75:kind==='maple'?.42:.3;
   const snowy=[],seg=(x0,y0,x1,y1,w0,w1,col)=>{segs.push([x0,y0,x1,y1,w0]);if(snow){if(w0>.5&&Math.abs(x1-x0)>.4*Math.abs(y1-y0))snowy.push([x0,y0-w0*.45,x1,y1-w1*.45]);return;}const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;c.fillStyle=col;c.beginPath();c.moveTo(x0+nx*w0/2,y0+ny*w0/2);c.lineTo(x1+nx*w1/2,y1+ny*w1/2);c.lineTo(x1-nx*w1/2,y1-ny*w1/2);c.lineTo(x0-nx*w0/2,y0-ny*w0/2);c.closePath();c.fill();};
   const twigs=[];
@@ -2636,13 +2636,14 @@ function bareTree(c,t,b,trunk,a,dk,snow,noHaze){if(a<=.01&&!snow)return null;con
   // trunk and leader, tapering to the top
   const N=8,lead=[];for(let k=0;k<=N;k++){const u=k/N,y=lerp(base,top+H*.04,u);lead.push([lx(u),y,lerp(tw,.4,u)]);}
   for(let k=0;k<N;k++){const [x0,y0,w0]=lead[k],[x1,y1,w1]=lead[k+1];seg(x0,y0,x1,y1,w0,w1,bark);}
+  if(pale&&!snow){c.fillStyle=rgbStr(mix('#7a6a52','#080706',dk*.85),a);for(let k=0;k<5;k++){const u=.04+k*.06,y=lerp(base,top,u),w=lerp(tw,.4,u);c.fillRect(lx(u)-w*.5,y-2,w,2.4);}for(let k=0;k<7;k++){const u=.3+r()*.5,y=lerp(base,top,u);c.fillStyle=rgbStr(mix(r()<.5?'#9aa08a':'#b8ad92','#080706',dk*.85),a*.8);c.fillRect(lx(u)-tw*.35*(1-u),y,tw*.5*(1-u),1.2);}}
   if(kind==='birch'&&!snow){c.fillStyle=rgbStr(mix('#2a2420','#050403',dk*.85),a);for(let k=0;k<6;k++){const u=.06+k*.11,y=lerp(base,top,u);c.fillRect(lx(u)-tw*.4*(1-u),y,tw*.8*(1-u),.5);}}
   // limbs off the leader
-  const n=kind==='oak'?6:kind==='maple'?8:7,u0=(base-start)/(base-top);let side=r()<.5?-1:1;
+  const big=!!t.kind,n=big?9:kind==='oak'?6:kind==='maple'?8:7,u0=(base-start)/(base-top);let side=r()<.5?-1:1;
   for(let k=0;k<n;k++){const u=lerp(u0,.88,k/(n-1))+(r()-.5)*.04,y=lerp(base,top,u),x=lx(u),v=(u-u0)/(1-u0);
     const f=kind==='oak'?1-v*.65:kind==='maple'?.45+.55*Math.sin(Math.PI*(.25+v*.75)):.8-v*.5;   // how long the limbs are at this height
     const up=kind==='oak'?.95+v*.4:kind==='maple'?.55+v*.25:.75;                                    // angle off the trunk, from straight up
-    const ang=-Math.PI/2+side*(Math.PI/2-(Math.PI/2-up))*1;const len=Wd*.55*f*(.85+r()*.3);
+    const len=Wd*.55*f*(.85+r()*.3)*(big?1.2:1);
     limb(x,y,-Math.PI/2+side*up+(r()-.5)*.15,len,lerp(tw,.4,u)*.7,1);
     if(kind==='birch')twigs.push([x+side*len*.9,y+len*.2,Math.PI/2+side*.3]);
     side=-side;}
@@ -4433,6 +4434,7 @@ function startFight(f,gut){G.sess.hooked++;if(S.dev||f.devMade)f.devT=true;setTi
   if(G.lure.kite){G.lure.kite=false;splash(f.x,1.6);vib(90);}f.state='fight';f.mouthHold=false;G.lure.state='hooked';SFX.hook();vib(70);
   const [a,b]=bandRange(f.sp,f.x);
   G.fight={f,tension:.35,stamina:1,dir:1,phase:'rest',phaseT:rand(1.2,1.8),thrash:0,thrashT:rand(.4,.9),over:0,slack:0,ty:f.y,t:0,say:'',gut:!!gut};  // the fight starts at the depth it was hooked; later runs pick their own{const h=heftOf(f),lb=fishLb(f);G.fight.heft=h.m;G.fight.heftR=h.R;G.fight.lbTire=Math.max(1,Math.sqrt(lb/15));G.fight.lbDrag=Math.max(1,Math.pow(lb/20,.6));}
+  if(f.sp.bulldog)Object.assign(G.fight,{phase:'sulk',phaseT:rand(2.2,3.8),thumpT:rand(.35,.7)});// a channel cat bulldogs deep before its first run
   // Hooked on the bottom straight under the boat: the fight is a lift, cranking it up through the water to the surface.
   if(G.sea&&G.lure.vert&&!f.sp.giant)Object.assign(G.fight,{vert:true,sounded:true,lift:0});
   if(f.sp.snag&&!gut){const T=timberNear(f);if(T&&timDist(f,T)<12*pxPerFt()){const sz=clamp((f.len-f.sp.len[0])/Math.max(1,f.sp.len[1]-f.sp.len[0]),0,1);Object.assign(G.fight,{tim:T,phase:'bolt',phaseT:rand(1.1,1.5)*(.8+.5*sz)*BOLT_SLOW,tim0:timDist(f,T)/pxPerFt()});}}
@@ -4493,7 +4495,7 @@ function nextPhase(F){
     else{F.phase='tell';F.phaseT=(sp.erratic?.35:.55)*(1-.4*(sp.fierce||0));SFX.thrash(F.f);vib(25);}}
   else if(F.phase==='surge'){F.phase='air';F.phaseT=rand(.75,.95);F.airDur=F.phaseT;F.airT=0;F.airSlack=0;F.airX0=F.f.x;F.airDx=rand(-30,30);splash(F.f.x,1.1,false);SFX.jump(F.f,true);vib(40);}
   else if(F.phase==='air'){splash(F.f.x,1.4,false);SFX.jump(F.f,false);vib(60);if(F.airSlack>.3&&!F.gut&&Math.random()<.55)F.thrown=true;F.phase='rest';F.phaseT=rand(1,1.8)*(1-.4*(sp.fierce||0));F.shakeR=sp.fierce?rand(.2,.4):0;}
-  else if(F.phase==='tell'){F.flashT=0;F.phase='run';F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1)*(1+.3*(sp.fierce||0));F.thrashT=rand(.3,.8)*(1-.5*(sp.fierce||0));
+  else if(F.phase==='tell'){F.flashT=0;F.phase='run';F.ran=true;F.phaseT=rand(.9,2)*(.5+.6*tired)*(sp.erratic?.7:1)*(sp.giant?1+(sp.runs-1)*F.stamina:sp.runs||1)*(1+.3*(sp.fierce||0));F.thrashT=rand(.3,.8)*(1-.5*(sp.fierce||0));
     const out=F.f.x-DOCKX,tc=(out<110?0:out>400?.42:.3)*(sp.giant?.35:1);F.dir=(F.f.x>WX-60&&!G.sea)||Math.random()<tc?-1:1;F.ty=fightTy(sp,F.f.x);
     // A tuna runs first; once the runs have taken something out of it, it sounds and fights deep, near the bottom.
     if(F.dir<0&&sp.giant)F.phaseT/=sp.runs;
@@ -4509,10 +4511,13 @@ function nextPhase(F){
     F.yawGoal=sp.shape!=='eel'&&F.ty>F.f.y+40&&Math.random()<.35?rand(.32,.48):0;
     // an eel heads for the bottom to hold there, and most runs are spins
     if(sp.shape==='eel'){F.ty=Math.max(F.ty,bottomAt(F.f.x)-F.f.L*.08);F.rollV=Math.random()<.75?rand(2.2,3.4)*TAU*(Math.random()<.5?-1:1):0;}}
+  else if(F.phase==='sulk'&&sp.bulldog&&!F.ran){F.phase='tell';F.phaseT=.45;SFX.thrash(F.f);}// the opening bulldog ends in its first run
   else{const wasRun=F.phase==='run';F.phase='rest';F.phaseT=rand(1.3,2.5)*(1.4-.5*tired)*(1-.5*(sp.fierce||0));F.dir=Math.random()<.5?-1:1;F.shakeR=sp.fierce?rand(.25,.6):0;
-    if(wasRun&&sp.shape!=='eel'&&Math.random()<.5)F.flashT=.45;
+    if(wasRun&&sp.shape!=='eel'&&!sp.rolls&&Math.random()<.5)F.flashT=.45;
+    // a channel cat rolls on the line at the end of a run, more as it tires; each roll puts twist in the line
+    if(wasRun&&sp.rolls&&!(F.rollT>0)&&(F.rolls||0)<2&&Math.random()<sp.rolls*(1.25-F.stamina)){F.rolls=(F.rolls||0)+1;const n=Math.random()<.7?1:2;F.rollT=n*rand(1.05,1.25);F.rollV=TAU/(F.rollT/n)*(Math.random()<.5?-1:1);}// one turn, sometimes two; at most twice a fight
     // a catfish or carp near the bottom may sulk there instead of resting: it won't come up and gives ground slowly
-    if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<45&&Math.random()<.35){F.phase='sulk';F.phaseT=rand(4,8);F.thumpT=rand(.6,1.1);}}
+    if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<(sp.bulldog?90:45)&&Math.random()<(sp.bulldog?.55:.35)){F.phase='sulk';F.phaseT=sp.bulldog?rand(2.5,5):rand(4,8);F.thumpT=rand(.6,1.1);}}
 }
 function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const F=G.fight,f=F.f,sp=f.sp,rod=curRod(),reel=curReel(),line=curLine(),U=curSetup();
@@ -4528,12 +4533,15 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(sp.fierce&&F.phase==='rest'&&F.shakeR>0){F.shakeR-=dt;if(F.shakeR<=0){F.shakeR=rand(.5,1)/sp.fierce;if(Math.random()<.6*F.stamina+.2){F.thrash=.35;SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.4);F.kick=Math.max(F.kick||0,.04+.04*Math.min(1,fishLb(f)/lineTest()));}}}
   if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8)*(1-.45*(sp.fierce||0));SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.5);F.kick=Math.max(F.kick||0,.05+.05*Math.min(1,fishLb(f)/lineTest()));}}
   F.kick=(F.kick||0)*Math.exp(-dt*5);
+  if(sp.rolls&&sp.shape!=='eel'){if(F.rollT>0){F.rollT-=dt;F.roll=(F.roll||0)+F.rollV*dt;F.rollTw=Math.min(1.6,(F.rollTw||0)+dt*.3);F.kick=Math.max(F.kick||0,.05);}
+    else if(F.roll){const r=((F.roll%TAU)+TAU)%TAU,tg=r>Math.PI?TAU:0;F.roll=r+(tg-r)*Math.min(1,dt*5);if(Math.abs(tg-F.roll)<.03)F.roll=0;}
+    F.rollTw=Math.max(0,(F.rollTw||0)-dt*.02);}
   if(F.thrash>0)F.thrash-=dt;
   // a fish above the everyday range pulls harder, but capped so a record fish is still landable on good tackle
   const size=Math.min(1.6,(f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]));
   const tired=.35+.65*F.stamina;
   let p=sp.power*(.75+.5*size)*line.f*tired*mods().fightPull*(F.heft||1);
-  p*=running?1.6*(1+.2*(sp.fierce||0)):F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:F.phase==='sulk'?.8:.35;
+  p*=running?1.6*(1+.2*(sp.fierce||0)):F.phase==='tell'?.7:F.phase==='surge'?.9:F.phase==='air'?.5:F.phase==='sulk'?(sp.bulldog?.6:.8):.35;
   if(F.thrash>0)p*=1+.6*rod.damp;
   const reeling=G.input.reel;
   // Cranking against a running fish loads the line, more so the closer the fish is to the line's rating.
@@ -4549,7 +4557,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(F.slip){dragScream(slipSpeed(F));
   }
   // Cranking while the drag slips twists the line; stop cranking and the twist eases off.
-  if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3){snap('Don\u2019t crank while the drag slips');return;}}
+  if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3-(F.rollTw||0)){snap((F.rollTw||0)>.4?'Its rolling had twisted the line. Don\u2019t crank while the drag slips':'Don\u2019t crank while the drag slips');return;}}
   else F.twist=Math.max(0,(F.twist||0)-dt*1.5);
   if(lineOut(F)>=spoolCap()){lostFish('It spooled you!','It took every bit of line. Tighten the drag or turn it sooner');return;}F.tension=clamp(F.tension,0,1.05);
   if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap();return;}}else F.over=Math.max(0,F.over-dt*2);
@@ -4587,7 +4595,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     f.y=clamp(f.y,SURF+4,Math.max(SURF+4,fishFloor(f,.45)-3));if(f.x>DOCKX+70)pushFromBank(f);if(F.lx<fxMax(f,12))F.lx=f.x;
     // It turns to face you only under steady pressure, and away only when it means it: a run turns it at once,
     // anything else has to hold for a moment first, so easing off the reel doesn't spin it around.
-    {const want=reelPull>swim&&!running||F.sideK>.1?-1:F.dir;if(want!==f.face){F.turnT=(F.turnT||0)+dt;if(F.turnT>(running?.06:F.phase==='rest'?.7:.4)){f.face=want;F.turnT=0;}}else F.turnT=0;}
+    {const want=F.rollT>0?f.face:reelPull>swim&&!running||F.sideK>.1?-1:F.dir;if(want!==f.face){F.turnT=(F.turnT||0)+dt;if(F.turnT>(running?.06:F.phase==='rest'?.7:.4)){f.face=want;F.turnT=0;}}else F.turnT=0;}
     // now and then the fight shows some depth: a diving run angles away from you, a fish near the top shakes its head
     F.yawK=(F.yawK||0)+((running?F.yawGoal||0:0)-(F.yawK||0))*Math.min(1,dt*2.5);
     if(F.shakeT>0){F.shakeT-=dt;F.yawS=.38*Math.abs(Math.sin(F.t*23));F.kick=Math.max(F.kick||0,.07);}else F.yawS=0;
@@ -4616,13 +4624,15 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   F.say=F.wrap>.5?'It’s in the roots! Turn it!':F.tension>.9?'Ease off!':F.phase==='surge'?'It\u2019s heading for the surface!':F.phase==='air'?'It\u2019s jumping! Keep reeling!':charge?'It’s coming at you! Reel fast!':running?'It’s running! Let it go':F.phase==='tell'?'It’s about to run…':F.slack>1?'Reel! The line’s slack':F.stamina<.25?'It’s worn out. Reel!':'It’s resting. Reel!';
   if(sp.spin&&running)F.say='It\u2019s spinning on the line!';
   // sulking: slow, heavy head-thumps you see in the rod tip, each one puffing mud off the bottom at its nose
-  if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){F.thumpT=rand(.8,1.3);F.kick=Math.max(F.kick||0,.09);SFX.thrash(f);
+  if(sp.bulldog&&F.phase==='rest'){F.thumpT=(F.thumpT??1)-dt;if(F.thumpT<=0){F.thumpT=rand(.9,1.5);if(Math.random()<.4+.5*F.stamina){F.kick=Math.max(F.kick||0,.1+.04*F.stamina);F.thrash=.3;SFX.thrash(f);}}}// heavy head-thumps between runs
+  if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){F.thumpT=sp.bulldog?rand(.7,1.1):rand(.8,1.3);F.kick=Math.max(F.kick||0,sp.bulldog?.13:.09);SFX.thrash(f);
     const hx=f.x+(f.fvW??f.face)*f.L*.4;for(let i=0;i<3;i++)G.parts.push({k:'mud',x:hx+rand(-6,6),y:Math.min(bottomAt(hx)-2,f.y+f.L*.12),r:2.5,life:2.2});}}
-  if(F.phase==='sulk'){F.say='It\u2019s sulking on the bottom. Keep the pressure on';F.sayK='hot';}
+  if(F.phase==='sulk'){if(!sp.bulldog){F.say='It\u2019s sulking on the bottom. Keep the pressure on';F.sayK='hot';}}
+  if(F.rollT>0){F.say='It\u2019s rolling and twisting the line!';F.sayK='hot';}
   if(F.tim&&running){const ft=timFt(F);F.say=ft<4?'It\u2019s almost back in the wood! Turn it!':'It\u2019s heading back to the timber!';F.sayK='hot';}
   if(G.sea)seaSay(F);
   if(sp.paper&&F.tension>.62&&F.phase!=='air'){F.say='Easy! Its mouth is paper-thin';F.sayK='hot';}
-  if(f.x<DOCKX+75&&!F.sawYou&&F.phase!=='air'){F.sawYou=true;const ch=(sp.spooky?.9:sp.wary?.8:sp.power>=.5||f.L>55?.55:.15)*(F.stamina>.08?1:.5);
+  if(f.x<DOCKX+75&&!F.sawYou&&F.phase!=='air'){F.sawYou=true;const ch=(sp.seeYou??(sp.spooky?.9:sp.wary?.8:sp.power>=.5||f.L>55?.55:.15))*(F.stamina>.08?1:.5);
     if(Math.random()<ch){F.dir=1;F.phase='run';F.phaseT=rand(1.4,2.6);F.stamina=Math.min(1,F.stamina+.12);}}
   // A giant deep under the boat can't be led to it: it has to be lifted first.
   if(G.sea&&sp.giant&&F.lx<DOCKX+29&&F.sounded&&(F.lift||0)<.8)F.lx=f.x=DOCKX+29;
@@ -4808,8 +4818,10 @@ function render(){
     // swap sides through each turn
     if(FF&&!eelF){const rq=(FF.sideK||0)+(FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.3:0);if(rq>.01)c.scale(1,1-rq);}
     if(eelF&&FF.roll){const k=Math.cos(FF.roll);c.scale(1,Math.sign(k||1)*(.62+.38*Math.abs(k)));}
+    else if(FF&&FF.roll){const k=Math.cos(FF.roll);c.scale(1,Math.sign(k||1)*(.55+.45*Math.abs(k)));}// a catfish rolling over: back and belly swap through each turn
     EEL_AMP=eelF?FF.writhe||.07:.05;
     if(fz>.01){const Ls=f.L*(1-.5*fz);drawFish(c,f.sp,Ls,fw.w,f.wig,a*(1-fz),false);drawFish(c,f.sp,Ls,fw.w,f.wig,a*.8*fz*(1-fz*fz),murk);}else drawFish(c,f.sp,f.L,fw.w,f.wig,a,false);
+    if(FF&&!eelF&&FF.roll&&fz<=.01){const sr=Math.sin(FF.roll);if(sr>0){c.save();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,f.wig,a*sr*.75*(1-depth*.5),false);c.restore();}else drawFish(c,f.sp,f.L,fw.w,f.wig,a*-sr*.5,'#0c1418');}// its white belly turns to you, then its dark back
     if(FF&&!eelF&&fz<=.01){const fl=((FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.5:0)+(FF.sideK||0)*.3)*(1-dk*.7)*(1-depth*.6);
       if(fl>.02){c.save();c.beginPath();c.rect(-f.L,f.L*.02,f.L*2,f.L);c.clip();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,f.wig,a*fl*1.4,false);c.restore();}}
     // pulled out of a weed bed, it trails a few strands for a while
@@ -5021,7 +5033,13 @@ function drawBackdrop(c,cam,dk,fog,rain,h){
   const fa=fog?.7:1;
   const jg=LOC().jungle;
   bkLayer(c,'trees',bk,cam*.5,-40,c=>{
-  for(const t of bigTrees)drawBigTree(c,t,dk,fa);
+  // the tall riverbank trees stand back from the near trees: drawn on their own sheet, then softened with a little
+  // of the distance haze so they sit behind the shoreline instead of on top of it
+  if(bigTrees.length){const cv=c.canvas,o=BIGT.c||(BIGT.c=document.createElement('canvas'));if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height;}
+    const oc=o.getContext('2d');oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,o.width,o.height);oc.setTransform(c.getTransform());
+    for(const t of bigTrees)drawBigTree(oc,t,dk,fa);
+    oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='source-atop';oc.fillStyle=rgbStr(mix('#b9c9cc','#0d1622',dk*.85),.24);oc.fillRect(0,0,o.width,o.height);oc.globalCompositeOperation='source-over';
+    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.restore();}
   if(LOC().cypress)drawCypressLayer(c,dk,fa,Z);
   for(const t of trees){const b=SURF-4;
     if(t.cyp!==undefined)continue;
@@ -5410,19 +5428,14 @@ function drawKnees(c,dk,vx0,vx1){const bark=rgbStr(mix('#6a5c48','#0a0806',dk*.8
     c.fillStyle=hi;c.beginPath();c.moveTo(k.x-k.w*.3,top+1.5);c.quadraticCurveTo(k.x-k.w*.7,SURF-1,k.x-k.w*.9,SURF);c.lineTo(k.x-k.w*.5,SURF);c.quadraticCurveTo(k.x-k.w*.3,SURF-2,k.x-k.w*.05,top+1.5);c.closePath();c.fill();
     c.fillStyle=rgbStr(mix('#3a4a2a','#080c06',dk*.8),.5);c.fillRect(k.x-k.w*1.2,SURF+1,k.w*2.4,3);
     c.strokeStyle=`rgba(230,240,230,${.4*(1-dk*.6)})`;c.lineWidth=.6;c.beginPath();c.moveTo(k.x-k.w*1.5,SURF+.6);c.lineTo(k.x-k.w*.7,SURF+.6);c.moveTo(k.x+k.w*.7,SURF+.6);c.lineTo(k.x+k.w*1.5,SURF+.6);c.stroke();}}
+const BIGT={c:null};
 function drawBigTree(c,t,dk,fa){
-  // Cottonwoods and sycamores: tall trunks and broad, lumpy crowns that tower over the understory.
-  const b=SURF-4,top=b-t.h,cx=t.x+t.lean*t.h,cy=top+t.w*.55;
-  const bark=t.syc?mix('#d8d2c2','#121010',dk*.85):mix('#5e5040','#0b0806',dk*.85),barkD=mix('#7c7262','#080706',dk*.85);
-  c.fillStyle=rgbStr(bark,fa);c.beginPath();c.moveTo(t.x-3.2,b);c.quadraticCurveTo(t.x-2,b-t.h*.4,cx-1.4,cy+t.w*.2);c.lineTo(cx+1.4,cy+t.w*.2);c.quadraticCurveTo(t.x+2,b-t.h*.4,t.x+3.2,b);c.closePath();c.fill();
-  if(t.syc){c.fillStyle=rgbStr(barkD,fa*.6);for(let k=0;k<4;k++){c.beginPath();c.ellipse(t.x+(k%2?1:-1)*.8+t.lean*t.h*(.2+k*.15),b-t.h*(.15+k*.14),1.1,2.2,0,0,TAU);c.fill();}}
-  c.strokeStyle=rgbStr(bark,fa);c.lineCap='round';for(const [d,l] of [[-1,.5],[1,.45]]){c.lineWidth=1.6;c.beginPath();c.moveTo(cx-t.lean*t.h*.3,cy+t.w*.45);c.lineTo(cx+d*t.w*l,cy+t.w*.05);c.stroke();}
-  const Z=sea(),lf=Z.jungle?1:Z.leaf,tt=t.x*.013%1,dec=leafCol(t.syc?'#3d6a36':'#35602f',tt,dk),decD=mx(leafCol('#24442a',tt,0),'#060e0e',dk*.85),decL=leafCol(t.syc?'#6a9a4c':'#5f8c44',tt,dk);if(lf<.6){c.globalAlpha=1-lf;for(const [h0,d,l] of [[.55,-1,.75],[.45,1,.7],[.25,-.7,.6],[.15,.8,.55],[0,-.25,.5],[0,.3,.45]]){const bx=lerp(t.x,cx,1-h0),by=cy+t.w*.4+h0*t.w*1.2,ex=bx+d*t.w*l,ey=by-t.w*(.55+l*.5);c.lineWidth=1.3;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+d*t.w*l*.4,by-t.w*.4,ex,ey);c.stroke();c.lineWidth=.6;c.beginPath();c.moveTo(lerp(bx,ex,.6),lerp(by,ey,.6));c.lineTo(ex+d*t.w*.18,ey-t.w*.12);c.moveTo(lerp(bx,ex,.7),lerp(by,ey,.7));c.lineTo(ex-d*t.w*.05,ey-t.w*.3);c.stroke();
-      if(Z.snow>.02){const ss=c.strokeStyle;c.strokeStyle=`rgba(242,246,250,${Z.snow*.9*(1-dk*.6)})`;c.lineWidth=.9;c.beginPath();c.moveTo(lerp(bx,ex,.25),lerp(by,ey,.25)-1);c.quadraticCurveTo(bx+d*t.w*l*.4,by-t.w*.4-1,ex,ey-1);c.stroke();c.strokeStyle=ss;}}c.globalAlpha=1;}if(lf<.03)return;
-  fa*=Math.max(.05,lf);
-  for(const [dx,dy,rr] of t.blobs){c.fillStyle=rgbStr(decD,fa);c.beginPath();c.arc(cx+dx*t.w*1.5,cy+dy*t.w*.9+2,rr*t.w,0,TAU);c.fill();}
-  for(const [dx,dy,rr] of t.blobs){c.fillStyle=rgbStr(dec,fa);c.beginPath();c.arc(cx+dx*t.w*1.5,cy+dy*t.w*.9,rr*t.w*.92,0,TAU);c.fill();}
-  c.fillStyle=rgbStr(decL,fa*.7);for(const [dx,dy,rr] of t.blobs.slice(0,3)){c.beginPath();c.arc(cx+dx*t.w*1.5-rr*t.w*.25,cy+dy*t.w*.9-rr*t.w*.3,rr*t.w*.45,0,TAU);c.fill();}}
+  // Cottonwoods and sycamores along the riverbank: tall trunks and broad crowns that tower over the understory,
+  // drawn with the same limbs, leaf clumps and seasons as the near trees. Sycamores show their pale upper bark.
+  const Z=sea(),lf=Z.jungle?1:Z.leaf,b=SURF-3,tr={x:t.x,h:t.h,w:t.w*.85,t:(t.x*.013)%1,kind:t.syc?'sycamore':'cottonwood'};
+  const trunk=mix('#5e5040','#0b0806',dk*.85);
+  if(lf<=.02)bareTree(c,tr,b,trunk,fa,dk);else leafCrown(c,tr,b,trunk,lf,dk,fa);
+  if(Z.snow>.02&&lf<.3)bareTree(c,tr,b,trunk,0,dk,Z.snow*.9*(1-dk*.6)*fa);}
 // Far-shore landmarks, softened by distance: the granite bluff that gives Big Rock Lake its name, a cabin across the pond, and emergent kapok trees over the jungle.
 function drawFarMark(c,m,dk,fog,Z,md){const ST=md!==2,AN=md!==1,hz=fog?.45:1,K=(col,a=1)=>rgbStr(mx(mx(col,'#a9c0c8',.28),'#0d1622',dk*.85),a*hz),b=SURF-5;
   if(!ST&&m.k!=='cabin'&&m.k!=='falls'&&m.k!=='goat'&&m.k!=='egret')return;
@@ -7264,6 +7277,7 @@ function drawFin(c,f,o,sil){
   const ys=f.o.map(p=>p[1]);const g=o.horiz?c.createLinearGradient(f.base,0,f.tip,0):c.createLinearGradient(0,Math.min(...ys),0,Math.max(...ys));
   o.mem.forEach(([k,cc])=>g.addColorStop(k,cc));c.fillStyle=g;poly(c,f.o);c.fill();
   c.save();poly(c,f.o);c.clip();
+  if(f.paint)f.paint(c);// a fin's own colouring over the membrane (catfish tail)
   if(f.rays&&o.ray){c.lineCap='round';for(const [a,b,x,y] of f.rays){c.strokeStyle=o.shade;c.lineWidth=o.w*5;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();}
     for(const [a,b,x,y] of f.rays)ray(c,a,b,x,y,o.w,o.ray,true);
     c.strokeStyle='rgba(255,244,214,.18)';c.lineWidth=o.w*.5;c.beginPath();for(const [a,b,x,y] of f.rays){c.moveTo(a-o.w*1.2,b);c.lineTo(x-o.w*1.2,y);}c.stroke();}
@@ -7272,6 +7286,7 @@ function drawFin(c,f,o,sil){
   if(o.dots){const [sd,n,rr,col,halo]=o.dots,r=rng(sd),xs=f.o.map(p=>p[0]),ys=f.o.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);// spots scattered over the fin
     for(let i=0;i<n;i++){const x=lerp(x0,x1,r()),y=lerp(y0,y1,r());if(halo){c.fillStyle=halo;c.beginPath();c.arc(x,y,rr*1.7,0,Math.PI*2);c.fill();}c.fillStyle=col;c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fill();}}
   c.strokeStyle=o.margin||'rgba(255,246,222,.28)';c.lineWidth=o.marginW||.009;poly(c,f.o);c.stroke();
+  if(f.trail&&o.trail){c.strokeStyle=o.trail;c.lineWidth=o.trailW||.008;c.lineJoin='round';c.beginPath();f.trail.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();}// a darker trailing edge (catfish tail)
   c.restore();
   if(f.spines){for(const [a,b,x,y] of f.spines)ray(c,a,b,x,y,o.sw||.0028,o.spineCol||'rgba(66,50,20,.9)',false);
     c.strokeStyle='rgba(255,238,196,.45)';c.lineWidth=.0011;c.lineCap='round';c.beginPath();for(const [a,b,x,y] of f.spines){c.moveTo(a+.0012,b);c.lineTo(x+.0006,y);}c.stroke();}
@@ -7303,7 +7318,7 @@ function bodySprite(D,Lp){
       // round body lighting, light from above and slightly in front; the belly stays bright
       const z=Math.sqrt(Math.max(0,1-v*v)),ny=v*.85,nz=Math.max(.15,z),nl=Math.hypot(ny,nz);const lx=.25,ly=-.70,lz=.67,ll=Math.hypot(lx,ly,lz);
       const dif=Math.max(0,(ny*ly+nz*lz)/(nl*ll)),hx=lx/ll,hy=ly/ll,hz=lz/ll+1,hl=Math.hypot(hx,hy,hz),spec=Math.pow(Math.max(0,(ny*hy+nz*hz)/(nl*hl)),26)*.5;
-      const amb=.76+.36*dif+(v>0?v*.10:0),rimL=.78+.22*Math.sqrt(z);r=r*amb*rimL+250*spec*.32;g=g*amb*rimL+245*spec*.30;b=b*amb*rimL+210*spec*.22;
+      const amb=.76+.36*dif+(v>0?v*(lit.belly??.10):0),rimL=.78+.22*Math.sqrt(z)+(v>0&&lit.rimBelly?(1-Math.sqrt(z))*.22*lit.rimBelly:0);r=r*amb*rimL+250*spec*.32;g=g*amb*rimL+245*spec*.30;b=b*amb*rimL+210*spec*.22;// lit.belly/rimBelly: a species can keep its belly lit
       if(D.bellyTint&&v>.7){const [tr,tg,tb,ta]=D.bellyTint,pk=ss(.7,1,v)*ta;r=lerp(r,tr,pk);g=lerp(g,tg,pk);b=lerp(b,tb,pk);}
       d[i]=cl(r,0,255);d[i+1]=cl(g,0,255);d[i+2]=cl(b,0,255);}
     c.putImageData(id,0,0);}
@@ -7662,7 +7677,8 @@ M.tail=(D,o,s)=>{const xt=D.TOP[D.TOP.length-1][0],yt=D.TOP[D.TOP.length-1][1],y
   const edge=cr([[tip+(t==='round'?L*.12:0),ty+s*.33],...mid,[tip+(t==='round'?L*.12:0),by+s*.33]],10);
   const lo=cr([[tip+(t==='round'?L*.12:0),by+s*.33],[lerp(xb,tip,.75),by*.82+s*.3],[lerp(xb,tip,.35),yb+ph*.35+(sp-ph)*.25],[xb,yb-.002]],8);
   const rays=[];const n=o.rays??18;for(let i=0;i<=n;i++){const u=i/n,e=edge[Math.round(u*(edge.length-1))];rays.push([xb-.008,lerp(yt*.7,yb*.7,u),e[0]+.002,e[1]]);}
-  return{o:[...up,...edge.slice(1),...lo.slice(1)],rays,base:xb,tip};};
+  const dy=o.dy||0,sh=p=>dy?[p[0],p[1]+dy*cl((xb-p[0])/L,0,1)]:p,O=[...up,...edge.slice(1),...lo.slice(1)].map(sh);// dy: tilts the lobes up (dy<0) about the base
+  return{o:O,rays:dy?rays.map(r=>[r[0],r[1],r[2],r[3]+dy*cl((xb-r[2])/L,0,1)]):rays,base:xb,tip};};
 // soft-rayed fin along the back (side -1) or belly (side +1): base x0 (front) to x1 (back); heights h0 (front), hm at peak u, h1 (back)
 M.soft=(D,o)=>{const sd=o.side||-1,ba=sd<0?D.topAt:D.botAt,u0=o.peak??.3,lean=o.lean??.35,n=o.rays??12;
   const hAt=u=>u<u0?lerp(o.h0,o.hm,Math.sin(u/u0*Math.PI/2)):lerp(o.hm,o.h1,1-Math.cos((u-u0)/(1-u0)*Math.PI/2));
@@ -8071,10 +8087,216 @@ const CF=(id,o)=>R.S[id]=M.make(Object.assign({id,band:.45,scale:0,noScales:true
     mouth:{line:[[.497,.024],[.48,.03],[.46,.034],[.445,.036]],lip:true,lipCol:'rgba(200,196,180,.6)',jaw:false},barbels:barb(o.barb||{})},o.head||{})}));
 const catFins=(c,dk)=>({tail:F(`rgba(${c},.92)`,`rgba(${c},.82)`,`rgba(${dk},.35)`,{horiz:true}),dorsal:F(`rgba(${c},.7)`,`rgba(${c},.92)`,`rgba(${dk},.4)`,{spineCol:`rgba(${dk},.9)`,sw:.0035}),adipose:F(`rgba(${c},.95)`,`rgba(${c},.95)`,''),
   anal:F(`rgba(${c},.75)`,`rgba(${c},.88)`,`rgba(${dk},.35)`),pect:F(`rgba(${c},.65)`,`rgba(${c},.85)`,`rgba(${dk},.35)`,{spineCol:`rgba(${dk},.9)`,sw:.0035}),pelvic:F(`rgba(${c},.7)`,`rgba(${c},.88)`,`rgba(${dk},.35)`)});
-// Channel catfish: slate-olive back fading to a silver-white belly, scattered small black spots, deeply forked tail,
-// rounded anal fin, upper jaw a little longer than the lower.
-CF('catfish',{grad:[[0,'#2a3036'],[.15,'#3c444a'],[.3,'#5a6266'],[.45,'#7c8286'],[.6,'#a2a6a6'],[.72,'#c6c8c4'],[.85,'#e2e2dc'],[1,'#ecece6']],bellyTint:[240,240,232,.3],finStyle:catFins('84,90,94','30,34,38'),
-  marks:(k,D)=>{M.spots(k,D,{seed:151,n:40,x0:.24,x1:-.3,f0:.12,f1:.6,r:[.003,.006],col:'rgba(18,20,22,.7)'});}});
+// Channel catfish: deepest at the shoulders, with the back rising in a gently rounded curve from the head to the
+// dorsal fin, then tapering hard to a slim tail stalk and a deeply forked tail. Slate-grey back, silver sides with
+// scattered small black spots, white belly. Small eye, mouth underneath with the upper jaw overhanging. Eight barbels:
+// the long pair from the corners of the mouth sweeps back and down, a short pair by the nostrils, four under the
+// chin. A stout spine leads the dorsal and each pectoral; the anal fin is long with a rounded (convex) edge, 24-29 rays.
+// Channel catfish, traced from the SCDNR plate: body outline and every fin outline were taken from the plate's silhouette
+// (snout at x=.5, base of the tail at -.355), so the shapes are the plate's own rather than approximations.
+const CC_D=[[.1395,-.0998],[.1348,-.1013],[.1305,-.1033],[.1263,-.1053],[.1226,-.1079],[.1189,-.1104],[.1147,-.1124],[.111,-.115],[.1088,-.1191],[.1066,-.1233],[.1045,-.1274],[.1044,-.1316],[.1043,-.1358],[.1053,-.14],[.1042,-.1442],[.1031,-.1483],[.104,-.1525],[.104,-.1567],[.1049,-.1609],[.1038,-.1651],[.1027,-.1693],[.1026,-.1735],[.1025,-.1776],[.1046,-.1819],[.1045,-.186],[.1081,-.1887],[.1101,-.1929],[.1106,-.1977],[.1137,-.2009],[.1157,-.2051],[.1166,-.2093],[.1203,-.212],[.1245,-.212],[.1287,-.2111],[.1328,-.2111],[.136,-.208],[.1377,-.2034],[.1424,-.2019],[.1461,-.1993],[.1498,-.1968],[.1525,-.1932],[.1547,-.189],[.1579,-.1859],[.1611,-.1828],[.1643,-.1798],[.1654,-.1756],[.1691,-.173],[.1713,-.1689],[.175,-.1663],[.1771,-.1622],[.1782,-.158],[.1794,-.1539],[.182,-.1502],[.1842,-.1461],[.1859,-.1414],[.188,-.1373],[.1902,-.1331],[.1924,-.129],[.1945,-.1248],[.1967,-.1207],[.1989,-.1165],[.201,-.1124],[.2032,-.1082],[.2054,-.1041],[.208,-.1005],[.2123,-.0984],[.2155,-.0954],[.2197,-.0933],[.2202,-.0928]],CC_DT=31,
+  CC_AD=[[-.2703,-.0707],[-.2735,-.0737],[-.2777,-.0747],[-.2814,-.0773],[-.2846,-.0803],[-.2862,-.085],[-.2863,-.0892],[-.2853,-.0934],[-.2833,-.0976],[-.2823,-.1018],[-.2782,-.103],[-.274,-.1041],[-.2698,-.1052],[-.2657,-.1063],[-.2609,-.1059],[-.2568,-.107],[-.2526,-.1071],[-.2484,-.1071],[-.2442,-.1072],[-.2405,-.1047],[-.2358,-.1042],[-.2316,-.1022],[-.2274,-.1002],[-.2232,-.0992],[-.2189,-.0982],[-.2147,-.0962],[-.2105,-.0963],[-.2074,-.0953]],
+  CC_AN=[[.0023,.103],[-.0008,.1062],[-.0039,.1094],[-.007,.1126],[-.0101,.1158],[-.0116,.1206],[-.0125,.1248],[-.0173,.1233],[-.0204,.1265],[-.0234,.1297],[-.0265,.1328],[-.0296,.136],[-.0338,.1382],[-.0368,.1414],[-.0394,.1451],[-.0425,.1483],[-.045,.152],[-.0492,.151],[-.0523,.1542],[-.0554,.1574],[-.0595,.1596],[-.0637,.1607],[-.0673,.1634],[-.072,.165],[-.0762,.1672],[-.0803,.1683],[-.0845,.1694],[-.0887,.1706],[-.0928,.1706],[-.0971,.1697],[-.1012,.1697],[-.1054,.1698],[-.1096,.1688],[-.1138,.1679],[-.1174,.1705],[-.1212,.168],[-.1253,.1681],[-.1295,.1692],[-.1327,.1661],[-.1369,.1651],[-.1411,.1642],[-.1453,.1653],[-.1495,.1643],[-.1522,.1607],[-.1564,.1597],[-.1606,.1577],[-.1643,.1551],[-.1685,.1531],[-.1727,.1521],[-.1769,.1522],[-.1801,.1491],[-.1843,.1492],[-.1885,.1472],[-.1927,.1452],[-.1959,.1421],[-.2001,.1411],[-.2043,.1401],[-.207,.1365],[-.2112,.1355],[-.2159,.1351],[-.2196,.1326],[-.2244,.1311],[-.227,.1275],[-.2308,.1249],[-.2345,.1223],[-.2392,.1219],[-.2434,.1199],[-.2476,.1179],[-.2513,.1153],[-.2535,.1112],[-.2567,.1081],[-.2609,.1061],[-.2631,.1019],[-.2668,.0994],[-.271,.0973],[-.2747,.0948],[-.2774,.0912],[-.2806,.0881],[-.2848,.0861],[-.2865,.0814],[-.2906,.0815],[-.2933,.0778],[-.295,.0732],[-.2982,.0701],[-.2982,.0659],[-.302,.0633],[-.3031,.0592],[-.3031,.055],[-.3048,.0503],[-.3059,.0461],[-.307,.042],[-.3071,.0378],[-.3051,.0336],[-.3025,.0309]],
+  CC_PV=[[.1106,.1027],[.108,.1064],[.1055,.1101],[.1024,.1133],[.0993,.1165],[.0962,.1197],[.0931,.1229],[.0895,.1256],[.087,.1293],[.0834,.132],[.0803,.1352],[.0772,.1384],[.0736,.141],[.0705,.1442],[.0669,.1469],[.0633,.1496],[.0596,.1523],[.0555,.1544],[.0519,.1571],[.0472,.1588],[.043,.1609],[.0389,.161],[.0347,.1611],[.0305,.1612],[.0263,.1591],[.022,.1571],[.023,.1529],[.0229,.1487],[.0234,.144],[.0223,.1398],[.0232,.1356],[.0211,.1315],[.0231,.1273],[.0256,.1236],[.0271,.1188],[.0271,.1146],[.0301,.1114],[.0301,.1073],[.031,.1031]],
+  CC_TL=[[-.3523,.0271],[-.357,.0287],[-.3612,.0288],[-.3653,.031],[-.3695,.031],[-.3737,.0322],[-.3778,.0333],[-.382,.0354],[-.3861,.0376],[-.3903,.0387],[-.3944,.0409],[-.3986,.0431],[-.4027,.0452],[-.4069,.0463],[-.4111,.0454],[-.4153,.0465],[-.4194,.0476],[-.4236,.0498],[-.4278,.0509],[-.4319,.052],[-.4361,.0542],[-.4402,.0553],[-.4444,.0575],[-.4486,.0575],[-.4527,.0587],[-.4569,.0598],[-.4611,.0609],[-.4652,.062],[-.4694,.0631],[-.4736,.0642],[-.4777,.0654],[-.4819,.0665],[-.4861,.0676],[-.4903,.0677],[-.4944,.0688],[-.4986,.0699],[-.5028,.071],[-.5069,.0722],[-.5111,.0722],[-.5153,.0744],[-.5194,.0755],[-.5236,.0756],[-.5278,.0767],[-.532,.0778],[-.5361,.0779],[-.5398,.0806],[-.5445,.0801],[-.5486,.0813],[-.5528,.0824],[-.557,.0835],[-.5611,.0846],[-.5653,.0847],[-.5695,.0858],[-.5737,.0848],[-.5764,.0812],[-.5765,.077],[-.5755,.0728],[-.5745,.0686],[-.572,.0649],[-.5699,.0607],[-.5674,.057],[-.5654,.0528],[-.5633,.0485],[-.5603,.0454],[-.5566,.0427],[-.5536,.0395],[-.5499,.0368],[-.5463,.0341],[-.5454,.0299],[-.5412,.0277],[-.5376,.0251],[-.535,.0214],[-.5319,.0182],[-.5278,.016],[-.5237,.0138],[-.52,.0112],[-.5175,.0075],[-.5133,.0063],[-.5102,.0031],[-.5061,.001],[-.5019,-.0012],[-.501,-.0054],[-.4968,-.0065],[-.4937,-.0097],[-.4912,-.0134],[-.4923,-.0176],[-.4924,-.0218],[-.4945,-.0259],[-.4982,-.0285],[-.4999,-.0332],[-.5031,-.0362],[-.5068,-.0388],[-.51,-.0419],[-.5137,-.0444],[-.5169,-.0475],[-.5201,-.0506],[-.5243,-.0526],[-.528,-.0552],[-.5322,-.0572],[-.5354,-.0603],[-.5396,-.0612],[-.5438,-.0633],[-.547,-.0663],[-.5507,-.0689],[-.5544,-.0714],[-.5582,-.074],[-.5624,-.075],[-.565,-.0786],[-.5677,-.0822],[-.5719,-.0832],[-.5751,-.0863],[-.5793,-.0883],[-.5805,-.0924],[-.5842,-.095],[-.5868,-.0986],[-.59,-.1017],[-.5922,-.1059],[-.5949,-.1095],[-.596,-.1136],[-.5956,-.1184],[-.5919,-.121],[-.5878,-.1211],[-.5836,-.1212],[-.5794,-.1213],[-.5752,-.1203],[-.571,-.1204],[-.5668,-.1194],[-.5626,-.1184],[-.5584,-.1174],[-.5542,-.1185],[-.55,-.1165],[-.5458,-.1166],[-.5416,-.1156],[-.5374,-.1157],[-.5332,-.1137],[-.529,-.1127],[-.5248,-.1128],[-.5206,-.1129],[-.5164,-.1129],[-.5122,-.1109],[-.508,-.1099],[-.5038,-.11],[-.4996,-.108],[-.4954,-.1081],[-.4912,-.1071],[-.487,-.1051],[-.4828,-.1041],[-.4786,-.1031],[-.4744,-.1032],[-.4702,-.1012],[-.466,-.1002],[-.4618,-.0992],[-.4586,-.0961],[-.4544,-.0952],[-.4502,-.0952],[-.446,-.0943],[-.4418,-.0933],[-.4376,-.0913],[-.4334,-.0924],[-.4292,-.0904],[-.425,-.0884],[-.4208,-.0874],[-.4166,-.0875],[-.4124,-.0865],[-.4082,-.0855],[-.404,-.0856],[-.3998,-.0836],[-.3956,-.0826],[-.3914,-.0816],[-.3871,-.0796],[-.3829,-.0786],[-.3787,-.0777],[-.3745,-.0756],[-.3703,-.0747],[-.3661,-.0726],[-.3619,-.0717],[-.3577,-.0707],[-.3535,-.0697],[-.3524,-.0687]];
+CF('catfish',{top:[[.505,.008],[.5,-.001],[.495,-.0045],[.485,-.0148],[.475,-.0188],[.455,-.0257],[.435,-.0327],[.415,-.0365],[.395,-.0425],[.375,-.0484],[.355,-.0533],[.335,-.0592],[.315,-.0652],[.295,-.0711],[.275,-.076],[.255,-.0808],[.235,-.0857],[.218,-.09],[.19,-.093],[.16,-.0955],[.135,-.0965],[.1,-.097],[0,-.0975],[-.1,-.0965],[-.155,-.0938],[-.2,-.094],[-.22,-.089],[-.24,-.08],[-.26,-.071],[-.28,-.064],[-.3,-.0597],[-.32,-.0595],[-.335,-.0622],[-.345,-.0662],[-.355,-.0691],[-.365,-.0721],[-.375,-.0761],[-.385,-.0791],[-.395,-.0831],[-.4,-.084]],
+  rear:[[-.4,-.084],[-.403,-.06],[-.404,-.02],[-.403,.02],[-.4,.0425]],
+  bot:[[.505,.012],[.495,.02],[.485,.026],[.47,.036],[.455,.046],[.44,.053],[.42,.06],[.4,.064],[.38,.068],[.36,.071],[.34,.0755],[.32,.079],[.3,.083],[.28,.088],[.26,.092],[.24,.095],[.22,.0965],[.2,.0985],[.18,.1],[.15,.1],[.12,.0995],[.1,.099],[.05,.1],[.02,.0995],[0,.1],[-.04,.095],[-.08,.088],[-.12,.08],[-.16,.07],[-.2,.061],[-.24,.05],[-.27,.04],[-.3,.029],[-.315,.0205],[-.325,.0185],[-.335,.0205],[-.345,.0217],[-.355,.0271],[-.365,.0304],[-.375,.0327],[-.385,.036],[-.395,.0404],[-.4,.0425]],lateral:null,edgeCol:'rgba(28,32,38,.32)',
+  gill:{x:.291,kt:24,kb:10.6},tailFin:{type:'fork',spread:.1,notch:.31,tip:-.62},
+  grad:[[0,'#263038'],[.15,'#36424a'],[.3,'#54606a'],[.45,'#7c868c'],[.6,'#a6acae'],[.72,'#c8cac8'],[.85,'#e4e4de'],[1,'#eeeee8']],bellyTint:[240,240,232,.3],finStyle:catFins('80,88,94','28,32,36'),
+  finSpec:{
+    // dorsal: spine-led; the soft rays run from the base to the rear margin, which falls almost straight from the tip
+    dorsal:D=>{const tp=D.topAt,o=[...CC_D];for(let x=.218;x>=.14;x-=.006)o.push([x,tp(x)+.004]);
+      const rays=[];for(let i=1;i<8;i++){const u=i/8,bx=lerp(.212,.146,u),e=CC_D[Math.max(1,Math.round(CC_DT*(1-u*.9)))];rays.push([bx,tp(bx)-.002,e[0],e[1]]);}
+      return{o,rays,spines:[[.219,tp(.219),CC_D[CC_DT][0]+.002,CC_D[CC_DT][1]+.004]]};},
+    // adipose: a fleshy lobe, free at the rear
+    adipose:D=>{const tp=D.topAt,o=[...CC_AD];for(let x=-.208;x>=-.268;x-=.006)o.push([x,tp(x)+.004]);return{o};},
+    // anal: long, its base rising toward the tail; the rays slant well back, so each tip lies behind its root
+    anal:D=>{const bt=D.botAt,o=[...CC_AN];for(let x=-.3;x<=0;x+=.006)o.push([x,bt(x)-.004]);
+      const rays=[],n=CC_AN.length;for(let i=0;i<27;i++){const u=(i+.5)/27,bx=lerp(-.004,-.296,u),e=CC_AN[Math.min(n-2,Math.round((.05+.93*u)*(n-1)))];rays.push([bx,bt(bx)-.002,e[0],e[1]]);}
+      return{o,rays};},
+    pect:D=>pc(D,{x:.29,y:.036,len:.11,w:.04,ang:.1}),
+    // pelvic: a paddle swept back from a short base
+    pelvic:D=>{const bt=D.botAt,o=[...CC_PV];for(let x=.034;x<=.11;x+=.006)o.push([x,bt(x)-.004]);
+      const rays=[],n=CC_PV.length;for(let i=0;i<9;i++){const u=(i+.5)/9,bx=lerp(.106,.04,u),e=CC_PV[Math.min(n-2,Math.round((.12+.8*u)*(n-1)))];rays.push([bx,bt(bx)-.002,e[0],e[1]]);}
+      return{o,rays,spines:null};}},
+  head:{eye:{x:.427,y:.001,r:.0122,iris:['#d0ccd0','#aeaaa6','#6c737a'],pupil:.42},nostril:[.468,-.02],mouth:null,barbels:[]},
+  marks:()=>{}});
+// The channel cat is painted in more depth than the shared catfish recipe gives: a dark slate saddle with a soft,
+// uneven lower edge over silver sides with a faint blue-lavender sheen, a pure white belly; small round black spots
+// thickest on the upper sides; the lateral line as a row of pale pores; sensory pores on the head; a wet highlight
+// along the back and the top of the head; fleshy lips; a small gold-olive eye; a pectoral led by a stout, saw-edged
+// spine; barbels that are thick at the base and taper to a fine tip, dark above and paler below.
+(()=>{const D=R.S.catfish,base=D.head,F0=D.finStyle;
+  // the gill opening as on the plate: nearly upright behind the eye's level, sweeping forward to the throat below
+  // traced off the plate as [y, x]: the bony edge of the gill cover, the back edge of the tan membrane behind it, and the
+  // cover's lower edge running forward along the throat
+  const GE=[[-.021,.3005],[-.0083,.2965],[.0042,.2957],[.0147,.298],[.025,.3044],[.0353,.313],[.0456,.3226],[.0559,.3322],[.0631,.3407],[.0671,.3502]],
+    GB=[[-.021,.2905],[-.0145,.2901],[-.0019,.2862],[.0107,.2874],[.021,.2928],[.0335,.3014],[.0438,.31],[.0541,.3185],[.0634,.3271],[.0695,.3355]],
+    GL=[[.3502,.0671],[.3585,.0659],[.371,.0626],[.3856,.0602]];
+  const yi=(L,y)=>{if(y<=L[0][0])return L[0][1]+(y-L[0][0])*(L[1][1]-L[0][1])/(L[1][0]-L[0][0]);for(let i=1;i<L.length;i++)if(y<=L[i][0])return lerp(L[i-1][1],L[i][1],(y-L[i-1][0])/(L[i][0]-L[i-1][0]));const n=L.length;return L[n-1][1]+(y-L[n-1][0])*(L[n-1][1]-L[n-2][1])/(L[n-1][0]-L[n-2][0]);};
+  D.gillAt=y=>yi(GE,y);
+  // the lateral line, measured off the plate
+  const LL=x=>x>.1?lerp(-.009,-.006,cl((x-.1)/.18,0,1)):x>-.1?lerp(-.014,-.009,(x+.1)/.2):lerp(-.021,-.014,cl((x+.34)/.24,0,1));
+  // the spots where the plate has them: [x, y, radius]
+  const SPOTS=[[.131,-.057,.0016],[-.026,-.044,.002],[.178,-.046,.0031],[.153,-.043,.0016],[-.337,-.032,.0029],[-.161,-.032,.0026],[-.193,-.027,.0024],[-.055,-.029,.0026],[-.093,-.025,.0026],[.022,-.027,.0018],[-.303,-.016,.0025],[-.281,-.017,.0024],[-.316,-.013,.0018],[-.164,-.016,.0014],[-.118,-.015,.0014],[.074,-.016,.0021],[.124,-.017,.0016],[-.242,-.004,.0016],[-.152,-.005,.002],[.034,-.007,.0026],[.145,-.009,.0014],[-.227,.005,.0018],[-.144,.008,.0029],[-.194,.011,.0022],[.1,.008,.0024],[-.119,.015,.0031],[-.045,.014,.0026],[-.071,.017,.0014],[-.225,.021,.0017],[.125,.024,.0014],[.094,.03,.002]];
+  const tb=x=>{const z=cl(x,-.4,.5),t=D.topAt(z),b=D.botAt(z),m=(t+b)/2;return[m+(t-m)*1.15,m+(b-m)*1.15];};
+  const band=(k,f0,f1,col,wob,seed)=>{k.fillStyle=col;k.beginPath();for(let x=.52;x>=-.4;x-=.006){const [t,b]=tb(x);k.lineTo(x,lerp(t,b,f0+(wob?wob*(noise(x*9+seed,seed,3)-.5):0)));}
+    for(let x=-.4;x<=.52;x+=.006){const [t,b]=tb(x);k.lineTo(x,lerp(t,b,f1+(seed===3?ss(-.05,-.34,x)*.14:0)+(wob?wob*(noise(x*7+seed,seed+3,3)-.5):0)));}k.closePath();k.fill();};
+  D.light={belly:.28,rimBelly:.85};
+  // the body's colour field, sampled from the plate down the side at matched stations (fraction top->bottom, 0..1 by .1):
+  // a narrow slate back, warm tan upper flank amidships going silver-blue toward the tail, pale silver below, white belly
+  const FK=[[-.4,'78848e 9aa4ac b0b6bc b2b7bc b6babf b6bbc0 bcc1c5 c6cacd d0d4d6 dcdfe2 e4e6e8'],[-.355,'78848e 9aa4ac b0b6bc b2b7bc b6babf b6bbc0 bcc1c5 c6cacd d0d4d6 dcdfe2 e4e6e8'],
+    [-.26,'44505a 8a949c b4bac0 b8bcbf bcbdbc c0c2c2 c2c6c8 c8ccce d2d5d6 e6e8ea eeeff0'],[-.15,'2e363d 4e555a 8e8a86 aea69c b0aca4 bcbcb8 c4c6c6 ccd0d0 d6d8d8 eaecec f2f2f3'],
+    [-.03,'262c31 3c4246 706a64 a09280 a69886 a49c90 b2b0aa c2c4c2 ced0ce e6e8e8 f2f2f4'],[.1,'22282d 343b40 5a5c5c 80807c 96948e 968e84 a8a8a6 c2c6ca d0d3d4 e8eaee f2f3f6'],
+    [.22,'20272c 2c343a 5c6268 767a80 62686c 4e5458 70767a a6aeb4 c8ccd0 e8eaee f2f3f6'],[.34,'20262a 2a3034 3c4246 565a5e 6e7274 8a8e90 a4a8ac bcc0c4 d4d8da e8eaec f0f1f3'],
+    [.46,'262a2e 2e3438 40464a 52585c 646a6e 7c8286 989ca0 b4b8bc ccd0d4 dcdee0 e4e6e8'],[.56,'262a2e 2e3438 40464a 52585c 646a6e 7c8286 989ca0 b4b8bc ccd0d4 dcdee0 e4e6e8']]
+    .map(([x,s])=>[x,s.split(' ').map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)))]);
+  D.markings=k=>{
+    for(let x=.54;x>=-.41;x-=.004){let j=0;while(j<FK.length-2&&FK[j+1][0]<x)j++;const [xa,A]=FK[j],[xb,B]=FK[j+1],u=cl((x-xa)/(xb-xa),0,1),t=D.topAt(cl(x,-.4,.5)),b=D.botAt(cl(x,-.4,.5));
+      const g=k.createLinearGradient(0,t,0,b);for(let i=0;i<11;i++){const c=A[i].map((v,q)=>Math.round(lerp(v,B[i][q],u)));g.addColorStop(i/10,`rgb(${c})`);}
+      k.fillStyle=g;k.fillRect(x-.0024,t-.03,.0052,b-t+.06);}
+    band(k,-.2,.13,'rgba(30,36,42,.35)',.14,3);// the lower edge of the dark back, soft and uneven
+    band(k,.26,.5,'rgba(170,140,108,.12)',.12,8);// a little warmth wandering through the tan
+  };
+  D.sharp=k=>{const r=rng(151);
+    // muscle bands (myomeres), crisp as on the plate: a short pale streak slanting up and back above the lateral line, a
+    // longer one slanting down and back below it, and a serrated row of short ticks low on the side above the anal fin
+    // painted as soft tapered wedges, as on the plate: above the lateral line each streak widens and brightens upward and
+    // leans back; below it a longer one runs down and back; low on the side a row of small bright teeth points up
+    {const rm=rng(5),wedge=(x0,y0,x1,y1,w,col,a)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),px=-dy/l*w/2,py=dx/l*w/2,g=k.createLinearGradient(x0,y0,x1,y1);
+        g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.55,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},${a*.25})`);k.fillStyle=g;
+        k.beginPath();k.moveTo(x0,y0);k.quadraticCurveTo(lerp(x0,x1,.6)+px,lerp(y0,y1,.6)+py,x1+px*.6,y1+py*.6);k.lineTo(x1-px*.6,y1-py*.6);k.quadraticCurveTo(lerp(x0,x1,.6)-px,lerp(y0,y1,.6)-py,x0,y0);k.fill();};
+      for(let x=.235;x>-.35;x-=.0125){const t=D.topAt(x),b=D.botAt(x),yl=LL(x),xx=x+(rm()-.5)*.003,f=ss(.25,.15,x)*ss(-.36,-.3,x),a=(.3+rm()*.22)*f,w=.0042+rm()*.0016;
+        wedge(xx+.001,lerp(yl,t,.08),xx-.017,lerp(yl,t,.8),w,'238,238,232',a);
+        wedge(xx+.003,lerp(yl,t,.1),xx-.013,lerp(yl,t,.7),.0016,'96,84,66',a*.35);// the shadowed front edge of the band
+        wedge(xx,lerp(yl,b,.06),xx-.014,lerp(yl,b,.62),w*1.1,'240,242,244',a*.9);
+        if(x<.2&&x>-.32){const yb=lerp(yl,b,.58+rm()*.06),h=.012+rm()*.008;wedge(xx+.001,yb,xx-.003,yb+h,.0055,'250,250,248',(.3+rm()*.2)*f*ss(-.3,-.05,x));}}}
+    // spots, placed as on the plate; a little taller than wide, and at least about a pixel across
+    {const r=rng(151);for(const [x,y,r0] of SPOTS){const rr=Math.max(r0,.55/k.getTransform().a);k.fillStyle=`rgba(14,16,20,${.7+r()*.25})`;k.beginPath();k.ellipse(x,y,rr*.9,rr*1.2,r()*.4-.2,0,TAU);k.fill();}}
+    // lateral line: a row of tiny pale pores along the middle of the side
+    k.strokeStyle='rgba(60,58,54,.42)';k.lineWidth=.0016;k.beginPath();for(let x=.28;x>-.395;x-=.005){const y=LL(x);x>.275?k.moveTo(x,y):k.lineTo(x,y);}k.stroke();
+    k.strokeStyle='rgba(236,238,240,.12)';k.lineWidth=.003;k.beginPath();for(let x=.26;x>-.34;x-=.005){const y=LL(x)+.0035;x>.255?k.moveTo(x,y):k.lineTo(x,y);}k.stroke();// the pale band just under it
+
+    // sensory pores scattered over the head
+    k.fillStyle='rgba(230,232,228,.35)';for(let i=0;i<26;i++){const x=lerp(.3,.48,r()),y=lerp(D.topAt(x)+.01,D.botAt(x)-.02,r());k.beginPath();k.arc(x,y,.0013,0,TAU);k.fill();}};
+  D.finStyle=Object.assign({},F0,catFins('128,144,164','176,190,206'));D.finStyle.dorsal=Object.assign({},D.finStyle.dorsal,{mem:[[0,'rgba(80,92,102,.75)'],[1,'rgba(80,92,102,.92)']],spineCol:'rgba(40,48,58,.9)'});D.finStyle.adipose=Object.assign({},D.finStyle.adipose,{mem:[[0,'#555a5e'],[1,'#555a5e']]});
+  // membranes pale at the base and dusky toward the edge, as on the plate
+  D.finStyle.anal=Object.assign({},D.finStyle.anal,{mem:[[0,'rgba(184,196,210,.72)'],[.6,'rgba(140,156,178,.85)'],[1,'rgba(98,114,138,.95)']]});
+  D.finStyle.pelvic=Object.assign({},D.finStyle.pelvic,{mem:[[0,'rgba(184,196,210,.72)'],[1,'rgba(104,120,142,.92)']]});
+  D.finStyle.tail=Object.assign({},D.finStyle.tail,{mem:[[0,'rgba(188,194,200,1)'],[.2,'rgba(168,180,194,.98)'],[.5,'rgba(132,150,174,.96)'],[1,'rgba(112,130,156,.96)']]});
+  for(const k in D.finStyle)D.finStyle[k]=Object.assign({},D.finStyle[k],{margin:'rgba(40,50,64,.22)',marginW:.008,edge:.16});// soft fin edges, no hard outline
+  Object.assign(D.finStyle.tail,{ray:'rgba(206,216,228,.6)',shade:'rgba(70,88,116,.12)',margin:'rgba(86,104,130,.35)',marginW:.008,trail:'rgba(38,42,50,.8)',trailW:.008});
+  // the stalk's colours down its depth near the tail (dark back, silver side, pale belly), used to carry it into the fin
+  const stalkGrad=c=>{const g=c.createLinearGradient(0,-.1,0,.06);[[0,'50,56,60'],[.1,'62,68,72'],[.19,'120,128,134'],[.31,'200,200,194'],[.5,'192,194,192'],[.69,'180,186,190'],[.875,'204,208,210'],[1,'214,218,220']].forEach(([q,col])=>g.addColorStop(q,`rgb(${col})`));return g;};
+  // the tail, traced from the plate; it sways about its base like the shared tail does
+  {const f0=D.fins,k=x=>cl((-.35-x)/.24,0,1);D.fins=sw=>{const F=f0(sw),sh=p=>[p[0],p[1]+(sw||0)*.33*k(p[0])],o=CC_TL.map(sh),n=CC_TL.length,rays=[];
+      // the rays show from where the stalk's silver gives way to fin, about .03 behind the body's end
+      for(let i=0;i<36;i++){const u=(i+.5)/36,e=sh(CC_TL[Math.round(lerp(5,n-6,u))]);const b0=[-.385,lerp(.034,-.078,u)],t0=cl((.035+.025*hash(i,7))/Math.max(.05,b0[0]-e[0]),0,.6);rays.push([lerp(b0[0],e[0],t0),lerp(b0[1],e[1],t0),e[0],e[1]]);/* rays show from where the stalk's colour fades */}
+      // the trailing edge (lobe tip to lobe tip through the fork) is dark on the plate
+      let a=0,b=0;CC_TL.forEach((p,i)=>{if(p[1]<-.03&&p[0]<CC_TL[a][0]||CC_TL[a][1]>=-.03)a=p[1]<-.03?i:a;if(p[1]>.03&&(CC_TL[b][1]<=.03||p[0]<CC_TL[b][0]))b=i;});
+      const trail=o.slice(Math.min(a,b),Math.max(a,b)+1);
+      // the stalk's colouring (dark back, silver side, pale belly) runs on into the base of the fin and fades out
+      const paint=c=>{const g=stalkGrad(c);
+        c.fillStyle=g;for(let x=-.39;x>-.48;x-=.004){c.globalAlpha=cl(1-(-.405-x)/.07,0,1)**1.4;c.fillRect(x-.0042,-.16,.0044,.32);}c.globalAlpha=1;};
+      F.tail={o,rays,trail,paint,base:-.355,tip:-.6};return F;};}
+  for(const k of ['dorsal','anal','pelvic'])D.finStyle[k].ray='rgba(58,72,90,.62)';
+  D.finStyle.anal.mem=[[0,'rgba(208,212,212,.93)'],[.35,'rgba(172,184,194,.94)'],[1,'rgba(148,166,184,.96)']];
+  D.finStyle.pelvic.mem=[[0,'rgba(172,188,204,.93)'],[1,'rgba(120,142,166,.96)']];
+  D.finStyle.dorsal.mem=[[0,'rgba(106,118,130,.95)'],[1,'rgba(134,144,154,.93)']];
+  D.finStyle.adipose=Object.assign({},D.finStyle.adipose,{mem:[[0,'#3a4044'],[.35,'#6e767c'],[1,'#9aa2a8']],margin:'rgba(34,40,46,.55)',marginW:.006});
+  D.frontFins={pre:[],post:['pelvic']};
+  D.hd=Object.assign({},D.hd,{barbels:null,noGill:true,mouth:null,nostril:[.468,-.006],eye:Object.assign({},D.hd.eye,{iris:['#e2d6de','#bcaab6','#7c6e7a'],pupil:.44,ring:'rgba(30,34,40,.85)'})});
+  let minW=0;// barbels keep at least a pixel of width on small pictures, or they vanish at game size
+  const tap=(c,pts,w0,w1,col,hi)=>{w0=Math.max(w0,minW);w1=Math.max(w1,minW*.45);const q=cr(pts,10),L=[],R2=[];for(let i=0;i<q.length;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,w=lerp(w0,w1,i/(q.length-1))/2;
+      L.push([q[i][0]-dy/l*w,q[i][1]+dx/l*w]);R2.push([q[i][0]+dy/l*w,q[i][1]-dx/l*w]);}
+    c.fillStyle=col;c.beginPath();L.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));for(const p of R2.reverse())c.lineTo(...p);c.closePath();c.fill();
+    if(hi){c.strokeStyle=hi;c.lineWidth=w0*.22;c.lineCap='round';c.beginPath();q.slice(0,Math.ceil(q.length*.7)).forEach((p,i)=>i?c.lineTo(p[0],p[1]-w0*.15):c.moveTo(p[0],p[1]-w0*.15));c.stroke();}};
+  // pectoral: a stout spine as the leading edge, a fan of soft rays behind it, set low just behind the gill opening
+  const PB=[.29,.035],PS=[.183,.045],PM=[[.29,.034],[.183,.045],[.177,.05],[.186,.059],[.206,.07],[.232,.079],[.254,.078],[.274,.066],[.288,.051]];
+  const pect=c=>{const q=cr(PM,8);let g=c.createLinearGradient(PB[0],0,.18,0);g.addColorStop(0,'rgba(196,204,212,.92)');g.addColorStop(.6,'rgba(170,180,192,.92)');g.addColorStop(1,'rgba(146,158,172,.9)');
+    c.fillStyle=g;c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();
+    c.save();c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip();
+    for(let i=1;i<10;i++){const u=i/10,e=q[Math.round(lerp(2,q.length-3,u))],bx=PB[0]-.002,by=lerp(PB[1]+.003,.05,u);
+      c.strokeStyle='rgba(58,70,86,.78)';c.lineWidth=.0024;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(lerp(bx,e[0],.5),lerp(by,e[1],.5)-.002,e[0],e[1]);c.stroke();
+      c.strokeStyle='rgba(232,236,240,.32)';c.lineWidth=.0011;c.beginPath();c.moveTo(bx,by-.0015);c.quadraticCurveTo(lerp(bx,e[0],.5),lerp(by,e[1],.5)-.0035,e[0],e[1]-.0015);c.stroke();}
+    c.restore();
+    tap(c,[PB,[lerp(PB[0],PS[0],.5),lerp(PB[1],PS[1],.5)-.001],PS],.0062,.0016,'rgba(58,68,80,.95)','rgba(214,220,224,.45)');
+    };
+  // behind the gill cover, as on the plate: a dark blue-grey hollow over the pectoral's base and a pale wedge above it
+  const axil=(c,H)=>{H.blur(3);c.fillStyle='rgba(40,56,74,.8)';c.beginPath();c.moveTo(.303,.011);c.quadraticCurveTo(.3,.026,.29,.032);c.lineTo(.266,.034);c.quadraticCurveTo(.276,.022,.292,.012);c.closePath();c.fill();
+    c.fillStyle='rgba(240,242,244,.75)';c.beginPath();c.moveTo(.246,.018);c.quadraticCurveTo(.262,.011,.287,.008);c.lineTo(.283,.015);c.quadraticCurveTo(.266,.017,.25,.022);c.closePath();c.fill();H.blur(0);};
+  D.head=(c,H)=>{minW=H.Lp?1.3/H.Lp:0;
+    c.save();D.bodyPath(c);c.clip();H.blur(5);
+    {const ys=x=>lerp(-.012,.004,cl((x-.28)/.22,0,1));// the head-shield line: gill top, just over the eye, to the snout
+      let g=c.createLinearGradient(0,-.02,0,.07);g.addColorStop(0,'rgba(100,96,88,.45)');g.addColorStop(.55,'rgba(100,96,88,.3)');g.addColorStop(1,'rgba(100,96,88,0)');c.fillStyle=g;// cheek/gill cover: grey-brown, fading out toward the throat
+      c.beginPath();c.moveTo(.52,-.2);for(let y=-.2;y<=.12;y+=.005)c.lineTo(D.gillAt(y)-.004,y);c.lineTo(.52,.12);c.closePath();c.fill();
+      g=c.createLinearGradient(.25,0,.31,0);g.addColorStop(0,'rgba(34,38,42,0)');g.addColorStop(1,'rgba(24,28,32,.9)');c.fillStyle=g;// skull cap: slate
+      c.beginPath();c.moveTo(.25,-.2);for(let x=.25;x<=.52;x+=.01)c.lineTo(x,ys(x));c.lineTo(.52,-.2);c.closePath();c.fill();}
+    H.blur(0);c.restore();
+    base(c,H);
+    // the eye as on the plate: a dark rim, a pale ring, a light grey iris with a lilac cast, a big black pupil
+    {const {x:ex,y:ey}=D.hd.eye,r=.0108;let g;c.fillStyle='rgba(28,32,38,.9)';c.beginPath();c.ellipse(ex,ey,r*1.32,r*1.22,-.08,0,TAU);c.fill();
+      c.fillStyle='rgba(226,230,236,.95)';c.beginPath();c.arc(ex,ey,r*1.08,0,TAU);c.fill();
+      g=c.createRadialGradient(ex-r*.2,ey-r*.25,r*.1,ex,ey,r*.95);g.addColorStop(0,'#e6dce4');g.addColorStop(.6,'#bdb0bc');g.addColorStop(1,'#8c8292');c.fillStyle=g;c.beginPath();c.arc(ex,ey,r*.92,0,TAU);c.fill();
+      c.fillStyle='#060607';c.beginPath();c.arc(ex+r*.04,ey+r*.02,r*.45,0,TAU);c.fill();
+      c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(ex-r*.22,ey-r*.26,r*.13,0,TAU);c.fill();}
+    c.strokeStyle='rgba(226,230,230,.42)';c.lineWidth=.002;c.beginPath();for(let x=.322;x<=.405;x+=.003){const u=(x-.322)/.083,y=lerp(-.031,-.012,u*u*.6+u*.4)+.0013*Math.sin(x*300+Math.sin(x*90)*2);x<.324?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();// the row of sensory pores over the gill cover toward the eye
+    c.save();D.bodyPath(c);c.clip();
+    // the gill opening: a soft shadow under the edge of the gill cover, lit along its front
+    const gy=[];for(let y=-.021;y<=.0672;y+=.002)gy.push([yi(GE,y),y]);
+    {const bk=gy.map(([x,y])=>[yi(GB,y),y]);
+      // the tan gill membrane between the cover's edge and the body, lit along its middle and edged dark behind
+      let G=c.createLinearGradient(0,-.02,0,.07);G.addColorStop(0,'rgba(104,84,64,.92)');G.addColorStop(.45,'rgba(146,110,78,.95)');G.addColorStop(1,'rgba(160,122,88,.95)');
+      c.fillStyle=G;c.beginPath();gy.forEach(([x,y],i)=>i?c.lineTo(x-.0008,y):c.moveTo(x-.0008,y));for(const p of bk.slice().reverse())c.lineTo(...p);c.closePath();c.fill();
+      // low down the membrane shows white between a thin tan border and the cover's edge
+      c.fillStyle='rgba(240,242,244,.95)';c.beginPath();const lo=gy.filter(p=>p[1]>.03);lo.forEach(([x,y],i)=>{const q=[x-.0022,y];i?c.lineTo(...q):c.moveTo(...q);});
+      for(const [x,y] of lo.slice().reverse())c.lineTo(Math.min(x-.0026,yi(GB,y)+.0022+.004*(1-ss(.03,.045,y))),y);c.closePath();c.fill();
+      c.globalAlpha=.5;c.strokeStyle='rgb(228,196,166)';c.lineWidth=.0016;c.beginPath();gy.filter(p=>p[1]<.034).forEach(([x,y],i)=>{const q=[lerp(x,yi(GB,y),.45),y];i?c.lineTo(...q):c.moveTo(...q);});c.stroke();
+      c.globalAlpha=.65;c.strokeStyle='rgb(70,54,40)';c.lineWidth=.0013;c.beginPath();bk.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.globalAlpha=1;
+      // the cover's edge: a firm dark line from the top of the opening, round and forward along the throat
+      c.strokeStyle='rgba(18,20,22,.85)';c.lineWidth=.0034;c.lineJoin='round';c.lineCap='round';c.beginPath();gy.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));for(const [x,y] of GL)c.lineTo(x,y);c.stroke();
+      // its top curving forward into the head
+      c.strokeStyle='rgba(18,20,22,.7)';c.lineWidth=.003;c.beginPath();c.moveTo(.3005,-.021);c.quadraticCurveTo(.305,-.0265,.3129,-.027);c.quadraticCurveTo(.322,-.0288,.3317,-.0299);c.stroke();}
+    const ln=(dx,w,col)=>{};
+    // the gill cover is a raised bony plate: a soft lit band just inside its rim, shading toward the rim's top, and the pale
+    // gill membrane showing just behind its lower edge
+    if(gy.length>3){const ln2=(dx,w,col,f)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();let st=0;gy.forEach(p=>{if(!f(p[1]))return;st++?c.lineTo(p[0]+dx,p[1]):c.moveTo(p[0]+dx,p[1]);});c.stroke();};
+      H.blur(5);ln2(.018,.016,'rgba(214,218,222,.34)',y=>y>-.025&&y<.065);ln2(.012,.012,'rgba(20,24,28,.22)',y=>y<-.01);H.blur(0);
+      }
+    {const G=c.createRadialGradient(.5,-.004,0,.5,-.004,.065);G.addColorStop(0,'rgba(24,28,32,.5)');G.addColorStop(1,'rgba(24,28,32,0)');c.fillStyle=G;c.fillRect(.4,-.07,.12,.09);}// the snout dark to its tip
+    H.blur(3);{const g=c.createLinearGradient(0,-.016,0,.04);g.addColorStop(0,'rgba(236,240,242,0)');g.addColorStop(.3,'rgba(236,240,242,.7)');g.addColorStop(1,'rgba(236,240,242,.85)');c.fillStyle=g;c.beginPath();c.moveTo(.356,-.016);c.quadraticCurveTo(.361,.01,.358,.04);c.lineTo(.344,.04);c.quadraticCurveTo(.351,.012,.354,-.016);c.closePath();c.fill();}H.blur(0);// the pale streak down and forward across the cheek
+    // the chin and throat paler, the lower jaw set back under the overhanging snout
+    let g=c.createRadialGradient(.43,.04,0,.43,.04,.06);g.addColorStop(0,'rgba(244,242,236,.5)');g.addColorStop(1,'rgba(244,242,236,0)');c.fillStyle=g;c.fillRect(.3,0,.22,.12);
+    // wet highlights: a long soft streak along the back and a smaller one over the head
+    H.blur(6);c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=.012;c.lineCap='round';c.beginPath();for(let x=.42;x>-.28;x-=.01){const y=D.topAt(x)+.014+(x<0?-x*.01:0);x>.41?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+    c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=.02;c.beginPath();c.moveTo(.47,D.topAt(.47)+.012);c.quadraticCurveTo(.42,D.topAt(.42)+.014,.34,D.topAt(.34)+.016);c.stroke();
+    H.blur(0);
+    c.restore();
+    // across the join of body and tail the same colours are laid over both, so no edge shows where the body's outline ends
+    {c.save();c.beginPath();const T=CC_TL.filter(p=>p[0]>-.44);c.moveTo(-.375,D.topAt(-.375));for(const p of T.filter(p=>p[1]<-.02).sort((a,b)=>b[0]-a[0]))c.lineTo(...p);for(const p of T.filter(p=>p[1]>=-.02).sort((a,b)=>a[0]-b[0]))c.lineTo(...p);c.lineTo(-.375,D.botAt(-.375));c.closePath();c.clip();
+      c.fillStyle=stalkGrad(c);for(let x=-.375;x>-.44;x-=.003){c.globalAlpha=x>-.4?ss(-.375,-.398,x):ss(-.44,-.408,x);c.fillRect(x-.0032,-.16,.0034,.32);}c.globalAlpha=1;c.restore();}
+    // mouth: a thick fleshy upper lip wrapping round the snout, the lower jaw tucked behind it
+    const ML=[[.494,.026],[.484,.034],[.47,.041],[.455,.047],[.44,.052]];
+    const path=(o)=>{const q=cr(ML,6);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]+o):c.moveTo(p[0],p[1]+o));};
+    // the upper jaw's edge, carrying the long barbel's base from the snout to the corner of the mouth; the lips lie over it
+    {const g=c.createRadialGradient(.478,.018,0,.478,.018,.03);g.addColorStop(0,'rgba(40,44,48,.45)');g.addColorStop(1,'rgba(40,44,48,0)');c.fillStyle=g;c.beginPath();c.moveTo(.505,.006);c.lineTo(.44,.05);c.lineTo(.44,.02);c.lineTo(.5,-.006);c.closePath();c.fill();}
+    c.lineCap='round';c.strokeStyle='rgba(34,36,40,.8)';c.lineWidth=.0022;c.beginPath();c.moveTo(.501,.009);c.quadraticCurveTo(.484,.02,.475,.0247);c.quadraticCurveTo(.46,.034,.4406,.055);c.stroke();// the upper jaw's edge, with the long barbel's base along it
+    // the lips as on the plate: a narrow pink band under the overhanging snout, rounded at the front and set back from
+    // the snout's tip, sloping down and back to the corner of the mouth
+    {const LP=cr([[.4935,.0282],[.4896,.0268],[.4755,.0258],[.4667,.0305],[.4583,.0365],[.4505,.0435],[.4512,.0478],[.4615,.0438],[.474,.0398],[.4875,.0368],[.4952,.0332],[.4935,.0282]],5);
+      const g=c.createLinearGradient(0,.026,0,.046);g.addColorStop(0,'rgba(214,160,168,.95)');g.addColorStop(.55,'rgba(232,186,192,.95)');g.addColorStop(1,'rgba(242,214,218,.9)');c.fillStyle=g;c.beginPath();LP.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();
+      c.lineCap='round';c.strokeStyle='rgba(60,36,40,.5)';c.lineWidth=.0014;c.beginPath();c.moveTo(.4925,.0278);c.quadraticCurveTo(.474,.0265,.452,.039);c.stroke();
+      c.strokeStyle='rgba(252,234,236,.55)';c.lineWidth=.0016;c.beginPath();c.moveTo(.491,.0335);c.quadraticCurveTo(.474,.0372,.456,.0442);c.stroke();}
+    c.save();D.bodyPath(c);c.clip();axil(c,H);c.restore();pect(c);
+    // barbels, traced from the plate: the long one from the corner of the mouth, the far-side one appearing below the
+    // chin, the two short nostril barbels standing up over the snout, and four chin barbels splaying down
+        tap(c,[[.4406,.055],[.4219,.0724],[.4089,.0882],[.3984,.1013],[.3854,.1145],[.3698,.1263],[.3542,.1355],[.3333,.145],[.3125,.1495],[.2943,.1511],[.2799,.1497]],.0042,.0011,'rgba(36,38,42,.95)','rgba(150,154,158,.35)');
+    tap(c,[[.4349,.0618],[.4115,.0776],[.3906,.0908],[.3672,.1039],[.3464,.1158],[.3255,.1263],[.3073,.1329],[.2969,.1368]],.0032,.0009,'rgba(46,50,54,.85)',null);
+    tap(c,[[.472,-.0105],[.478,-.024],[.4858,-.0381]],.0024,.0008,'rgba(78,84,90,.92)',null);tap(c,[[.4885,-.0095],[.4965,-.0205],[.5053,-.0324]],.0024,.0008,'rgba(78,84,90,.92)',null);
+    tap(c,[[.4655,-.0072],[.477,-.0082],[.4895,-.0086]],.0042,.0034,'rgba(160,170,182,.9)','rgba(220,226,232,.5)');// the nostril tube on the side of the snout, the barbels rising from it
+    [[[.4724,.0405],[.4596,.0604],[.4474,.0737]],[[.4742,.0408],[.4666,.0621],[.4544,.0798]],[[.4738,.0402],[.4945,.0574],[.5084,.0711]],[[.4752,.0398],[.5014,.0609],[.5197,.0763]]].forEach((p,i)=>tap(c,p,.002,.0008,i&1?'rgba(110,112,116,.7)':'rgba(92,94,98,.88)',null));};
+})();
 // Blue catfish: blue-grey and silver with no spots, a humped back in front of the dorsal, a long anal fin with a straight edge.
 CF('bluecat',{top:[[.495,.004],[.486,-.026],[.465,-.05],[.43,-.064],[.37,-.078],[.3,-.1],[.22,-.114],[.14,-.116],[.05,-.11],[-.05,-.098],[-.14,-.08],[-.22,-.062],[-.28,-.05],[-.32,-.044],[-.355,-.04]],
   grad:[[0,'#2a3644'],[.15,'#3e4c5c'],[.3,'#5a687a'],[.45,'#7c8898'],[.6,'#a4acb8'],[.72,'#c6ccd2'],[.85,'#e2e4e8'],[1,'#eef0f2']],bellyTint:[240,242,246,.3],finStyle:catFins('80,92,108','28,34,42'),
@@ -10999,7 +11221,10 @@ function tourOpen(){return sbOn()&&lvlInfo().l>=TOUR_LV;}
 function tourRpc(fn,body){return sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_id:sbPid()},body||{}))});}
 function tourMin(){const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;}
 // Tournaments fish the real season (northern), winter as late fall so the water isn't locked up.
-function tourYday(){const m=new Date().getMonth(),k=m>=2&&m<=4?0:m>=5&&m<=7?1:2;return k*SEASON_DAYS+(k===2?5:3);}
+// From the Dec 28 2026 events on, each tournament carries its own day of the year, picked to show its water at its
+// best (bass on their beds in spring, fall colour at the creek, snow at the pond for pickerel, the dry season in the
+// Amazon). Older events use the real month, as before.
+function tourYday(te){if(te&&te.yday!=null&&isFinite(te.yday))return((+te.yday%YEAR_DAYS)+YEAR_DAYS)%YEAR_DAYS;const m=new Date().getMonth(),k=m>=2&&m<=4?0:m>=5&&m<=7?1:2;return k*SEASON_DAYS+(k===2?5:3);}
 function tourHash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return(h>>>0)/4294967296;}
 function tourWx(){const d=new Date(),r=tourHash(d.toISOString().slice(0,10)+'|'+Math.floor(d.getUTCHours()/3)+'|'+G.tour.ev.tid);return r<.2?'fog':r<.48?'rain':'clear';}
 function tourTick(dt){const T=G.tour;S.minutes=tourMin();S.wtimer=999;
@@ -11033,7 +11258,7 @@ function paintTour(d){const b=$('#tourBody'),c=d&&d.cur;let h='';
 function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=Date.now()){toast('That tournament has ended');return;}
   if(!LOCS[te.loc]||!SETUPS[te.rod]||!SPMAP[te.species]||!(te.lures||[]).every(id=>LURES[id])){toast('Update the game to fish this one');return;}
   save();const bak=JSON.stringify(SEA_KEEP?Object.assign({},S,{lure:SEA_KEEP.lure}):S),T=JSON.parse(bak);
-  Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(),minutes:tourMin(),wtimer:999});
+  Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(te),minutes:tourMin(),wtimer:999});
   for(const id of te.lures)T.lures[id]=99;
   // each lure comes in a size the loaner rod can cast, the one whose hook suits the target's mouth when more than one
   // will do (colour stays the angler's own pick). Events that started before this rule keep the tackle they began with.
@@ -14398,6 +14623,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.47", "Channel cats and big trees", ["The channel catfish is redrawn from a reference plate","It bulldogs deep before its first run, thumps hard, and rolls on the line","Rolls twist the line, so don\u2019t crank while the drag slips","Riverbank cottonwoods and sycamores are redrawn","Each tournament now has its own season"]],
   ["v1.46", "Tournament water", ["Starting with Iron Ferry Catfish, every visit has some of the target fish in the water","A fish you land in a tournament stays caught if you leave and come back"]],
   ["v1.45", "Bug fix", ["Fixed a rare error when the game opened during leaf fall"]],
   ["v1.44", "Trees", ["Leafy trees redrawn: rounder, lumpier crowns, with mixed colors in the fall","Bare trees have real branching, with oaks, maples and the odd white birch","New spruce, fir and white pine along the shore, with snow that sits on the branches","Fall leaves drop from the trees instead of out of the sky"]],
