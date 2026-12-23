@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.48a';
+const VERSION='v1.49a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -4806,10 +4806,12 @@ function render(){
   c.lineCap='round';
   // weeds: about a third of the taller clumps stand in front of the fish, so fish slip behind them
   const drawWeed=w=>{if(!w.pk)return;const Zw=sea(),H=w.pH;if(w.shake>0)w.shake=Math.max(0,w.shake-1/60*1.5);const sw=Math.sin(G.t*1.2+w.ph)*(4+H*.06)-(LOC().current?H*.25:0)+(w.shake||0)*Math.sin(G.t*13)*H*.08;
-    // on sloping bottom a clump sits at the deepest point under it, so no blades hang in the water; the bottom,
-    // drawn over the plants, buries the uphill side a little
-    if(w.pb==null)w.pb=Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*Math.max(H*.36,6))));   // the deepest point under the clump, so on a slope none of its base hangs in the water
-    drawPlant(c,w.pk,H,w.pseed,w.x,w.pb+3,sw,{flip:w.pflip,extra:w.pred,sy:Zw.weed,brown:(1-Zw.weed)*.8,dk:dk*.9});};
+    // A clump stands where it was placed (on the bottom at its own x), so its top stays where it was. In the sea a clump sits
+    // at the deepest point under it. In fresh water, where the bottom under the stems' footprint drops below that, the
+    // stems reach down to the lowest point, so no base hangs in the water; the top doesn't move.
+    if(w.pb==null){if(LOC().salt){w.pb=Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*H*.36)));w.pd=0;}
+      else{const b0=bottomAt(w.x),r=Math.max(6,H*.36),lo=Math.max(...[-1,-.5,0,.5,1].map(u=>bottomAt(w.x+u*r)));w.pd=Math.min(lo-b0,H*.5);w.pb=b0+w.pd;}}
+    drawPlant(c,w.pk,H,w.pseed,w.x,w.pb+3,sw,{flip:w.pflip,extra:w.pred,sy:Zw.weed+(w.pd||0)/H,brown:(1-Zw.weed)*.8,dk:dk*.9});};
   const isFront=w=>w.front??(w.front=Math.random()<.32&&w.blades.some(bl=>bl.h>28));
   for(const w of weeds){if(w.x<vx0||w.x>vx1||isFront(w))continue;drawWeed(w);}
   // fish: in the flooded forest some fish pass behind the trunks, so they're drawn before the trunks and the rest after
@@ -14627,6 +14629,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.49", "Weeds back where they were", ["Freshwater weeds stand where they were placed again, at full height","On a slope their stems reach down to the bottom instead of hanging over the bank"]],
   ["v1.48", "Big fish fight bigger", ["A fish bigger than usual for its kind tires slower and runs harder","A fish heavy for your line pulls harder, and the line-break messages say so again","Pot ropes only cut the line if you crank while the fish runs across one"]],
   ["v1.47", "Channel cats and big trees", ["The channel catfish is redrawn from a reference plate","It bulldogs deep before its first run, thumps hard, and rolls on the line","Rolls twist the line, so don\u2019t crank while the drag slips","Riverbank cottonwoods and sycamores are redrawn","Each tournament now has its own season"]],
   ["v1.46", "Tournament water", ["Starting with Iron Ferry Catfish, every visit has some of the target fish in the water","A fish you land in a tournament stays caught if you leave and come back"]],
