@@ -1510,7 +1510,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.47a';
+const VERSION='v1.48a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -4433,7 +4433,12 @@ function startFight(f,gut){G.sess.hooked++;if(S.dev||f.devMade)f.devT=true;setTi
   for(const o of G.fish)if(o!==f&&o.state==='follow'){flee(o,3);}
   if(G.lure.kite){G.lure.kite=false;splash(f.x,1.6);vib(90);}f.state='fight';f.mouthHold=false;G.lure.state='hooked';SFX.hook();vib(70);
   const [a,b]=bandRange(f.sp,f.x);
-  G.fight={f,tension:.35,stamina:1,dir:1,phase:'rest',phaseT:rand(1.2,1.8),thrash:0,thrashT:rand(.4,.9),over:0,slack:0,ty:f.y,t:0,say:'',gut:!!gut};  // the fight starts at the depth it was hooked; later runs pick their own{const h=heftOf(f),lb=fishLb(f);G.fight.heft=h.m;G.fight.heftR=h.R;G.fight.lbTire=Math.max(1,Math.sqrt(lb/15));G.fight.lbDrag=Math.max(1,Math.pow(lb/20,.6));}
+  G.fight={f,tension:.35,stamina:1,dir:1,phase:'rest',phaseT:rand(1.2,1.8),thrash:0,thrashT:rand(.4,.9),over:0,slack:0,ty:f.y,t:0,say:'',gut:!!gut};  // the fight starts at the depth it was hooked; later runs pick their own
+  // weight against the tackle: a fish heavy for the line pulls harder, and big fish tire slower and run faster
+  // Sized against the species' own middle weight, since each species' strength is already tuned for its usual size: a
+  // fish bigger than usual tires slower and runs harder, up to a cap. A fish heavy for the line pulls harder, also capped.
+  {const h=heftOf(f),lb=fishLb(f),mid=fishLb({sp:f.sp,len:(f.sp.len[0]+f.sp.len[1])/2}),rel=lb/mid;
+    G.fight.heft=Math.min(1.3,h.m);G.fight.heftR=h.R;G.fight.lbTire=clamp(Math.sqrt(rel),1,1.35);G.fight.lbDrag=clamp(Math.pow(rel,.6),1,1.5);}
   if(f.sp.bulldog)Object.assign(G.fight,{phase:'sulk',phaseT:rand(2.2,3.8),thumpT:rand(.35,.7)});// a channel cat bulldogs deep before its first run
   // Hooked on the bottom straight under the boat: the fight is a lift, cranking it up through the water to the surface.
   if(G.sea&&G.lure.vert&&!f.sp.giant)Object.assign(G.fight,{vert:true,sounded:true,lift:0});
@@ -9854,11 +9859,10 @@ function seaFight(F,dt){const f=F.f,s=G.sea,out=lineOut(F);
   if(f.x-DOCKX>180)for(const p of pots)if(potRopeNear(p,f,sx)){near='pot';break;}
   // Right at the boat the mate and captain keep the line clear of pot ropes; out away from it, it's up to the angler.
   F.near=near;
-  // A fish running out across a pot rope pulls the line over it. Let it go and the line slides over; crank against the run,
-  // or have the drag too tight to slip, and the rope saws through. Reeling a fish back in past a rope is fine: the line
-  // comes up and over it.
-  if(near==='pot'){const rl=G.input.reel&&F.phase==='run'&&F.dir>0,tight=F.tension>.9;if(rl||tight)F.potWhy=rl?'reel':'tight';F.potT=rl?(F.potT||0)+dt*1.6:tight?(F.potT||0)+dt*(F.tension-.8)*4:Math.max(0,(F.potT||0)-dt*.5);
-    if(F.potT>.8){snap(F.potWhy==='reel'?'You were cranking while it ran across a lobster pot rope. Let it run, and reel once it stops':'The drag was too tight for the line to slide over the pot rope','Cut off on a pot rope!');return true;}}else F.potT=Math.max(0,(F.potT||0)-dt);
+  // A fish running out across a pot rope pulls the line over it. Let it go and the line slides over; crank against the run
+  // and the rope saws through. Reeling a fish back in past a rope is fine: the line comes up and over it.
+  if(near==='pot'){const rl=G.input.reel&&F.phase==='run'&&F.dir>0;F.potT=rl?(F.potT||0)+dt*1.6:Math.max(0,(F.potT||0)-dt*.5);
+    if(F.potT>.8){snap('You were cranking while it ran across a lobster pot rope. Let it run, and reel once it stops','Cut off on a pot rope!');return true;}}else F.potT=Math.max(0,(F.potT||0)-dt);
   return false;}
 // Where a pot's gear is at the fish's depth, matching drawSeaGear: the buoy rope curves down from the buoy to the first
 // trap, and a groundline runs along the bottom to the second. A fish touching either has the line across it.
@@ -9866,7 +9870,7 @@ function potRopeNear(p,f,sx){const bx=p.X-sx,by=SURF,px=bx+p.lean,pb=bottomAt(px
   if(f.y>=by&&f.y<=pb-10){const t=clamp((f.y-by)/Math.max(1,pb-10-by),0,1),rx=bx+p.lean*(.3*t*(1-t)+t*t);if(Math.abs(f.x-rx)<r)return true;}
   return f.y>pb-18&&f.x>px-r&&f.x<qx+r;}
 function seaSay(F){const s=G.sea,big=F.f.sp.giant;
-  if(F.near==='pot'){const out=F.phase==='run'&&F.dir>0;if(out&&G.input.reel){F.say='Stop reeling! It\u2019s running across a pot rope';F.sayK='hot';}else if(F.tension>.9){F.say='Too tight over the pot rope! Ease the drag';F.sayK='hot';}else if(out){F.say='It\u2019s running through the pot lines. Let it go';F.sayK='hot';}else{F.say='Bringing it up over a pot rope';F.sayK='rest';}}
+  if(F.near==='pot'){const out=F.phase==='run'&&F.dir>0;if(out&&G.input.reel){F.say='Stop reeling! It\u2019s running across a pot rope';F.sayK='hot';}else if(out){F.say='It\u2019s running through the pot lines. Let it go';F.sayK='hot';}else{F.say='Bringing it up over a pot rope';F.sayK='rest';}}
   else if(F.vert&&F.phase!=='run'&&F.f.y-SURF>30)F.say=`Crank it up \u00b7 ${Math.round((unwarpY(F.f.y)-SURF)/pxPerFt())} ft down`;
   else if(big&&F.sounded&&F.phase!=='run'&&F.f.y-SURF>(bottomAt(F.f.x)-SURF)*.55)F.say='It\u2019s deep under the boat. Reel while it rests to lift it';
   else if(big&&s.cv>8&&F.phase!=='run')F.say='The captain\u2019s backing down. Gain line!';
@@ -14623,6 +14627,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.48", "Big fish fight bigger", ["A fish bigger than usual for its kind tires slower and runs harder","A fish heavy for your line pulls harder, and the line-break messages say so again","Pot ropes only cut the line if you crank while the fish runs across one"]],
   ["v1.47", "Channel cats and big trees", ["The channel catfish is redrawn from a reference plate","It bulldogs deep before its first run, thumps hard, and rolls on the line","Rolls twist the line, so don\u2019t crank while the drag slips","Riverbank cottonwoods and sycamores are redrawn","Each tournament now has its own season"]],
   ["v1.46", "Tournament water", ["Starting with Iron Ferry Catfish, every visit has some of the target fish in the water","A fish you land in a tournament stays caught if you leave and come back"]],
   ["v1.45", "Bug fix", ["Fixed a rare error when the game opened during leaf fall"]],
