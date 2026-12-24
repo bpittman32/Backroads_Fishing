@@ -47,6 +47,10 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #lureChip{min-width:0;overflow:hidden;flex:1 1 0}
 #lureChip .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #lureChip .nm{overflow:hidden;text-overflow:ellipsis}
+#lureChip .tx{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:flex-start;text-align:left}
+#lureChip .tx>span{max-width:100%}
+#lureChip .sub{font-size:11px;color:var(--lichen-dim);overflow:hidden;text-overflow:ellipsis}
+#lureChip .sub:empty{display:none}
 #clockChip{margin-inline:auto;flex-direction:column;gap:3px;align-items:center;padding:6px 12px;flex:none}
 #clockChip .where{font-family:var(--f-display);font-size:13px;white-space:nowrap;letter-spacing:.03em;color:var(--amber);line-height:1}
 #clockChip{border-color:rgba(242,169,59,.35)}
@@ -784,7 +788,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 <canvas id="turkeyCv" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
-  <button class="chip" id="lureChip" aria-label="Change lure"><span class="dot"></span><span class="nm">Nightcrawler</span></button>
+  <button class="chip" id="lureChip" aria-label="Change lure"><span class="dot"></span><span class="tx"><span class="nm">Nightcrawler</span><span class="sub"></span></span></button>
   <button class="chip" id="clockChip" aria-label="Change time or location"><span class="where"></span><span class="tm">6:00 AM · Clear</span></button>
   <button class="chip" id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
 </div>
@@ -917,6 +921,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
         <li>Small lures draw panfish. Large lures draw big fish and carry bigger hooks.</li>
         <li>Wary fish see thick line in clear water. Light line works better on them, if you can keep it from breaking.</li>
         <li>Releasing a fish pays less but raises your luck with rare fish.</li>
+        <li>Releasing trophy fish, nest fish and new personal bests also earns respect. Respect raises your rank, which opens new rods, outfits and the tuna charter.</li>
         <li>Every species has bronze, silver and gold trophy lengths, listed in the Fish Log. Trophies earn bonus XP.</li>
         <li>Lost the line? You lose the lure with it. Worms are free forever.</li>
       </ul>
@@ -1510,7 +1515,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.49a';
+const VERSION='v1.50a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -1554,7 +1559,7 @@ const LURES={
   liver:{name:'Chicken Livers',desc:'Strong-smelling and soft. Catfish, bullheads and eels track it from far off, but hard casts can fling it off.',price:10,pack:8,sink:30,float:false,rise:.25,color:'#6a1e1a',bait:true,soft:1.8,fling:true},
   dough:{name:'Carp Dough Balls',desc:'Sweet dough molded on the hook. The classic carp bait, sitting still on the bottom.',price:8,pack:10,sink:35,float:false,rise:.2,color:'#e9d79a',bait:true,soft:1.5},
   corn:{name:'Sweet Corn',desc:'A few kernels on the hook. Tough and bright. Carp, stocked trout and bullheads take it.',price:5,pack:12,sink:40,float:false,rise:.2,color:'#f2cc3b',bait:true,soft:.6},
-  spinner:{name:'Brass Spinner',desc:'Flashes while reeled. Pike and trout chase it.',price:30,sink:22,run:2,float:false,rise:.45,color:'#e8d27a'},
+  spinner:{name:'Spinner',desc:'Flashes while reeled. Pike and trout chase it.',price:30,sink:22,run:2,float:false,rise:.45,color:'#e8d27a'},
   popper:{name:'Pond Popper',desc:'Floats on top. Twitch it to pop the surface. Bass love it.',price:45,sink:0,float:true,rise:0,color:'#e65a3d'},
   jig:{name:'Crayfish Jig',desc:'Heavy. Sinks fast and stays deep while you reel.',price:50,sink:40,float:false,rise:.08,color:'#b5642e'},
   fly:{name:'Moth Fly',desc:'Feather-light. Drifts down very slowly. Wary fish trust it. Fly rod only.',price:25,sink:6,float:false,rise:.6,color:'#ece6cf',flyOnly:true,ftype:'nymph'},
@@ -2053,7 +2058,7 @@ const DEF=()=>({v:1,coins:60,yday:4,rod:'willow',reel:'tin',line:'l4',owned:{wil
 let S;
 function adopt(o){const d=DEF();S=Object.assign(d,o||{});S.settings=Object.assign(d.settings,(o&&o.settings)||{});
   // v1.34: the nature slider was rescaled (old 15% now reads 50%), so a saved setting keeps the same loudness
-  if(S.settings.amb!=null&&!S.settings.amb2){S.settings.amb=Math.min(100,Math.round(S.settings.amb/.3/5)*5);}S.settings.amb2=1;S.stats=Object.assign(d.stats,(o&&o.stats)||{});S.owned=Object.assign(d.owned,(o&&o.owned)||{});S.lures=Object.assign({worm:-1},(o&&o.lures)||d.lures);if(!LURES[S.lure])S.lure='worm';if(o&&o.xp==null)S.xp=Math.round((S.stats.caught||0)*20);if(!S.setups){S.setups={medium:{owned:true,lvl:0}};S.setup='medium';if(o){let ref=0;const old={carbon:180,heart:750,swift:150,tourney:550,l8:80,l14:260,l25:650};for(const k in old)if(S.owned[k]){ref+=old[k];delete S.owned[k];}if(ref){S.coins+=ref;G.refundMsg=ref;}}}
+  if(S.settings.amb!=null&&!S.settings.amb2){S.settings.amb=Math.min(100,Math.round(S.settings.amb/.3/5)*5);}S.settings.amb2=1;S.stats=Object.assign(d.stats,(o&&o.stats)||{});S.owned=Object.assign(d.owned,(o&&o.owned)||{});S.lures=Object.assign({worm:-1},(o&&o.lures)||d.lures);if(!LURES[S.lure])S.lure='worm';if(o&&o.xp==null)S.xp=Math.round((S.stats.caught||0)*20);if(o&&!o.xpv)S.xp=xpFromV1(S.xp||0);S.xpv=2;if(!S.setups){S.setups={medium:{owned:true,lvl:0}};S.setup='medium';if(o){let ref=0;const old={carbon:180,heart:750,swift:150,tourney:550,l8:80,l14:260,l25:650};for(const k in old)if(S.owned[k]){ref+=old[k];delete S.owned[k];}if(ref){S.coins+=ref;G.refundMsg=ref;}}}
   if(!S.rig){S.rig={type:S.sinker==='egg'?'carolina':S.sinker==='split'?'split':'free'};if(S.owned.egg)S.owned.swivel=1;}
   if(!S.packs){S.packs={};for(const id of PACKED)if(S.owned[id])S.packs[id]=PACK;}}
 function load(){let o=null;try{const r=localStorage.getItem(KEY);if(r)o=JSON.parse(r);}catch(e){}adopt(o);S.dev=!!window.DEV_BUILD;if(S.bait)syncOwnBait(true);}
@@ -3689,9 +3694,10 @@ function resize(){ // the world is 2 lake-widths (TW) on every screen, so everyt
   if(Lc.ocean){weeds=[];stones=[];rocks=[];roots=[];reeds=[];cboulders=[];knees=[];pads=[];}
   assignPlants();
   specks=[];for(let i=0;i<Math.round(WX/5);i++)specks.push({x:r()*WX,y:SURF+8+r()*(GROUND-SURF),s:.5+r()*1.1,ph:r()*6,v:2+r()*4});
-  for(const f of G.fish){const [a,b]=bandRange(f.sp,f.x);f.y=clamp(f.y,a,b);f.ty=clamp(f.ty,a,b);}
-  if(G.lure.state==='water')G.lure.y=clamp(G.lure.y,SURF+1,bottomAt(G.lure.x)-3);
+  if(!G.remapping)keepInWater();// on a screen resize the depths are converted first (remapDepths), then kept in the water
 }
+function keepInWater(){for(const f of G.fish){const [a,b]=bandRange(f.sp,f.x);f.y=clamp(f.y,a,b);f.ty=clamp(f.ty,a,b);}
+  if(G.lure.state==='water')G.lure.y=clamp(G.lure.y,SURF+1,bottomAt(G.lure.x)-3);}
 
 // ---------------- STATE ----------------
 const G={mode:'menu',t:0,fish:[],lure:{state:'ready',x:0,y:0,fish:null,lastTwitch:-9,moving:false,jig:0},
@@ -3733,7 +3739,12 @@ function seasonName(){const d=seasonDay(),part=d<=2?'Early':d<=5?'Mid':'Late';
 const SEASON_NEWS={spring:['Spring is here','Pike, walleye and crappie move shallow first'],summer:['Summer has come','Fish go deep at midday. Fish the edges of the day'],
   fall:['Fall has arrived','Leaves are turning and fish are feeding hard before winter'],winter:['Winter sets in','Warm-water fish slow way down. Perch, pike and trout keep biting']};
 function newDay(){const s0=seasonIdx();S.yday=(S.yday||0)+1;S.luck=Math.max(0,(S.luck||0)-.03);if(G.beds)setTimeout(updateNests,0);if(seasonIdx()!==s0)for(const k in SNAPS)delete SNAPS[k];// place pictures only change with the season
-  if(seasonIdx()!==s0&&!LOC().jungle&&G.mode==='play'){const n=SEASON_NEWS[['spring','summer','fall','winter'][seasonIdx()]];setTimeout(()=>toast(n[0],n[1]),3200);}}
+  if(seasonIdx()!==s0&&!LOC().jungle&&G.mode==='play'){const k=['spring','summer','fall','winter'][seasonIdx()],n=[...SEASON_NEWS[k]];
+    // Spring and winter name only fish that live here
+    const here=ids=>ids.filter(id=>SPMAP[id]&&(SPMAP[id].locs||['pond']).includes(S.loc)),and=a=>{const t=a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];return t[0].toUpperCase()+t.slice(1);};
+    if(k==='spring'){const w=here(['pike','walleye','crappie','perch']);n[1]=w.length?`${and(w)} move shallow first`:'Fish move shallow to feed';}
+    if(k==='winter'){const w=here(['perch','pike','trout']);n[1]='Warm-water fish slow way down. '+(w.length?`${and(w)} keep biting`:'Cold-water fish keep biting');}
+    setTimeout(()=>toast(n[0],n[1]),3200);}}
 // Fish and the seasons: cold-water fish keep feeding through winter, warm-water fish slow down;
 // everything feeds hard in fall; early spring brings pike, walleye, crappie and perch in shallow.
 const COLDWATER=new Set(['cutthroat','grayling','golden','whitefish','laketrout','mackinaw','redfish','seatrout','sheepshead','trout','brook','brown','undercut','pike','tigermuskie','walleye','perch','crappie','whitebass','smallmouth','chub','fallfish','sucker','rockbass']);
@@ -4006,7 +4017,11 @@ const MAXLV=31;
 const BLUEFIN_FOR_31=3;
 function bluefinLanded(){return(S.log&&S.log.bluefin&&S.log.bluefin.n)||0;}
 function lvCap(){return MAXLV;}
-function xpNeed(l){return Math.round(25*Math.pow(l,1.5));}
+// Levels 1-9 carry extra XP, tapering to none at 10, so the first places don't open in the first few minutes.
+function xpNeed(l){return Math.round(25*Math.pow(l,1.5)+(l<10?140*(10-l)/9:0));}
+function xpNeedV1(l){return Math.round(25*Math.pow(l,1.5));}
+// Saves from before the early-level change keep their level and how far into it they were.
+function xpFromV1(xp){let l=1,rem=xp;while(l<MAXLV&&rem>=xpNeedV1(l)){rem-=xpNeedV1(l);l++;}let n=0;for(let i=1;i<l;i++)n+=xpNeed(i);return Math.round(n+(l<MAXLV?rem*xpNeed(l)/xpNeedV1(l):rem));}
 function lvlInfo(xp=S.xp||0){const cap=lvCap();let l=1,rem=xp;while(l<cap&&rem>=xpNeed(l)){rem-=xpNeed(l);l++;}const gated=l===cap&&cap<MAXLV;return{l,rem:gated?Math.min(rem,xpNeed(l)):rem,need:l<MAXLV?xpNeed(l):0,gated};}
 function skillT(){return Math.min(1,(lvlInfo().l-1)/14);}
 function castReach(){return(TW-DOCKX-56)*(1+skillT());} // TW = lake width unit, the same on any screen
@@ -4021,7 +4036,7 @@ function fLen(cm,d=1){return imp()?(cm/2.54).toFixed(d)+' in':cm.toFixed(d)+' cm
 function fWt(kg,precise){if(precise){if(!imp())return kg<1?(kg*1000).toFixed(1)+' g':kg.toFixed(3)+' kg';const oz=kg*35.274;if(oz<16)return oz.toFixed(2)+' oz';const lb=Math.floor(oz/16),r=oz-lb*16;return `${lb} lb ${r.toFixed(1)} oz`;}
   if(!imp())return kg<1?Math.round(kg*1000)+' g':kg.toFixed(2)+' kg';const oz=kg*35.274;if(oz<16)return oz.toFixed(1)+' oz';let lb=Math.floor(oz/16),r=Math.round(oz-lb*16);if(r===16){lb++;r=0;}if(lb>=100)return `${Math.round(oz/16)} lb`;return r?`${lb} lb ${r} oz`:`${lb} lb`;}
 function fDist(m,d=0){return imp()?(m*3.281).toFixed(d)+' ft':m.toFixed(d)+' m';}
-function fTrophy(id){const t=TROPHY[id];if(!t)return'\u2014';return imp()?t.map(v=>Math.round(v/2.54)).join(' / ')+' in':t.join(' / ')+' cm';}
+function fTrophy(id){const t=TROPHY[id];if(!t)return'\u2014';return imp()?t.map(v=>(Math.ceil(v/2.54*10-1e-6)/10).toFixed(1)).join(' / ')+' in':t.join(' / ')+' cm';}// rounded up to the tenth catches are shown in, so reaching the shown size earns it
 function lvlSummary(){return`Casts reach ${fDist(castReach()/10)} \u00b7 hook sets up to ${Math.round(Math.min(.97,.92*hookSkill())*100)}%`;}
 function gainXP(n){if(G.tour)return;const before=S.lvSeen||lvlInfo().l;S.xp=(S.xp||0)+n;const now=lvlInfo().l;S.lvSeen=now;updateLvChip();
   if(now>before){ev('level',{to:now,xp:S.xp});G.lvMsg=[`Angler level ${now}`,now===MAXLV?'Tournaments are open: find them on the main menu':lvlSummary()];if(!currentScreen())flushLv();}}
@@ -4059,7 +4074,7 @@ function missHook(f,why){
   ev('miss',{sp:f.sp.id,why,fit:d});flee(f,10);f.wise=true;SFX.lose();chatter('miss',.45);
   const bn=baitNoun();if(bait){L.bare=true;useBait();}
   const msg=bait?(why==='late'?`It stole your ${bn}`:`Missed! It stole the ${bn}`):(why==='late'?'It spat the lure':'Missed! The hook didn\u2019t set');
-  const sub=why==='late'?'Tap HOOK the moment the lure plunges':d<0?'That hook is small for its mouth':d>0?'That hook is big for its mouth':'Bad luck. It happens';
+  const sub=why==='late'?'Tap HOOK the moment the lure plunges':d<0?(bait?'That hook is small for its mouth':'That lure is small for its mouth. Try a larger size'):d>0?(bait?'That hook is big for its mouth':'That lure is big for its mouth. Try a smaller size'):'Bad luck. It happens';
   toast(msg,sub);refreshControls();
   if(bait&&d<0&&!S.owned.h4){S.tips=S.tips||{};S.tips.small=(S.tips.small||0)+1;if(S.tips.small===2&&!S.tips.smallShown){S.tips.smallShown=true;save();setTimeout(()=>toast('Tip: try a #4 hook','Bigger mouths spit a small hook. Shop \u203a Hooks, 8 coins'),1900);}}
 }
@@ -4090,7 +4105,7 @@ function landLure(){
   const L=G.lure;L.state='water';L.landT=G.t;G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();toast('The liver flew off the hook','Soft bait. Cast a little gentler');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
   for(const f of G.fish){if(f.state==='wander'&&dist(f.x,f.y,L.x,L.y)<(f.sp.spooky?70:26)+(isBait()?(rig().type==='bobber'?12:['bank','egg'].includes(rigSinker())?8:0):0)&&Math.random()<(f.sp.spooky?.65:.3)*(1-.85*farZ(f.x))*(curSetup().fly?.35:1)&&!(S.lure==='popper'||S.lure==='frog')){flee(f,3);} }
 }
-function retrieve(){const L=G.lure;L.lift=false;L.bare=false;L.kite=false;L.vert=false;L.dropping=false;L.string=[];G.bob=null;if(L.fish&&L.fish.state!=='fight'){L.fish.state='wander';newWanderTarget(L.fish);}L.fish=null;L.state='ready';refreshControls();}
+function retrieve(){G.readyAt=G.t;const L=G.lure;L.lift=false;L.bare=false;L.kite=false;L.vert=false;L.dropping=false;L.string=[];G.bob=null;if(L.fish&&L.fish.state!=='fight'){L.fish.state='wander';newWanderTarget(L.fish);}L.fish=null;L.state='ready';refreshControls();}
 // Fly rod: pick the line up off the water to cast again. Ripping it off the surface can spook fish close to the fly.
 function pickUp(){const L=G.lure;if(L.state!=='water'||G.fight)return;
   for(const f of G.fish)if(f.state!=='fight'&&dist(f.x,f.y,L.x,L.y)<45&&Math.random()<.4)flee(f,2);
@@ -4103,7 +4118,7 @@ function twitch(){
   if(curSetup().fly){stripFly();return;}
 
   if(L.vert){L.y=Math.max(SURF+1,L.y-9);L.dropping=false;L.lastTwitch=G.t;L.jig=.25;refreshControls();return;}
-  L.x=Math.max(DOCKX+14,L.x-8);if(!lu.float)L.y=Math.max(SURF+1,L.y-10);L.lastTwitch=G.t;L.jig=.25;if(L.sk){L.sk.x=Math.max(DOCKX+14,L.sk.x-8);L.sk.y=bottomAt(L.sk.x)-3;}
+  L.x=Math.max(DOCKX+14,L.x-8);if(!lu.float)L.y=Math.max(SURF+1,L.y-10);L.lastTwitch=G.t;L.jig=.25;if(L.sk){L.sk.x=Math.max(DOCKX+14,L.sk.x-8);L.sk.y=L.sk.down?bottomAt(L.sk.x)-3:Math.max(SURF+1,Math.min(bottomAt(L.sk.x)-3,L.sk.y-10));}// on the bottom it's dragged along it; still sinking, it's lifted with the bait and keeps falling
   if(lu.float||L.y<SURF+6){SFX.pop();ripple(L.x,1);}else SFX.plip();
   if(L.fish&&L.fish.state==='nibble'&&isBait()&&Math.random()<.3*(1-.7*farZ(L.fish.x)))spook(L.fish,'Spooked it!');
 }
@@ -4567,7 +4582,8 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(lineOut(F)>=spoolCap()){lostFish('It spooled you!','It took every bit of line. Tighten the drag or turn it sooner');return;}F.tension=clamp(F.tension,0,1.05);
   if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap();return;}}else F.over=Math.max(0,F.over-dt*2);
   if(U.power>=3&&sp.mouth===0&&!sp.paper&&!F.gut&&reeling&&Math.random()<dt*.35){lostFish('The hook tore out','That heavy rod is too stiff for a small mouth');return;}
-  const soft=sp.paper;if(soft&&!F.gut){F.tear=F.tension>(sp.paper?.7:.8)/Math.sqrt(U.tear)?(F.tear||0)+dt:Math.max(0,(F.tear||0)-dt*.7);if(F.tear>.35/U.tear&&Math.random()<dt*3*U.tear){lostFish('The hook tore out',sp.paper?'Its mouth is paper-thin. Keep the tension light':'That heavy rod is too stiff for a small mouth');return;}}
+  // a soft mouth under strain only now and then tears: the strain builds slowly and gives way only sometimes
+  const soft=sp.paper;if(soft&&!F.gut){F.tear=F.tension>(sp.paper?.7:.8)/Math.sqrt(U.tear)?(F.tear||0)+dt*.4:Math.max(0,(F.tear||0)-dt*.7);if(F.tear>.35/U.tear&&Math.random()<dt*.6*U.tear){lostFish('The hook tore out',sp.paper?'Its mouth is paper-thin. Keep the tension light':'That heavy rod is too stiff for a small mouth');return;}}
   if(F.tension<.05&&(!reeling||charge)){F.slack+=dt*(charge?1.2:1);if(F.slack>(sp.giant?4.5:3.2)&&!F.gut){lostFish('It threw the hook',G.sea&&sp.giant?'A barbless hook falls out of a slack line. Keep it tight':'Keep a little tension on the line');return;}}else F.slack=Math.max(0,F.slack-dt*2);
   F.stamina=Math.max(0,F.stamina-dt*.085*(.3+F.tension)*(running?1.7:1)*U.tire/sp.end/(F.lbTire||1)/(1+Math.min(2,fishLb(f)/12)));
   if(F.phase==='air'){
@@ -4687,7 +4703,7 @@ function snap(why,title){chatter('snap',.7);
 }
 function lostFish(msg,sub){G.sess.lost++;if(G.fight)ev('lost',fishEv(G.fight.f,{why:msg,fs:Math.round(G.fight.t||0)}));chatter('lost',.55);if(S.lure!=='worm'&&isBait())useBait();const f=G.fight.f;f.state='wander';flee(f,10);SFX.lose();endFight();toast(msg,sub);}
 function landFish(){if(G.fight&&G.fight.f.sp.turtle){landTurtle();return;}if(G.tour){tourLand();return;}
-  if(G.fight&&G.fight.f.sp.id==='bowfin'&&!homeReady()){const left=LEGENDS.slice(0,-1).filter(([,id])=>!legendLanded(id)).map(([l])=>LOCS[l].name);lostFish('Old Mossback rolled off at the net',`He’ll still be here. Land the legend at ${left.length>1?'these places first: '+left.slice(0,-1).join(', ')+' and '+left[left.length-1]:left[0]+' first'}.`);return;}const qHits=questCatch(G.fight.f.sp,G.fight.f.len);{const F0=G.fight,f0=F0.f,big0=medalFor(f0.sp.id,f0.len)>=1||f0.sp.legend;chatter(big0?'big':'catch',big0?.85:.3);}
+  if(G.fight&&G.fight.f.sp.id==='bowfin'&&!homeReady()){const left=LEGENDS.slice(0,-1).filter(([,id])=>!legendLanded(id)).map(([l])=>LOCS[l].name);lostFish('Old Mossback rolled off at the net',`He’ll still be here. ${left.length>2?`Land the legends at the other ${left.length} places first`:left.length>1?`Land the legends at ${left[0]} and ${left[1]} first`:`Land the legend at ${left[0]} first`}.`);return;}const qHits=questCatch(G.fight.f.sp,G.fight.f.len);{const F0=G.fight,f0=F0.f,big0=medalFor(f0.sp.id,f0.len)>=1||f0.sp.legend;chatter(big0?'big':'catch',big0?.85:.3);}
   useBait();
   const F=G.fight,f=F.f,sp=f.sp;
   f.dead=true;splash(DOCKX+20,1);
@@ -4702,7 +4718,7 @@ if(F.gut){G.pending.gut=true;G.pending.value=Math.max(1,Math.round(value*.35));}
   G.pending.xp=Math.round((6+f.len*.4)*(sp.legend?3:1)+(first?40:0)+(medal>prevMedal?[10,25,60][medal]:0));G.pending.quest=qHits;for(const h of qHits)if(h.done)G.pending.xp+=h.q.xp;
   endFight();
   if(!S.log[sp.id])S.log[sp.id]={n:0,best:0,bestW:0};
-  G.lastCatch={sp:sp.id,w:weight,loc:S.loc,t:Date.now()};G.sess.fish++;const r=S.log[sp.id];r.n++;if(f.len>r.best){r.best=f.len;r.bestW=weight;}legendLand(f,weight);S.landed=S.landed||{};S.bestLoc=S.bestLoc||{};if(!S.dev&&!f.devT&&f.len>(S.landed[sp.id]||0)){S.landed[sp.id]=f.len;S.bestLoc[sp.id]=S.loc;}
+  G.lastCatch={sp:sp.id,w:weight,len:f.len,loc:S.loc,t:Date.now()};G.sess.fish++;const r=S.log[sp.id];r.n++;if(f.len>r.best){r.best=f.len;r.bestW=weight;}legendLand(f,weight);S.landed=S.landed||{};S.bestLoc=S.bestLoc||{};if(!S.dev&&!f.devT&&f.len>(S.landed[sp.id]||0)){S.landed[sp.id]=f.len;S.bestLoc[sp.id]=S.loc;}
   if(!S.dev&&!f.devT){S.landedL=S.landedL||{};const lk=sp.id+'|'+S.loc;if(f.len>(S.landedL[lk]||0)){S.landedL[lk]=f.len;G.sbWatch=lk;}
     S.landedM=S.landedM||{};const mk=monthKey(),mo=S.landedM[lk];if(!mo||mo.m!==mk||f.len>mo.len)S.landedM[lk]={m:mk,len:f.len};}S.stats.caught++;save();setTimeout(sbSync,1200);
   SFX.fanfare();vib([60,40,60,40,120]);
@@ -4793,6 +4809,7 @@ function render(){
   drawFlock(c,dk,fog);
   drawBackdrop(c,cam,dk,fog,rain,h);
   drawPlane(c,dk,fog);
+  if(G.mode==='menu'&&xmasOn())xmasSleigh(c,dk);
   // water
   const LW=LOC().water,Zx=sea(),wt0=Zx.jungle?mx(rain?LW[1]:LW[0],'#5a6a38',Zx.dry*.3):mx(mx(rain?LW[1]:LW[0],'#4a8a5a',win(Zx.p,.25,.32,.45,.52)*.18),'#5a7f98',Zx.cold*.2),wTop=mx(wt0,'#0f2a3a',dk*.8),wBot=mix(LW[2],'#030b14',dk*.8);
   g=c.createLinearGradient(0,SURF,0,GROUND);g.addColorStop(0,rgbStr(wTop));g.addColorStop(1,rgbStr(wBot));c.fillStyle=g;c.fillRect(0,SURF,W,H-SURF+(G.camY||0)+4);
@@ -4894,6 +4911,7 @@ function render(){
       const pool=(x,yy,r,sy,a)=>{c.save();c.translate(x,yy);c.scale(1,sy);const gg=c.createRadialGradient(0,0,0,0,0,r);gg.addColorStop(0,`rgba(225,235,255,${a*dk})`);gg.addColorStop(.6,`rgba(225,235,255,${a*dk*.35})`);gg.addColorStop(1,'rgba(225,235,255,0)');c.fillStyle=gg;c.fillRect(-r,-r,r*2,r*2);c.restore();};
       pool(lx+20,ly+18,70,.6,.22);pool(st+35-cam,SURF+3,150,.22,.3);pool(st+30-cam,SURF+45,120,.8,.09);
       for(const [x,yy,col,r] of[[wf+.25*P+2,wt+.2*P+1.5,'255,60,40',9],[mx0,wt-1.6*P-.5,'255,255,255',8],[st-1.8,y-17-1.8,'255,255,255',6]]){g=c.createRadialGradient(x-cam,yy,0,x-cam,yy,r);g.addColorStop(0,`rgba(${col},${.7*dk})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-cam-r,yy-r,r*2,r*2);}}
+    if(S.loc==='pond'&&xmasOn()&&cam<140)xmasLights(c,cam,true);
     if(gearOn('lantern')&&cam<120){g=c.createRadialGradient(22-cam,dockY()-26,0,22-cam,dockY()-26,70);g.addColorStop(0,`rgba(255,190,90,${dk*.42})`);g.addColorStop(1,'rgba(255,190,90,0)');c.fillStyle=g;c.fillRect(-50-cam,dockY()-100,150,150);}
   }
   // indicators
@@ -6309,6 +6327,7 @@ function drawDock(c,dk){
   // ripples around the pilings
   c.strokeStyle=`rgba(235,245,245,${.4*(1-dk*.6)})`;c.lineWidth=.7;c.beginPath();for(const x of[6,30,54,66]){const o=Math.sin(G.t*1.4+x)*1;c.moveTo(x-6+o,SURF+1.2);c.lineTo(x-3.5+o,SURF+1.2);c.moveTo(x+3.5-o,SURF+1.2);c.lineTo(x+6-o,SURF+1.2);}c.stroke();
   }
+  if(S.loc==='pond'&&xmasOn())xmasLights(c,0,false);
   // lantern post
   if(gearOn('lantern')){c.fillStyle=dwood;c.fillRect(20,y-34,3,34);c.fillRect(16,y-36,11,3);c.fillStyle=darkness()>.2?'#ffcf6e':'#a88a4a';c.fillRect(17,y-32,7,9);}
   // angler
@@ -9971,10 +9990,12 @@ function updateHUD(force){
   const cheap=[...ALL_ORDER.filter(k=>k!=='worm').map(k=>LURES[k].price),...SETUP_ORDER.filter(k=>!setupOK(k)).map(k=>SETUPS[k].price),...['gear'].flatMap(c=>Object.entries(GEAR[c]).filter(([k])=>!S.owned[k]).map(([,v])=>v.price))];
   $('#shopBtn').classList.toggle('afford',cheap.some(p=>p<=S.coins&&p>=50));
   const lu=LURES[S.lure],ct=S.lures[S.lure];
-  if(G.sea){$('#lureChip .dot').style.background=lureColor();$('#lureChip .nm').textContent=seaChip();return;}
-  if(netSel()){$('#lureChip .dot').style.background='#d8dcd4';$('#lureChip .nm').textContent='Cast net · 4½ ft';return;}
+  if(G.sea){$('#lureChip .dot').style.background=lureColor();$('#lureChip .nm').textContent=seaChip();$('#lureChip .sub').textContent='';return;}
+  if(netSel()){$('#lureChip .dot').style.background='#d8dcd4';$('#lureChip .nm').textContent='Cast net · 4½ ft';$('#lureChip .sub').textContent='';return;}
   $('#lureChip .dot').style.background=lureColor();
-  $('#lureChip .nm').textContent=lu.bait?`${lu.short}${ct>0?' ×'+ct:''} \u00b7 ${RIGS[rig().type].short} ${GEAR.hooks[S.hook].short}`:`${colorName()} ${lu.short}${lureVar().size!=='reg'?' ('+SIZES[lureVar().size].name[0]+')':''}${ct>0?' ×'+ct:''}`;
+  // two lines, like the clock chip: what's on the line, then how it's rigged
+  $('#lureChip .nm').textContent=lu.bait?`${lu.short}${ct>0?' ×'+ct:''}`:`${colorName()} ${lu.short}${ct>0?' ×'+ct:''}`;
+  $('#lureChip .sub').textContent=lu.bait?`${GEAR.hooks[S.hook].short} hook \u00b7 ${RIGS[rig().type].name}`:`${SIZES[lureVar().size].name} size`;
   if(G.fight){const F=G.fight;}
 }
 function updateFightHud(){
@@ -10036,10 +10057,12 @@ $('#toast').addEventListener('pointerdown',()=>{clearTimeout(toastTimer);$('#toa
 
 // ---------------- INPUT ----------------
 function actionDown(){
-  if(G.mode!=='play'||G.paused||G.net)return;audio();
+  if(G.mode!=='play'||G.paused||G.net||G.pending)return;audio();
   if(G.charging&&G.tapCast==='free'){G.tapCast=null;if(G.fc){G.fc.sel=G.power;G.charging=false;refreshControls();}else releaseCast();return;}
   if(G.fc)return;
   const L=G.lure;
+  // the line just came back (reeled to the dock, snapped off a snag): a tap meant as a twitch, or a thumb still on REEL, isn't a cast
+  if(L.state==='ready'&&(G.input.reel||G.t-(G.readyAt??-9)<.35))return;
   if(L.state==='ready'&&netSel()){G.charging=true;G.chargeT=0;G.power=0;return;}
   if(L.state==='ready'&&G.sea&&G.sea.steam)return;
   if(L.state==='ready'&&vertLure()){if(S.lure==='seacut'&&!cutBait()){toast('No bait for the bottom rod','Catch mackerel or herring on the bait rod first. The mate cuts them up');return;}dropRig();return;}
@@ -10064,7 +10087,7 @@ function hookDown(){
   else{toast('Nothing on yet');SFX.ui();}
 }
 function actionUp(){if(G.tapCast==='armed'){G.tapCast='free';return;}if(G.tapCast)return;releaseCast();}
-function releaseCast(){if(G.charging){G.charging=false;if(G.power<.06){G.flyFrom=null;G.lure.lift=false;return;}
+function releaseCast(){if(G.charging){G.charging=false;if(G.power<.06){if(G.lure.state==='ready'&&!G.lure.lift&&G.t-(G.tapHintAt??-9)>6){G.tapHintAt=G.t;toast('Hold CAST to build power, then let go');}G.flyFrom=null;G.lure.lift=false;return;}
     let pick=null;if(G.lure.lift){const L=G.lure;pick={x:L.x,y:Math.min(L.y,SURF)};for(const f of G.fish)if(f.state!=='fight'&&dist(f.x,f.y,L.x,L.y)<45&&Math.random()<.4)flee(f,2);ripple(L.x,.6);SFX.plip();retrieve();G.slowBack=true;}
     // fly rod: the power is picked; the angler false casts, back and forward over the water, then the last forward stroke is the cast
     if(curSetup().fly&&G.lure.state==='ready'&&!netSel()){const t=tip(),fr=pick||{x:t.x,y:t.y+14};G.flyFrom=null;// the line has been hanging from the tip while the power was picked// false casts before it goes out: one for a short cast, up to three for a long one. Each carries more line, from about a
@@ -10230,6 +10253,80 @@ document.addEventListener('pointerdown',e=>{const A=TK.a;if(!A||G.mode!=='menu')
 // Everyone who opens the game on Thanksgiving gets a Pilgrim Hat to keep, put straight on (they can switch back in Outfits).
 function thanksGift(){if(G.tour||!turkeyOn()||!S.owned||S.owned.look_hat_pilgrim)return;S.owned.look_hat_pilgrim=1;S.look=Object.assign(look(),{hat:'pilgrim'});
   queueNotice('Happy Thanksgiving!',['Here\u2019s a Pilgrim Hat to keep, marked Thanksgiving 2026. You\u2019re wearing it now; switch back any time in the Shop under Outfits.'],'A gift');updateHUD(true);if(!$('#menu').hidden)renderMenu();}
+// ---------------- CHRISTMAS ----------------
+// On December 24 and 25 (by the player's own date): a Santa Hat to keep, lights along the pond dock, Santa's sleigh
+// crossing the title screen now and then, and a Christmas greeting from the shopkeepers.
+function isXmas(d=new Date()){return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25);}
+function xmasOn(){return!window.__noSeasonal&&isXmas();}
+// A string of big old-style bulbs tacked along the face of the pond dock, sagging a little between the tacks.
+// Drawn once with the dock, then again over the night's darkness (glow=true) so the bulbs stay lit and throw a glow.
+const XL_COLS=['255,74,58','63,212,106','255,200,74','74,168,255'];
+function xmasLights(c,cam,glow){const y=dockY(),x0=-3,x1=DOCKX-5,span=11.5,n=Math.round((x1-x0)/span),dk=darkness();
+  const wy=u=>y+.9+Math.sin(u*Math.PI)*1.5;// the wire's height across one sag
+  if(!glow){c.strokeStyle='#17301c';c.lineWidth=.45;c.beginPath();for(let k=0;k<n;k++){const a=x0+(x1-x0)*k/n,b=x0+(x1-x0)*(k+1)/n;c.moveTo(a,wy(0));c.quadraticCurveTo((a+b)/2,y+.9+3,b,wy(0));}c.stroke();
+    c.fillStyle='#b9b2a2';for(let k=0;k<=n;k++)c.fillRect(x0+(x1-x0)*k/n-.4,y+.4,.8,.8);}
+  let i=0;for(let k=0;k<n;k++)for(const u of[.28,.72]){const a=x0+(x1-x0)*k/n,b=x0+(x1-x0)*(k+1)/n,bx=a+(b-a)*u-cam,by=wy(u)+1.5,col=XL_COLS[i%4],tw=.86+.14*Math.sin(G.t*1.3+i*2.4);i++;
+    if(glow){const r=7,g=c.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,`rgba(${col},${.5*dk*tw})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(bx-r,by-r,r*2,r*2);}
+    else{c.fillStyle='#22382a';c.fillRect(bx-.45,by-1.5,.9,.8);}// the socket
+    c.fillStyle=`rgba(${col},${glow?dk:1})`;c.beginPath();c.ellipse(bx,by,.85,1.15,0,0,TAU);c.fill();
+    c.fillStyle=`rgba(255,255,255,${glow?.5*dk:.45})`;c.beginPath();c.ellipse(bx-.25,by-.3,.25,.4,0,0,TAU);c.fill();}}
+// ---- Santa's sleigh over the title screen ----
+// A silhouette crossing the sky under the sign, left to right: four reindeer at a gallop, the leader red-nosed,
+// the sleigh with its sack and driver, and a few sparks falling away behind.
+const XS={next:0,a:null};
+function drawDeer(c,ph,nose){// local: shoulder-to-rump along x, facing right, about 22 long
+  const p=(Math.sin(ph)+1)/2,q=(Math.sin(ph-.5)+1)/2,L=(a,b)=>a+(b-a)*p,M=(a,b)=>a+(b-a)*q;
+  c.lineCap='round';c.lineJoin='round';
+  const leg=(hx,hy,kx,ky,fx,fy,w)=>{c.lineWidth=w;c.beginPath();c.moveTo(hx,hy);c.lineTo(kx,ky);c.lineTo(fx,fy);c.stroke();};
+  // far legs, then near legs: reaching out at full stretch, tucked under at the gather
+  leg(4.2,1,M(7.6,5),M(3.6,4.6),M(10.4,3.2),M(5.4,7.2),1);leg(-4.6,1,M(-7.8,-3.4),M(3.8,4.8),M(-11,-1.4),M(4.2,7.4),1);
+  leg(4.6,1.2,L(8.2,5.4),L(3.4,4.8),L(11,3.8),L(4.6,7.4),1.15);leg(-4.2,1.2,L(-7.4,-3),L(4,5),L(-10.6,-1),L(4.6,7.6),1.15);
+  c.beginPath();c.ellipse(0,0,6.6,2.9,-.08,0,TAU);c.fill();// barrel
+  c.beginPath();c.moveTo(3.2,-2.2);c.lineTo(7.4,-7.6);c.lineTo(9.6,-6.2);c.lineTo(6.4,.4);c.closePath();c.fill();// neck
+  c.beginPath();c.ellipse(9.4,-7.2,2.7,1.45,.28,0,TAU);c.fill();// head
+  c.beginPath();c.moveTo(7.2,-8.2);c.lineTo(6.2,-10);c.lineTo(8.2,-8.6);c.closePath();c.fill();// ear
+  c.beginPath();c.moveTo(-6.2,-1.6);c.lineTo(-8.2,-3.2);c.lineTo(-6.4,0);c.closePath();c.fill();// scut
+  c.lineWidth=.6;c.beginPath();c.moveTo(8,-8.4);c.quadraticCurveTo(6.4,-11,7,-13.6);c.moveTo(7.1,-10.6);c.lineTo(8.8,-12);c.moveTo(6.8,-12.2);c.lineTo(5.2,-13.4);// near antler
+  c.moveTo(8.8,-8.4);c.quadraticCurveTo(8.2,-10.6,9.4,-12.6);c.moveTo(8.7,-10.6);c.lineTo(10.2,-11.2);c.stroke();// far antler
+  if(nose){c.save();c.fillStyle='#ff3b2f';c.beginPath();c.arc(11.9,-6.4,.95,0,TAU);c.fill();const g=c.createRadialGradient(11.9,-6.4,0,11.9,-6.4,5);g.addColorStop(0,'rgba(255,70,50,.55)');g.addColorStop(1,'rgba(255,70,50,0)');c.fillStyle=g;c.fillRect(6.9,-11.4,10,10);c.restore();}}
+function drawSleigh(c){c.lineCap='round';c.lineJoin='round';
+  // the box: a high curled back, a low seat, a dash that sweeps up and curls over
+  c.beginPath();c.moveTo(-11,-9.6);c.quadraticCurveTo(-12.6,-8.6,-11.4,-7.4);c.quadraticCurveTo(-10.2,-3,-9.6,1.4);c.lineTo(7,1.4);c.quadraticCurveTo(10.6,.6,11,-4.4);c.quadraticCurveTo(11.2,-6.4,12.6,-6.6);
+  c.quadraticCurveTo(10.4,-8,9.4,-5.2);c.quadraticCurveTo(8.6,-2.4,5,-2.2);c.lineTo(-6,-2.2);c.quadraticCurveTo(-8.4,-4.6,-9.2,-9);c.closePath();c.fill();
+  // runner, curling up at the front, on two struts
+  c.lineWidth=.9;c.beginPath();c.moveTo(-11,4.4);c.lineTo(7.6,4.4);c.quadraticCurveTo(12.4,4.2,12.6,.2);c.quadraticCurveTo(12.4,-1.4,11,-1);c.moveTo(-6.4,1.4);c.lineTo(-6.4,4.4);c.moveTo(5,1.4);c.lineTo(5,4.4);c.stroke();
+  // the sack, tied at the neck
+  c.beginPath();c.ellipse(-5.6,-6.2,3.9,4.3,-.15,0,TAU);c.fill();c.beginPath();c.moveTo(-6.6,-10);c.lineTo(-7.8,-12.2);c.lineTo(-4.4,-12);c.lineTo(-4.8,-10);c.closePath();c.fill();
+  // the driver: coat, head, beard, a hat tipped back with its pom-pom, an arm out to the reins
+  c.beginPath();c.ellipse(1,-5,3.1,3.8,.1,0,TAU);c.fill();c.beginPath();c.arc(2.2,-10.2,1.9,0,TAU);c.fill();
+  c.beginPath();c.moveTo(2.6,-9.4);c.quadraticCurveTo(4.8,-8.6,3.6,-6.4);c.lineTo(1.6,-7.4);c.closePath();c.fill();
+  c.beginPath();c.moveTo(4.2,-10.8);c.quadraticCurveTo(2.8,-13.8,-.2,-13.8);c.quadraticCurveTo(-2.8,-13.8,-3.3,-11.8);c.lineTo(-2.2,-12);c.quadraticCurveTo(-1.2,-12.6,.2,-11);c.closePath();c.fill();c.beginPath();c.arc(-3.2,-11.2,.95,0,TAU);c.fill();
+  c.lineWidth=1.3;c.beginPath();c.moveTo(1.8,-6.4);c.lineTo(6.6,-5.8);c.stroke();}
+// Drawn in the scene's sky, after the hills and treeline and before the water, dock and angler, so it passes behind the rod.
+function xmasSleigh(c,dk){const now=performance.now();if(!XS.next)XS.next=now+4000+Math.random()*2500;
+  if(!XS.a){if(now<XS.next)return;const sign=$('#menu .sign'),top=(sign?sign.getBoundingClientRect().bottom:innerHeight*.12)/SC+(G.camY||0),s=Math.max(.9,Math.min(1.7,W/390,SURF/180));
+    // upright phones: just under the sign. Sideways and on tablets the sign hangs down to the water, so it flies higher and passes behind the sign.
+    let y=top+20*s;if(innerHeight<innerWidth)y=Math.max(16*s,SURF-78-8*s);else if(y+6*s>SURF-28)y=top+15*s;
+    XS.a={t0:now,s,y,dur:10500,v:(W+190*s)/10.5};}// about ten seconds to cross, whatever the screen
+  const A=XS.a,t=now-A.t0,s=A.s;if(t>=A.dur){XS.a=null;XS.next=now+25000+Math.random()*30000;return;}
+  // everything rides one gentle wave across the sky; each piece sits where the wave is under it and tilts with it
+  const py=x=>A.y+Math.sin(x/(70*s)+1)*3.2*s,sl=x=>Math.cos(x/(70*s)+1)*3.2/70;
+  // dark against a day or dusk sky; paler, as if moonlit, against a night one
+  const INK=rgbStr(mix('#0e111e','#93a0c4',dk*.7),.94);c.save();
+  const at=(x,fn)=>{c.save();c.translate(x,py(x));c.rotate(Math.atan(sl(x)));c.scale(s,s);fn();c.restore();};
+  const xs=t/1000*A.v-108*s;// the sleigh; the team runs ahead of it
+  // sparks falling away behind the runners
+  for(let i=0;i<12;i++){const age=((t/1000*.9+i*.37)%1),x=xs-14*s-age*58*s-((i*7)%5)*2*s,y=py(x)+(3+age*9+((i*13)%7)-3)*s,a=(1-age)*(.55+.45*Math.sin(now/90+i*1.7));if(a<=0)continue;
+    c.fillStyle=`rgba(255,226,150,${a*.9})`;const r=(.7+((i*5)%3)*.3)*s;c.beginPath();c.moveTo(x,y-r*2);c.lineTo(x+r*.5,y-r*.5);c.lineTo(x+r*2,y);c.lineTo(x+r*.5,y+r*.5);c.lineTo(x,y+r*2);c.lineTo(x-r*.5,y+r*.5);c.lineTo(x-r*2,y);c.lineTo(x-r*.5,y-r*.5);c.closePath();c.fill();}
+  c.fillStyle=INK;c.strokeStyle=INK;c.lineCap='round';
+  const deer=[26,48,70,92].map(d=>xs+d*s),ph=t/1000*9;
+  // traces from the dash to each collar, and the reins from the driver's hand to the nearest deer
+  c.lineWidth=.55*s;c.beginPath();c.moveTo(xs+11*s,py(xs)-2*s);for(const x of deer)c.lineTo(x+3*s,py(x)-1.4*s);c.stroke();
+  c.lineWidth=.4*s;c.beginPath();c.moveTo(xs+6.6*s,py(xs)-5.8*s);c.quadraticCurveTo(xs+18*s,py(xs+18*s)-3*s,deer[0]+8*s,py(deer[0])-6.2*s);c.stroke();
+  at(xs,()=>drawSleigh(c));deer.forEach((x,i)=>at(x,()=>drawDeer(c,ph+i*1.3,i===3)));
+  c.restore();}
+function xmasGift(){if(G.tour||!xmasOn()||!S.owned||S.owned.look_hat_santa)return;S.owned.look_hat_santa=1;S.look=Object.assign(look(),{hat:'santa'});
+  queueNotice('Merry Christmas!',['Here\u2019s a Santa Hat to keep, marked Christmas 2026. You\u2019re wearing it now; switch back any time in the Shop under Outfits.'],'A gift');updateHUD(true);if(!$('#menu').hidden)renderMenu();}
 // ---- wild turkeys on the far bank ----
 // Only where eastern wild turkeys would really be: wooded ponds, creeks, lakes, river bottoms and bayous; not on the
 // alpine lake, the pier, the charter, or the Amazon and Congo. They roost in trees at night, so none after dark.
@@ -11056,7 +11153,7 @@ function sbFetch(path,opt){opt=opt||{};const ctl=new AbortController(),tm=setTim
 let sbBusy=false;
 // A send that fails because the server rejected it (4xx) is skipped for this session so it can't hold up the rest;
 // a network hiccup or timeout just waits 30 seconds and tries again. Only a missing table/function turns a board off.
-function sbFail(err,key,loc){const m=String(err&&err.message||err);G.sbErr=m;G.sbSkip=G.sbSkip||{};if(loc&&G.sbWatch&&key==='L'+G.sbWatch){G.sbWatch=null;toast(`Leaderboard didn\u2019t get it yet (${m.slice(0,60)}). It\u2019ll keep trying.`);}
+function sbFail(err,key,loc){const m=String(err&&err.message||err);G.sbErr=m;G.sbSkip=G.sbSkip||{};if(loc&&G.sbWatch&&key==='L'+G.sbWatch){G.sbWatch=null;toast('Leaderboard didn\u2019t get it yet. It\u2019ll keep trying.');}
   if(loc&&/PGRST202|PGRST205|does not exist|Could not find/i.test(m)){G.sbLocOff=true;return;}
   if(/^4\d\d:/.test(m)){G.sbSkip[key]=1;return;}G.sbRetryAt=Date.now()+30000;}
 // Send any personal best the board hasn't seen yet (one at a time; whatever fails is retried after the next catch or launch).
@@ -11460,11 +11557,12 @@ function tutShow(){const st=TUT[G.tut],hole=$('#tutHole'),card=$('#tutCard');$('
   $('#tutNext').textContent=G.tut===TUT.length-1?'Start fishing':G.tut===0?'Show me':'Next';
   let r=null;if(st.sel==='@angler'){const y=dockY();r={left:(4-(G.cam||0))*SC,top:(y-80)*SC,width:70*SC,height:86*SC};}else if(st.sel){const el=$(st.sel);if(el&&!el.hidden)r=el.getBoundingClientRect();}
   if(r){const pad=6;hole.className='tut-hole';Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
-    const below=r.top+r.height/2<innerHeight/2;card.style.top=below?Math.min(innerHeight-220,r.top+r.height+18)+'px':'';card.style.bottom=below?'':Math.max(16,innerHeight-r.top+18)+'px';}
+    const below=r.top+r.height/2<innerHeight/2;card.style.top=below?Math.min(innerHeight-220,r.top+r.height+18)+'px':'';let top=r.top;{const c=$('#controls');if(c&&!below&&st.sel[0]!=='@'&&c.contains($(st.sel)))top=Math.min(top,c.getBoundingClientRect().top-6);}// keep the card above the whole button row
+    card.style.bottom=below?'':Math.max(16,innerHeight-top+18)+'px';}
   else{hole.className='tut-hole none';Object.assign(hole.style,{left:'50%',top:'40%'});card.style.top='34%';card.style.bottom='';}}
 $('#tutNext').onclick=()=>{SFX.ui();if(G.tut>=TUT.length-1)tutEnd();else{G.tut++;tutShow();}};
 $('#tutSkip').onclick=()=>{SFX.ui();tutEnd();};
-function startGame(){thanksGift();homeWordOnStart();creditsPrefetch();
+function startGame(){thanksGift();xmasGift();homeWordOnStart();creditsPrefetch();
   // Leaderboard: bests caught before it existed count too. (Old Nick saves came with a handed-out Fish Log: drop it.)
   // The Moth Fly became fly-rod only. Anglers without a fly rod get their coins back for any they had.
   // Respect started after many players had already been releasing fish; give them a head start from what they let go.
@@ -13313,8 +13411,11 @@ const SP_LOCAL={pt:{piranha:['piranha','f'],pacu:['pacu','m'],oscar:['acará-aç
   fr:{sprat:['sprat','m'],butterflyfish:['poisson-papillon','m'],redbreast:['tilapia','m'],distichodus:['distichodus','m'],vundu:['vundu','m'],nembwe:['nembwe','m'],africanpike:['brochet africain','m'],tigerfish:['poisson-tigre','m'],nileperch:['capitaine','m'],goliath:['poisson-tigre goliath','m']}};
 const CLERK_P={
   en:{homeHere:()=>'He’s back. Old Mossback’s been rolling in the lily pads at dusk, when it rains or the fog’s in.',homeAway:()=>'Heard Old Mossback’s been seen back home at the pond.',
+    xmas:()=>'Merry Christmas! Fish don’t take the day off, and neither do I.',
     morn:()=>'Mornin’. Coffee’s on.',aft:()=>'Afternoon. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, huh? Cats should be moving now.',late:()=>'Up late, huh? Some fish feed best after dark.',
-    saw:(w,sp)=>`Saw you with that ${w} ${sp}. Nice fish.`,rain:()=>'Rain keeps the fish feeding. Good day to be out.',snow:()=>'Bit of snow coming down. Doesn’t bother the fish much.',fog:()=>'Fog like this brings the shy fish out.',
+    saw:(w,sp)=>`Saw you with that ${w} ${sp}. Nice fish.`,
+    // a little fish gets ribbed instead (English-speaking shopkeepers only)
+    sawSmall:(w,sp)=>[`Saw that ${w} ${sp}. I’ve got bait bigger than that.`,`That ${w} ${sp}... was that a catch or a rescue?`,`Saw you with that ${w} ${sp}. Hope you didn’t strain anything.`,`Nice ${w} ${sp}. Careful, its mama’s still out there looking for it.`,`Heard you landed a ${w} ${sp}. Did it fight, or just ask for directions?`,`${w} ${sp}, huh? We’ll put it on the wall. Small wall.`,`Saw that ${w} ${sp}. You gonna mount it or frame it like a stamp?`,`That ${w} ${sp} put up a fight? Must’ve been a slow day for both of you.`],rain:()=>'Rain keeps the fish feeding. Good day to be out.',snow:()=>'Bit of snow coming down. Doesn’t bother the fish much.',fog:()=>'Fog like this brings the shy fish out.',
     hatch:k=>`There’s a ${k} hatch on. Fish are rising out there.`,spring:w=>w?`Spring. The ${w} move shallow first.`:'Spring. Fish are moving up shallow.',summer:()=>'Summer. Fish go deep at midday. Fish the edges of the day.',fall:()=>'Fall. Fish are feeding hard before winter.',winter:()=>'Winter. Warm-water fish slow way down.',
     tourHere:n=>`Tournament’s here this week: ${n}.`,tourThere:(n,at,sp)=>`${n} is on at ${at} this week${sp?', '+sp+' only':''}.`,mk:()=>'Everything comes in from a long way off. That’s why it costs more.',
     fishHere:(l,h)=>`You’ll find ${l} ${h}.`,photos:()=>'Put your best one up on the wall. Everybody does.',
@@ -13324,7 +13425,7 @@ const CLERK_P={
     luck:()=>['Good luck with it.','Hope they bite for you.','Let me know how it does.'],browse:()=>['Find anything?','Need a hand with anything?','Take your time.'],
     rod:{ultra:'That ultralight makes a bluegill feel like a bass.',medium:'Can’t go wrong with that one. It does a bit of everything.',heavy:'That’ll drag ’em out of the weeds.',cat:'Heavy glass. Built for cats.',fly:'Comes with five dry flies. Easy on the back cast.',pier:'Ten feet of rod. Mind my ceiling.'},rodAny:()=>'Good rod.',
     gear:CLERK_GEAR,tap:()=>null},
-  pt:{homeAway:()=>'Ouvi dizer que o Old Mossback apareceu de novo lá na lagoa de onde você veio.',morn:()=>'Bom dia! O café tá pronto.',aft:()=>'Boa tarde! Fica à vontade.',eve:()=>'Boa noite! A melhor hora tá chegando.',late:()=>'Acordado até tarde, hein? Tem peixe que só come no escuro.',lateCats:()=>({t:'Acordado até tarde, hein? A pirarara sai à noite.',en:'Up late, huh? The redtail catfish come out at night.'}),
+  pt:{xmas:()=>'Feliz Natal! O peixe não tira folga, e eu também não.',homeAway:()=>'Ouvi dizer que o Old Mossback apareceu de novo lá na lagoa de onde você veio.',morn:()=>'Bom dia! O café tá pronto.',aft:()=>'Boa tarde! Fica à vontade.',eve:()=>'Boa noite! A melhor hora tá chegando.',late:()=>'Acordado até tarde, hein? Tem peixe que só come no escuro.',lateCats:()=>({t:'Acordado até tarde, hein? A pirarara sai à noite.',en:'Up late, huh? The redtail catfish come out at night.'}),
     saw:(w,sp)=>`Vi você com ${sp} de ${w}. Belo peixe!`,rain:()=>'Com chuva o peixe come mais. Dia bom pra pescar.',fog:()=>'Com essa neblina os peixes ariscos aparecem.',
     tourHere:n=>`O torneio da semana é aqui: ${n}.`,tourThere:(n,at,sp)=>`${n} é em ${at} esta semana${sp?', só '+sp:''}.`,mk:()=>'Tudo aqui vem de muito longe. Por isso é mais caro.',
     fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)} você encontra ${l}.`,photos:()=>'Põe teu melhor peixe no mural. Todo mundo põe.',
@@ -13334,7 +13435,7 @@ const CLERK_P={
     luck:()=>['Boa sorte com isso.','Tomara que eles mordam.','Depois me conta como foi.'],browse:()=>['Achou alguma coisa?','Precisa de ajuda?','Fica à vontade.'],
     rod:{ultra:{t:'Com essa ultraleve até piranha parece tucunaré.',en:'On that ultralight even a piranha feels like a peacock bass.'},medium:'Essa não tem erro. Serve pra quase tudo.',heavy:'Essa tira eles do meio dos galhos.',cat:'Vara pesada. Feita pra bagre grande.',fly:'Vem com cinco moscas secas.'},rodAny:()=>'Boa vara.',
     gear:{shades:'Corta o reflexo. Você vai ver muito mais peixe.',lantern:'A luz atrai os insetos e os peixinhos, e os peixes vêm atrás.',finder:'Agora você vai saber o que tem lá embaixo.',net:'Os grandes escapam na beira do barco. Isso resolve.',leader:{t:'Nem a piranha corta isso.',en:'Not even a piranha can bite through that.'},cooler:'Mantém a isca fresca o dia todo.',bucket:'Mantém as iscas vivas.',whistle:'Os antigos juram por ele.'}},
-  fr:{homeAway:()=>'On dit que le vieux Mossback est revenu dans l’étang d’où vous venez.',morn:()=>'Mbote! Le café est prêt.',aft:()=>'Mbote! Regardez, prenez votre temps.',eve:()=>'Mbote! La meilleure heure arrive.',late:()=>'Encore debout? Certains poissons mangent la nuit.',lateCats:()=>({t:'Encore debout? Les vundu sortent la nuit.',en:'Still up? The vundu come out at night.'}),
+  fr:{xmas:()=>'Joyeux Noël! Le poisson ne prend pas de congé, et moi non plus.',homeAway:()=>'On dit que le vieux Mossback est revenu dans l’étang d’où vous venez.',morn:()=>'Mbote! Le café est prêt.',aft:()=>'Mbote! Regardez, prenez votre temps.',eve:()=>'Mbote! La meilleure heure arrive.',late:()=>'Encore debout? Certains poissons mangent la nuit.',lateCats:()=>({t:'Encore debout? Les vundu sortent la nuit.',en:'Still up? The vundu come out at night.'}),
     saw:(w,sp)=>`Je vous ai vu avec ${sp} de ${w}. Mbisi malamu!`,rain:()=>'Avec la pluie, le poisson mange bien. Bonne journée pour pêcher.',fog:()=>'Avec ce brouillard, les poissons timides sortent.',
     tourHere:n=>`Le tournoi de la semaine est ici: ${n}.`,tourThere:(n,at,sp)=>`${n}, c’est à ${at} cette semaine${sp?', seulement '+sp:''}.`,mk:()=>'Tout vient de très loin ici. C’est pour ça que c’est cher.',
     fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)}, on trouve ${l}.`,photos:()=>'Mettez votre plus beau poisson au mur. Tout le monde le fait.',
@@ -13344,7 +13445,7 @@ const CLERK_P={
     luck:()=>['Kende malamu! Bonne chance.','J’espère que ça mord pour vous.','Revenez me dire comment ça s’est passé.'],browse:()=>['Vous avez trouvé quelque chose?','Je peux vous aider?','Prenez votre temps.'],
     rod:{medium:'Avec celle-là on ne se trompe pas. Elle fait un peu de tout.',heavy:{t:'Celle-là, elle tient le poisson-tigre.',en:'That one will hold a tigerfish.'},cat:'Canne lourde. Faite pour les gros silures.',fly:'Elle vient avec cinq mouches sèches.'},rodAny:()=>'Bonne canne.',
     gear:{shades:'Ça coupe les reflets. Vous verrez beaucoup plus de poissons.',lantern:'La lumière attire les insectes et les petits poissons, et les gros suivent.',finder:'Maintenant vous saurez ce qu’il y a en dessous.',net:'Les gros se décrochent au bord. Ça règle ça.',leader:{t:'Le poisson-tigre ne coupe pas ça.',en:'A tigerfish can’t bite through that.'},castnet:'Lancez-le à plat et laissez-le couler avant de tirer.',cooler:'Ça garde l’appât frais toute la journée.',bucket:'Ça garde vos petits poissons vivants.',whistle:'Les anciens ne jurent que par ça.'}},
-  pidgin:{homeAway:()=>'Eh, I heard Old Mossback stay back at your pond.',upgrade:()=>'I going put fresh line on ’um fo’ you.',rodFin:()=>'Ho, pretty rod. Da fish no care, but you going.',wearIn:()=>'Dat going wear in nice.',morn:()=>'Howzit! Get coffee if you like.',aft:()=>'Ho, aftahnoon already. Look around, no shame.',eve:()=>'Pau work time. Bestest time fo’ fish coming.',late:()=>'Still up, brah? Plenny fish come out at night.',
+  pidgin:{xmas:()=>'Mele Kalikimaka! Da fish no take day off, me neither.',homeAway:()=>'Eh, I heard Old Mossback stay back at your pond.',upgrade:()=>'I going put fresh line on ’um fo’ you.',rodFin:()=>'Ho, pretty rod. Da fish no care, but you going.',wearIn:()=>'Dat going wear in nice.',morn:()=>'Howzit! Get coffee if you like.',aft:()=>'Ho, aftahnoon already. Look around, no shame.',eve:()=>'Pau work time. Bestest time fo’ fish coming.',late:()=>'Still up, brah? Plenny fish come out at night.',
     saw:(w,sp)=>`Eh, I seen you wit’ dat ${w} ${sp}. Chee, nice one!`,rain:()=>'Little bit rain, da fish stay biting. Good day fo’ go.',fog:()=>'Vog stay heavy. Da shy fish come out.',
     tourHere:n=>`Get one tournament right hea dis week: ${n}.`,tourThere:(n,at,sp)=>`${n} stay going on ova at ${at} dis week${sp?', only '+sp:''}.`,mk:()=>'Everyting gotta come on da barge. Dass why mo’ expensive.',
     fishHere:(l,h)=>`Get ${l} ${h}.`,photos:()=>'Put your bestest one on da wall. Everybody do ’um.',
@@ -13353,7 +13454,7 @@ const CLERK_P={
     luck:()=>['A hui hou! Good luck, ah.','Hope dey bite fo’ you.','Come tell me how it went.'],browse:()=>['You find someting?','Need help o’ what?','Take your time, no rush.'],
     rod:{medium:'Dis one can do everyting.',heavy:'Dis one pull ’um out of da rocks.',fly:'Come wit’ five dry flies.',pier:'Ten feet. Watch my ceiling, ah?'},
     gear:{shades:'Cut da glare. You going see plenny mo’ fish.',lantern:'Da bugs come to da light, den da fish come.',dropnet:'Drop ’um down and walk ’um in. Save your line.',net:'Da big ones come off at da end. Dis fix ’um.',cooler:'Keep da bait fresh all day.',whistle:'Da old-timers swear by ’um.'}},
-  cajun:{morn:()=>({t:'Bonjour, cher! Coffee’s on.',en:'Good morning, dear! Coffee’s on.'}),aft:()=>'Afternoon, cher. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, cher? Them cats ought to be moving now.',
+  cajun:{xmas:()=>({t:'Joyeux Noël, cher! Fish don’t take the day off, and me neither.',en:'Merry Christmas, dear! Fish don’t take the day off, and me neither.'}),morn:()=>({t:'Bonjour, cher! Coffee’s on.',en:'Good morning, dear! Coffee’s on.'}),aft:()=>'Afternoon, cher. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, cher? Them cats ought to be moving now.',
     saw:(w,sp)=>({t:`Saw you with that ${w} ${sp}. Ça c’est bon!`,en:`Saw you with that ${w} ${sp}. Now that’s good!`}),
     pickPlain:()=>'Good pick, cher.',luck:()=>[{t:'Bonne chance, cher.',en:'Good luck, dear.'},'Hope they bite for you.','Come tell me how it does.'],
     browse:()=>['Find anything, cher?',{t:'Ça va? Need a hand?',en:'How’s it going? Need a hand?'},'Take your time.'],photos:()=>'Put your best one on the wall, cher. Everybody does.',
@@ -13391,9 +13492,12 @@ function clerkLine(kind,key){const L=[],sea=['spring','summer','fall','winter'][
   if(kind==='upgrade')return clerkT('upgrade');
   if(kind==='back')return clerkT(key?'luck':'browse');
   if(homeReady()&&!S.endDone){const k=S.loc==='pond'?'homeHere':'homeAway';if(kind==='hello'&&!CLERK_SAID.includes(k)){clerkSaid(k);return clerkT(k);}L.push([k,()=>clerkT(k)]);}
-  const c=G.lastCatch,csp=c&&SPMAP[c.sp];if(c&&csp&&c.loc===S.loc)L.push(['c'+c.t,()=>clerkT('saw',fWt(c.w),{l:spSay(csp,'dem'),e:spName(csp)})]);
+  const c=G.lastCatch,csp=c&&SPMAP[c.sp];if(c&&csp&&c.loc===S.loc){const u=(c.len-csp.len[0])/(csp.len[1]-csp.len[0]);
+    if(u>=.5)L.push(['c'+c.t,()=>clerkT('saw',fWt(c.w),{l:spSay(csp,'dem'),e:spName(csp)})]);
+    // the bottom quarter of its size range gets a joke; each line is used once before any repeats
+    else if(u<.25&&!CLERK_LANG[S.loc])L.push(['c'+c.t,()=>{const n=CLERK_P.en.sawSmall('','').length;if(!G.smallBag||!G.smallBag.length)G.smallBag=[...Array(n).keys()].sort(()=>Math.random()-.5);const t=CLERK_P.en.sawSmall(fWt(c.w),spName(csp))[G.smallBag.pop()];return[t[0].toUpperCase()+t.slice(1),null];}]);}
   const cats=fish(sp=>/catfish|bullhead/i.test(sp.name)).n>0;
-  if(kind==='hello'){const hi=()=>clerkT(pd==='night'?(cats?'lateCats':'late'):pd==='dusk'?'eve':hr<12?'morn':'aft');
+  if(kind==='hello'){const hi=()=>clerkT(xmasOn()?'xmas':pd==='night'?(cats?'lateCats':'late'):pd==='dusk'?'eve':hr<12?'morn':'aft');
     const cl=L.find(l=>l[0]==='c'+(c&&c.t));if(cl&&!CLERK_SAID.includes(cl[0])){clerkSaid(cl[0]);return cl[1]();}return hi();}
   if(S.weather==='rain')L.push(['rain',()=>clerkT(snowing()?'snow':'rain')]);
   if(S.weather==='fog')L.push(['fog',()=>clerkT('fog')]);
@@ -14629,6 +14733,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.50", "Merry Christmas", ["December 24 and 25: a Santa Hat to keep, lights on the pond dock, a sleigh over the title screen and a greeting at the shops","Early levels take a little longer; your level and progress carry over","The tackle chip shows two lines, so the hook size always fits","Twitching a rig that\u2019s still sinking no longer yanks it to the bottom","Turning the phone keeps fish and lure where they were","No more stray casts behind the catch card, after a twitch tap, or while holding REEL","Crappie mouths tear less often","Trophy sizes are shown to a tenth of an inch","Selling no longer repeats the coins in a message","Shopkeepers rib you about small fish","Clearer tips, season news and tutorial cards; a shorter Old Mossback message","Brass Spinner is now just Spinner"]],
   ["v1.49", "Weeds back where they were", ["Freshwater weeds stand where they were placed again, at full height","On a slope their stems reach down to the bottom instead of hanging over the bank"]],
   ["v1.48", "Big fish fight bigger", ["A fish bigger than usual for its kind tires slower and runs harder","A fish heavy for your line pulls harder, and the line-break messages say so again","Pot ropes only cut the line if you crank while the fish runs across one"]],
   ["v1.47", "Channel cats and big trees", ["The channel catfish is redrawn from a reference plate","It bulldogs deep before its first run, thumps hard, and rolls on the line","Rolls twist the line, so don\u2019t crank while the drag slips","Riverbank cottonwoods and sycamores are redrawn","Each tournament now has its own season"]],
@@ -14730,7 +14835,7 @@ $('#cfYes').onclick=()=>{$('#confirm').hidden=true;adopt(null);save();renderSett
 
 // Catch
 function showCatch(){
-  const P=G.pending;if(!P)return;G.paused=true;show('catch');
+  const P=G.pending;if(!P)return;G.paused=true;G.charging=false;show('catch');
   $('#cEyebrow').textContent=P.sp.legend?(P.sp.legendName||'Legendary!'):'You caught';const last=!!(G.rollCredits&&P.sp.id==='bowfin');if(last)$('#cEyebrow').textContent='The last legend';
   $('#cName').textContent=G.rollCredits&&P.sp.id==='bowfin'?'Old Mossback':P.sp.name;
   $('#cLen').textContent=fLen(P.len);
@@ -14771,7 +14876,7 @@ function homeWordToast(ms){setTimeout(function tell(){if(S.homeTold||S.endDone)r
 // Anglers who had all 11 away legends before the ending existed get the word once, on their next start.
 function homeWordOnStart(){if(!S.homeTold&&!S.endDone&&homeReady())homeWordToast(2500);}
 function finishCatch(sold){const P=G.pending;if(!P)return;const rp0=sold?0:respectFor(P);const amt=sold?P.value:Math.ceil(P.value*.5);catchEv(P,sold?'sold':P.sp.release?'tagged':'released',amt,rp0);S.coins+=amt;S.stats.earned+=amt;if(!sold){S.stats.released++;S.luck=Math.min(.6,S.luck+(P.bed?.08:.04));{const rp=rp0;markRespect(P);if(rp){const r0=rankIdx();S.respect=(S.respect||0)+rp;if(rankIdx()>r0)setTimeout(()=>{toast(`Respect earned: ${rankName()}`,rankUnlocks(rankIdx()));SFX.coin();vib([60,40,60]);},1700);}}gainXP(P.bed?10:4);if(P.bed){P.bed.empty=false;setTimeout(updateNests,1500);}}
-  G.pending=null;save();SFX.coin();resume();toast(sold?`+${amt} coins`:P.bed?'Back to its nest':P.sp.giant?'Tagged and released':'Released',sold?null:`+${amt} coins · luck now +${Math.round(S.luck*100)}%`+(rp0?` · +${rp0} respect`:''));
+  G.pending=null;save();SFX.coin();resume();if(!sold)toast(P.bed?'Back to its nest':P.sp.giant?'Tagged and released':'Released',`+${amt} coins · luck now +${Math.round(S.luck*100)}%`+(rp0?` · +${rp0} respect`:'')); // the Sell button already shows the coins
   endingAfterCatch();
   const qd=(P.quest||[]).filter(h=>h.done);if(qd.length)setTimeout(()=>{toast('Quest complete!',qd.map(h=>`${qTitle(h.q)} · +${h.q.reward} coins`).join(' · '));SFX.coin();},1300);updateQuestBtn();}
 
@@ -15104,7 +15209,8 @@ const LOOKS={
     legendhat:{name:'Legend\u2019s Hat',price:1200,resp:'Legend',col:'#2e2a26',desc:'Dark felt with a gold band. People whisper when you walk down the dock.'},
     cowboy:{name:'Cowboy Hat',price:600,col:'#7a4a24',desc:'Wide brim, big attitude.'},
     skipper:{name:'Skipper Cap',price:900,col:'#f0eee6',desc:'Every boat needs a captain.'},
-    pilgrim:{name:'Pilgrim Hat',price:0,gift:'Thanksgiving 2026',col:'#232020',desc:'Tall, black and buckled. A Thanksgiving gift to everyone who came fishing. Turkeys can\u2019t help gobbling at whoever wears it.'}},
+    pilgrim:{name:'Pilgrim Hat',price:0,gift:'Thanksgiving 2026',col:'#232020',desc:'Tall, black and buckled. A Thanksgiving gift to everyone who came fishing. Turkeys can\u2019t help gobbling at whoever wears it.'},
+    santa:{name:'Santa Hat',price:0,gift:'Christmas 2026',col:'#c2281f',desc:'Red felt, white trim and a pom-pom on the end. A Christmas gift to everyone who came fishing.'}},
   shirt:{denim:{name:'Denim Shirt',price:0,col:'#3d5a7a',desc:'The one you always wear.'},
     tee:{name:'White Tee',price:80,col:'#e8e6dc',desc:'Clean. For now.'},
     flannel:{name:'Red Flannel',price:120,col:'#a8322a',pat:'check',desc:'A classic.'},
@@ -15453,6 +15559,26 @@ function drawHat(c,id,ax,y,D){if(id==='bare')return;const col=D(LOOKS.hat[id].co
       for(const [dx,cl,hk] of [[-4,'#c9a46a','#5a4a36'],[-1.3,'#e8d03a','#8a3a2a'],[1.6,'#8a5a32','#2a2a2a'],[4.3,'#d8463a','#e8e0d0']]){c.fillStyle=D(cl);c.beginPath();c.ellipse(ax+dx,y-44.2,1.1,.7,-.5,0,TAU);c.fill();
         c.strokeStyle=D(hk);c.lineWidth=.3;c.beginPath();c.moveTo(ax+dx-.9,y-44.7);c.lineTo(ax+dx-1.6,y-45.6);c.stroke();c.fillStyle=D(hk);c.beginPath();c.arc(ax+dx+.9,y-44,.3,0,TAU);c.fill();}}
     return;}
+  if(id==='santa'){// Santa hat: one soft red cone that leans back, tapers and hangs down behind the head to a white pom-pom, over a wide fur band
+    const fur='#f4f0e7',cone=[[6.2,-43.2,1],[4.5,-46.8],[1.7,-49.5],[-1.8,-50.8],[-4.8,-50.3],[-7.3,-48.6],[-8.7,-46.4],[-9.2,-44.2],[-9.1,-42.9,1],[-8,-43.1,1],[-7.6,-45.4],[-6.8,-46.9],[-5.7,-47.1,1],[-6.5,-45.4],[-6.5,-42.6,1]];
+    lit(cone,base);
+    inside(cone,()=>{// the tail hangs on the shaded side, with a crease where it folds over; a soft sheen down the front
+      c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.moveTo(ax-5.4,y-46.6);c.quadraticCurveTo(ax-5.6,y-49.4,ax-3.4,y-51.4);c.lineTo(ax-12,y-52);c.lineTo(ax-12,y-41);c.lineTo(ax-7.2,y-41);c.quadraticCurveTo(ax-7.4,y-46.6,ax-5.4,y-46.6);c.fill();
+      c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=.35;c.beginPath();c.moveTo(ax-5.6,y-47);c.quadraticCurveTo(ax-5.3,y-48.3,ax-4.4,y-49.2);c.stroke();
+      c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.ellipse(ax+2.4,y-47.4,1.1,2.6,.75,0,TAU);c.fill();
+      c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(ax-7,y-44.6);c.quadraticCurveTo(ax,y-46,ax+7,y-45.4);c.lineTo(ax+7,y-43);c.lineTo(ax-7,y-42);c.fill();});// shade under the band's top edge
+    // the fur band: even all the way round, soft at the edges and the ends
+    const band=[[-6.9,-43.5,1],[-2.5,-44.5],[2.5,-44.8],[6.7,-44.3,1],[6.8,-41.6,1],[2.5,-42],[-2.5,-41.5],[-6.8,-40.6,1]],tuft=(dx,dy,r)=>{c.beginPath();c.arc(ax+dx,y+dy,r,0,TAU);c.fill();};
+    c.fillStyle=D(fur);sh(band,D(fur));
+    for(let i=0;i<=12;i++){const u=i/12,x=-6.7+13.3*u;tuft(x,-43.55-1.25*Math.sin(u*Math.PI*.62+.25)+(i%2?.12:0),.78);tuft(x+.5,-40.75-1.05*Math.sin(u*Math.PI*.6+.5)+(i%2?0:.12),.7);}
+    tuft(-6.6,-42.05,1.3);tuft(6.5,-42.95,1.2);
+    inside([[-8.4,-45.4,1],[8.4,-46,1],[8.4,-39.6,1],[-8.4,-38.8,1]],()=>{const g=c.createLinearGradient(0,y-45,0,y-40);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(110,95,75,0)');g.addColorStop(1,'rgba(110,95,75,.3)');
+      c.save();GA.path(c,R(band));c.clip();c.fillStyle=g;c.fillRect(ax-9,y-46,18,7);c.restore();});
+    // the pom-pom on the end of the tail
+    c.fillStyle='rgba(70,50,35,.3)';tuft(-8.35,-41.6,1.85);// its shadow on the band behind it
+    c.fillStyle=D(fur);tuft(-8.8,-41.9,1.55);for(let i=0;i<8;i++){const a=i*TAU/8+.3;tuft(-8.8+Math.cos(a)*1.2,-41.9+Math.sin(a)*1.2,.6);}
+    c.save();c.beginPath();c.arc(ax-8.8,y-41.9,1.7,0,TAU);c.clip();c.fillStyle='rgba(110,95,75,.1)';c.beginPath();c.arc(ax-9.6,y-41,1.3,0,TAU);c.fill();c.restore();
+    return;}
   if(id==='beanie'){// knit watch cap: ribbed, a folded cuff over the ears, a pom-pom on top
     const body=[[-6.3,-40,1],[-6.6,-43.6],[-4.8,-46.8],[-.6,-48],[3.6,-47.2],[5.9,-44.4],[6.1,-41.6,1],[0,-41.9]];
     lit(body,base);inside(body,()=>{c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.35;for(let i=-6;i<=6;i+=1.1){c.beginPath();c.moveTo(ax+i*.6-1,y-47.6);c.quadraticCurveTo(ax+i*.9,y-45,ax+i,y-42);c.stroke();}});
@@ -15523,18 +15649,18 @@ function start(data){
   recoverSessions();
   resize();repopulate();for(const f of G.fish){f.alpha=1;f.fz=0;}ensureQuests();updateQuestBtn();
   show('menu');renderMenu();inGameUI(false);updateHUD(true);refreshControls();
-  setTimeout(tourBoot,2500);turkeyStart();thanksGift();
+  setTimeout(tourBoot,2500);turkeyStart();thanksGift();xmasGift();
   requestAnimationFrame(frame);
 }
 // When the layout really does change (first load, turning the phone), everything in the water keeps its place relative
 // to the surface and bottom: each depth is scaled to the new water, so nothing jumps up or down.
 function remapDepths(s0,d0){const s1=SURF,d1=GROUND-SURF;if(!d0||(Math.abs(s1-s0)<.01&&Math.abs(d1-d0)<.01))return;const k=d1/d0,ry=y=>y>=s0?s1+(y-s0)*k:y+(s1-s0);
-  for(const f of G.fish){f.y=ry(f.y);if(f.ty!=null)f.ty=ry(f.ty);}
+  for(const f of G.fish){f.y=ry(f.y);if(f.ty!=null)f.ty=ry(f.ty);}if(G.fight&&G.fight.ty!=null)G.fight.ty=ry(G.fight.ty);
   const L=G.lure;if(L){L.y=ry(L.y);if(L.py!=null)L.py=ry(L.py);if(L.y0!=null)L.y0=ry(L.y0);if(L.sk)L.sk.y=ry(L.sk.y);if(L.leash)L.leash.y=ry(L.leash.y);if(L.ldr)for(const q of L.ldr)q[1]=ry(q[1]);}
   if(G.bob){if(G.bob.y!=null)G.bob.y=ry(G.bob.y);if(G.bob.out!=null)G.bob.out*=k;if(G.bob.fl!=null)G.bob.fl*=k;}
   if(ROPE.pts)for(const q of ROPE.pts)q[1]=ry(q[1]);
   if(G.sea)for(const a of[G.sea.chunks,G.sea.clouds])if(a)for(const o of a)if(o&&o.y!=null)o.y=ry(o.y);}
-addEventListener('resize',()=>{const wx0=WX,s0=SURF,d0=GROUND-SURF;resize();remapDepths(s0,d0);if(WX!==wx0){for(const f of G.fish){f.x=clamp(f.x,DOCKX+30,WX-15);f.y=clamp(f.y,SURF+6,Math.max(SURF+8,bottomAt(f.x)-8));newWanderTarget(f);}if(G.lure.state==='water'&&G.lure.x>WX-20)G.lure.x=WX-20;if(G.beds){for(const b of G.beds)if(b.guard&&b.guard.state!=='fight'){b.guard.bed=null;b.guard.state='wander';}G.beds=[];updateNests();}}});
+addEventListener('resize',()=>{const wx0=WX,s0=SURF,d0=GROUND-SURF;G.remapping=true;try{resize();}finally{G.remapping=false;}remapDepths(s0,d0);keepInWater();if(WX!==wx0){for(const f of G.fish){f.x=clamp(f.x,DOCKX+30,WX-15);f.y=clamp(f.y,SURF+6,Math.max(SURF+8,bottomAt(f.x)-8));newWanderTarget(f);}if(G.lure.state==='water'&&G.lure.x>WX-20)G.lure.x=WX-20;if(G.beds){for(const b of G.beds)if(b.guard&&b.guard.state!=='fight'){b.guard.bed=null;b.guard.state='wander';}G.beds=[];updateNests();}}});
 setInterval(()=>{if(G.mode==='play')save();},15000);
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
