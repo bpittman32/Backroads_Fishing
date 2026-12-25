@@ -1515,7 +1515,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.53a';
+const VERSION='v1.54a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -3799,6 +3799,8 @@ function makeFish(sp,x){
   const f={sp,len,L,x,y,vx:0,vy:0,face:-1,state:'wander',tx:x-40,ty:y,timer:0,cool:2,alpha:0,wig:Math.random()*6,nib:0,t2:0};
   newWanderTarget(f);return f;
 }
+// A few points along a fish's underside, from its own picture (not the flat ones: they lie on the bed on purpose).
+const UNDER={};function underside(sp){if(UNDER[sp.id]!==undefined)return UNDER[sp.id];const D=sp.shape==='flounder'||sp.shape==='eel'||sp.turtle?null:REAL.S[sp.id];return UNDER[sp.id]=D&&D.BOT?[.47,.38,.28,.15,0,-.15,-.28].map(u=>[u,D.botAt(u)]):null;}
 function fishFloor(f,hk){if(f.sp.shape==='flounder'){let m=Infinity;for(const k of[-.2,0,.2])m=Math.min(m,bottomAt(f.x+k*f.L));return m-f.L*.12*hk+2;}const L=f.L,hh=L*(SHAPES[f.sp.shape]||{h:.2}).h*hk;let m=Infinity;const steep=Math.abs(bottomAt(f.x+L*.5)-bottomAt(f.x-L*.5))>L*.32,ks=f.sp.band[0]>=.8&&!steep?[-.22,0,.22]:[-.5,-.25,0,.25,.5];for(const k of ks)m=Math.min(m,bottomAt(f.x+k*L));return m-hh;}
 // Out of water too shallow for it, a fish is nudged out toward open water: off the near bank, or at Willow Creek back out
 // of the undercut's bank at the far end.
@@ -4128,7 +4130,14 @@ function baitRestY(){const L=G.lure,bot=bottomAt(L.x)-3;if(!isBait())return bot;
   if(r.type==='carolina'&&!LURES[S.lure].sea){const lp=r.leader/12*pxPerFt()*.85;return Math.max(bot-rigLift(r,Math.max(4,bot-SURF-6)),Math.min(bot,bottomAt(L.x-lp)-3-carolinaDrop(r)));}
   if(['carolina','dropshot','threeway'].includes(r.type))return bot-rigLift(r,Math.max(4,bot-SURF-6));return bot;}
 function onFall(){const L=G.lure,lu=LURES[S.lure];if(L.state!=='water'||G.input.reel||L.moving||lu.float)return false;if(isBait()&&rig().type==='bobber')return false;return L.y<baitRestY()-2;}
-function mouthOf(f){const r=f.L*.5,p=f.pitch||0;return[f.x+f.face*Math.cos(p)*r,f.y+Math.sin(p)*r];}
+// Where the hook sits, as shares of the fish's length ahead of and below its middle. Most have the mouth right at the tip
+// of the nose; these don't (a bonefish's is tucked under its snout, a dogfish's well back).
+const HOOKAT={carp:[.49,.02],sucker:[.48,.055],brownbull:[.495,.02],drum:[.485,.03],piranha:[.495,.035],arowana:[.5,-.035],pacu:[.495,.022],redtail:[.49,.035],arapaima:[.5,-.015],bluecat:[.48,.03],whitefish:[.49,.015],chinook:[.5,-.015],coho:[.5,-.015],sockeye:[.495,.02],kenaiking:[.49,.02],redfish:[.49,.015],mackerel:[.5,-.015],pompano:[.495,.02],hardhead:[.48,.02],ulua:[.497,.04],kaugiant:[.497,.04],omilu:[.498,.039],oio:[.48,.042],moi:[.48,.035],kumu:[.495,.032],roi:[.5,.03],shad:[.485,.03],butterflyfish:[.5,-.05],distichodus:[.485,.037],africanpike:[.498,-.033],blackbass:[.495,.043],atlmackerel:[.498,-.017],cod:[.49,.015],dogfish:[.42,.036],bluefin:[.498,-.03],sprat:[.497,-.022],bluegill:[.495,-.012]},NOSE=[.5,0];
+const hookAt=f=>HOOKAT[f.sp.id]||NOSE;
+function mouthOf(f){const [u,v]=hookAt(f),p=f.pitch||0,c=Math.cos(p),n=Math.sin(p);return[f.x+f.face*(u*c-v*n)*f.L,f.y+(u*n+v*c)*f.L];}
+// In a fight the fish is drawn tilted, turned and rolled, and the hook goes with it.
+function hookInFight(f,F){const L=G.lure,[u,v]=hookAt(f),ra=f.rotVis||0,c=Math.cos(ra),n=Math.sin(ra);let k=1-(F&&F.sideK||0);if(F&&F.roll){const q=Math.cos(F.roll);k*=Math.sign(q||1)*(.55+.45*Math.abs(q));}
+  const x=(f.fvW??f.face)*f.L*u,y=f.L*v*k;L.x=f.x+x*c-y*n;L.y=f.y+x*n+y*c;}
 function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
   const L=G.lure,lu=LURES[S.lure];G.bobJig=Math.max(0,(G.bobJig||0)-dt);
   L.jig=Math.max(0,L.jig-dt);if(L.state==='water'&&!L.bare&&(isLive()||S.lure==='cricket'||S.lure==='shrimp')&&Math.random()<dt*2)L.jig=.15;
@@ -4308,7 +4317,7 @@ function checkNotice(f,dt){
 function aimAt(f,L,gap){
   const dx=L.x-f.x;if(Math.abs(dx)>3)f.face=dx>0?1:-1;
   const a=clamp(Math.atan2(L.y-f.y,Math.abs(dx)+.001),-1.05,1.05);f.aim=a;
-  const r=f.L*.5+gap;return[L.x-f.face*Math.cos(a)*r,L.y-Math.sin(a)*r];
+  const [u,v]=hookAt(f),r=f.L*u+gap,h=f.L*v,c=Math.cos(a),n=Math.sin(a);return[L.x-f.face*(r*c-h*n),L.y-(r*n+h*c)];
 }
 function mulletRoom(x){return x>Math.max(DOCKX+30,LOC().shore==='pier'?100:0)&&x<WX-30&&bottomAt(x)-SURF>20;}   // somewhere clear to come down: open water, not the pier
 function updateFish(f,dt){
@@ -4432,6 +4441,10 @@ function updateFish(f,dt){
   // Near the bottom, the tilt can't push the nose or the tail into it.
   if(!eng&&f.sp.shape!=='flounder'){const r=f.L*.45,hh=f.L*(SHAPES[f.sp.shape]||{h:.2}).h*.3,nr=bottomAt(f.x+f.face*r)-hh-1-f.y,tr=bottomAt(f.x-f.face*r)-hh-1-f.y;
     if(nr<r||tr<r){const dn=Math.asin(clamp(nr/r,-1,1)),up=Math.asin(clamp(tr/r,-1,1));if(dn>-up)f.pitch=clamp(f.pitch,-up,dn);}}
+  // A fish following a slope is tilted along it, and a deep belly or chin could still dip into the bed there. Ease it up
+  // until its own underside clears.
+  if(!eng&&f.state!=='fight'){const U=underside(f.sp);if(U&&bottomAt(f.x)-f.y<f.L*.5){const p=f.pitch||0,c=Math.cos(p),n=Math.sin(p);let w=0;for(const [u,v] of U)w=Math.max(w,f.y+(u*n+v*c)*f.L-bottomAt(f.x+f.face*(u*c-v*n)*f.L));
+    if(w>0)f.y=Math.max(Math.min(f.y,SURF+6),f.y-Math.min(w,Math.max(.5,dt*40)));}}
   // The undercut's lip is a wall at the surface: a shallow fish swimming into it from open water is stopped at its face
   // (and turns for a new spot), rather than being shoved down under it in one step.
   {const rf=ucRoof(f.x);if(rf>SURF){const cl=rf+f.L*SHAPES[f.sp.shape].h*.45+1;if(f.y<cl){if(ucRoof(x0)<=SURF&&f.state!=='fight'){f.x=x0;if(f.tx!=null&&f.tx>f.x)f.tx=f.x-rand(30,70);}else f.y=cl;}}}
@@ -4488,7 +4501,7 @@ function weedStep(F,dt){const f=F.f,reeling=G.input.reel,w=F.weed;f.wig+=dt*3;
   if(F.weedSlack>3.5){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','When a fish buries itself in the weeds, keep steady pressure on it to pull it out');return;}
   if(F.weedP>1.3){F.phase='rest';F.phaseT=rand(.8,1.4);w.front=F.weedFront;F.weed=null;F.salad=rand(5,9);F.lift=Math.max(F.lift||0,.25);F.kick=.1;ripple(f.x,.4);
     for(let i=0;i<10;i++)G.parts.push({k:'bub',x:f.x+rand(-10,10),y:f.y+rand(-6,6),vy:rand(-40,-15),life:rand(.8,1.4),r:rand(1,2)});}
-  const L=G.lure,mr=(f.fvW??f.face)*f.L*.5,ra=f.rotVis||0;L.x=f.x+Math.cos(ra)*mr;L.y=f.y+Math.sin(ra)*mr;}
+  hookInFight(f,F);}
 function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   const pull=boltPull(F);F.slip=pull>DL&&DL<1;
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):pull;
@@ -4504,7 +4517,7 @@ function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   F.stamina=Math.max(.15,F.stamina-dt*.12/sp.end/BOLT_SLOW);f.wig+=dt*22;
   if(G.input.reel)reelClick(dt);
   if(Math.random()<dt*8)G.parts.push({k:'bub',x:f.x,y:f.y,vy:-25,life:1.2,r:1.5});
-  const L=G.lure;L.x=f.x+f.face*f.L*.5;L.y=f.y;
+  hookInFight(f,F);
   const ft=timFt(F);F.sayK='hot';F.say=F.slip?`Drag slipping! It\u2019s ${ft<1?'inches':Math.round(ft)+' ft'} from the timber`:G.input.reel?'You\u2019re winching it out of the wood!':'You\u2019re holding it! Crank!';}
 function fightTy(sp,x){if(sp.giant){const b=bottomAt(x);return rand(lerp(SURF+10,b,.25),lerp(SURF+10,b,.65));}const [a,b]=bandRange(sp,x);const y=rand(a,b);return sp.jumps?lerp(SURF+8,y,.4):sp.deep?Math.max(y,bottomAt(x)-14):y;}
 function nextPhase(F){
@@ -4638,7 +4651,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     if(f.y<SURF+16&&Math.random()<dt*(running||F.thrash>0||F.phase==='surge'?9:3)){for(let i=0;i<5;i++)G.parts.push({k:'drop',x:f.x+rand(-f.L*.4,f.L*.4),y:SURF,vx:rand(-35,35),vy:rand(-90,-30),life:rand(.4,.8),r:rand(1,2)});ripple(f.x+rand(-8,8),.45);if(Math.random()<.25)SFX.churn(f);}
   }
   if(F.tim&&!F.gut&&F.phase!=='air'){if(timDist(f,F.tim)<6+f.L*.2){F.cutT=(F.cutT||0)+dt;if(F.cutT>.3){cutOff();return;}}else F.cutT=0;}
-  const L=G.lure,mr=(f.fvW??f.face)*f.L*.5,ra=f.rotVis||0;L.x=f.x+Math.cos(ra)*mr;L.y=f.y+Math.sin(ra)*mr;
+  hookInFight(f,F);
   if(reeling)reelClick(dt);
   if(Math.random()<dt*(running?5:1.5))G.parts.push({k:'bub',x:f.x,y:f.y,vy:-25,life:1.4,r:1.5});
   F.sayK=F.tension>.9?'hot':F.phase==='surge'||F.phase==='air'?'jump':running?'run':F.phase==='tell'?'tell':'rest';
@@ -7413,15 +7426,16 @@ function blankChecked(c,ox,oy){try{const d=c.getImageData(Math.max(0,Math.round(
 R.painted=blankChecked;R.purge=()=>{for(const P of CACHE.values())plateFree(P);CACHE.clear();for(const T of TCACHE.values())cvFree(T.cv);TCACHE.clear();};
 
 // The dark shape of a fish fading in or out of the murk: its fins and body kept as ready-made outlines, one set for each
-// of 17 sway positions, so it isn't traced again every frame. They have no size or colour of their own.
-const SHAPEP=new Map();
-function shapePaths(D,st){let S=SHAPEP.get(D);if(!S)SHAPEP.set(D,S={});if(S[st]!==undefined)return S[st];let out=null;
-  try{const F=D.fins(st/8*.02);out=['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])].map(k=>{const p=new Path2D();p.beginPath=()=>{};poly(p,F[k].o);return p;});
-    const b=new Path2D();b.beginPath=()=>{};D.bodyPath(b);out.push(b);}catch(e){out=null;}
+// of 9 sway positions, so it isn't traced again every frame. They have no size or colour of their own. Only the last 16
+// kinds of fish are kept, so a long trip through many places doesn't fill the phone's memory.
+const SHAPEP=new Map(),noBegin=function(){};
+function shapePaths(D,st){let S=SHAPEP.get(D);if(!S){if(SHAPEP.size>=16)SHAPEP.delete(SHAPEP.keys().next().value);SHAPEP.set(D,S={});}if(S[st]!==undefined)return S[st];let out=null;
+  try{const F=D.fins(st/4*.02);out=['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])].map(k=>{const p=new Path2D();p.beginPath=noBegin;poly(p,F[k].o);return p;});
+    const b=new Path2D();b.beginPath=noBegin;D.bodyPath(b);out.push(b);}catch(e){out=null;}
   return S[st]=out;}
 // Hook for drawFish: c is already mirrored for facing and has alpha set.
 R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];if(R.noCache&&!sil)return false;c.save();c.scale(L,L);const sway=Math.sin(wig||0)*.02;
-  if(sil){const s=typeof sil==='string'?sil:'#0b1714',ps=R.scene&&shapePaths(D,Math.round(Math.sin(wig||0)*8));if(ps){c.fillStyle=s;for(const p of ps)c.fill(p);c.restore();return;}
+  if(sil){const s=typeof sil==='string'?sil:'#0b1714',ps=R.scene&&shapePaths(D,Math.round(Math.sin(wig||0)*4));if(ps){c.fillStyle=s;for(const p of ps)c.fill(p);c.restore();return;}
     const F=D.fins(sway);for(const k of ['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])drawFin(c,F[k],null,s);c.fillStyle=s;D.bodyPath(c);c.fill();c.restore();return;}
   // Pictures are kept at a fixed ladder of sizes, each about 1.5 times the last, and drawn shrunk from the next size up,
   // so a fish growing or shrinking on screen (moving through depth, the catch card) reuses a handful of pictures instead
@@ -26556,6 +26570,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.54", "Hooks and memory", ["The hook sits in the fish's mouth on every kind of fish.","Fish following a slope keep their bellies out of the bottom.","Long trips through many places use less memory."]],
   ["v1.53", "Easier on the battery", ["The catch card uses much less battery while it's open.","Fish fading in and out of deep water take less work to draw."]],
   ["v1.52", "Every fish redrawn", ["Every fish in the game now has a new, more detailed picture.","Most are based on old engravings and color plates.","See them on your catch cards and in the fish log."]],
   ["v1.51", "New Fish at the Pond", ["All 13 fish at Mossback Pond are redrawn from old fish paintings, Old Mossback included.", "The ones that also live in other waters look new there too.", "Fish are shaded smoothly on iPhones now. They were showing hard edges."]],
