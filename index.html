@@ -1515,7 +1515,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.52a';
+const VERSION='v1.53a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -7387,8 +7387,8 @@ function bodySprite(D,Lp){
   return{cv,ox,oy};}
 
 // Everything but the tail is drawn once per size and cached; the tail is drawn live so it can sway.
-const CACHE=new Map(),LADDER=[8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024];R.built=0;R.scene=false;R.frameReset=()=>{R.built=0;R.scene=true;};R.frameEnd=()=>{R.scene=false;};
-function plateFree(P){cvFree(P.cv);for(const t of P.tails||[])if(t)cvFree(t.cv);}
+const CACHE=new Map(),LADDER=[8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024];R.built=0;R.scene=false;R.fine=false;R.frameReset=()=>{R.built=0;R.scene=true;};R.frameEnd=()=>{R.scene=false;};
+function plateFree(P){cvFree(P.cv);for(const T of [P.tails,P.tailsC])for(const t of T||[])if(t)cvFree(t.cv);}
 // The outline is asked for at every pixel of the skin, so read it from tables: about half the time to draw a fish.
 const TABLED=new WeakSet();
 function tabled(D){if(TABLED.has(D))return;TABLED.add(D);
@@ -7412,9 +7412,17 @@ function plate(D,Lp){const key=D.id+':'+Lp;let P=CACHE.get(key);if(P){CACHE.dele
 function blankChecked(c,ox,oy){try{const d=c.getImageData(Math.max(0,Math.round(ox)-1),Math.max(0,Math.round(oy)-1),3,3).data;for(let i=3;i<d.length;i+=4)if(d[i])return true;return false;}catch(e){return true;}}
 R.painted=blankChecked;R.purge=()=>{for(const P of CACHE.values())plateFree(P);CACHE.clear();for(const T of TCACHE.values())cvFree(T.cv);TCACHE.clear();};
 
+// The dark shape of a fish fading in or out of the murk: its fins and body kept as ready-made outlines, one set for each
+// of 17 sway positions, so it isn't traced again every frame. They have no size or colour of their own.
+const SHAPEP=new Map();
+function shapePaths(D,st){let S=SHAPEP.get(D);if(!S)SHAPEP.set(D,S={});if(S[st]!==undefined)return S[st];let out=null;
+  try{const F=D.fins(st/8*.02);out=['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])].map(k=>{const p=new Path2D();p.beginPath=()=>{};poly(p,F[k].o);return p;});
+    const b=new Path2D();b.beginPath=()=>{};D.bodyPath(b);out.push(b);}catch(e){out=null;}
+  return S[st]=out;}
 // Hook for drawFish: c is already mirrored for facing and has alpha set.
 R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];if(R.noCache&&!sil)return false;c.save();c.scale(L,L);const sway=Math.sin(wig||0)*.02;
-  if(sil){const F=D.fins(sway),s=typeof sil==='string'?sil:'#0b1714';for(const k of ['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])drawFin(c,F[k],null,s);c.fillStyle=s;D.bodyPath(c);c.fill();c.restore();return;}
+  if(sil){const s=typeof sil==='string'?sil:'#0b1714',ps=R.scene&&shapePaths(D,Math.round(Math.sin(wig||0)*8));if(ps){c.fillStyle=s;for(const p of ps)c.fill(p);c.restore();return;}
+    const F=D.fins(sway);for(const k of ['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])drawFin(c,F[k],null,s);c.fillStyle=s;D.bodyPath(c);c.fill();c.restore();return;}
   // Pictures are kept at a fixed ladder of sizes, each about 1.5 times the last, and drawn shrunk from the next size up,
   // so a fish growing or shrinking on screen (moving through depth, the catch card) reuses a handful of pictures instead
   // of building a new one every few pixels. If this frame has already spent its share building pictures, a fish that
@@ -7426,9 +7434,9 @@ R.draw=(c,sp,L,wig,sil)=>{const D=R.S[sp.id];if(R.noCache&&!sil)return false;c.s
   // that position is needed. Steps are a fraction of a pixel apart on a fish this size. Catch cards and other one-off
   // pictures still draw the tail exactly.
   const P=plate(D,Lp);if(!P){c.restore();return false;}
-  if(R.scene){const st=Math.round(Math.sin(wig||0)*4),T=P.tails||(P.tails=[]);let tp=T[st+4];
-    if(!tp&&R.built<=10){const t0=performance.now();tp=T[st+4]=tailSprite(D,Lp,st/4*.02);cvTake(tp.cv);R.built+=performance.now()-t0;}
-    if(tp){c.save();c.scale(1/Lp,1/Lp);c.drawImage(tp.cv,-tp.ox,-tp.oy);c.restore();}else drawFin(c,D.fins(st/4*.02).tail,D.finStyle.tail);}
+  if(R.scene){const n=R.fine?8:4,st=Math.round(Math.sin(wig||0)*n),T=R.fine?P.tailsC||(P.tailsC=[]):P.tails||(P.tails=[]);let tp=T[st+n];// a catch card shows the fish big, so it gets 17 positions
+    if(!tp&&R.built<=10){const t0=performance.now();tp=T[st+n]=tailSprite(D,Lp,st/n*.02);cvTake(tp.cv);R.built+=performance.now()-t0;}
+    if(tp){c.save();c.scale(1/Lp,1/Lp);c.drawImage(tp.cv,-tp.ox,-tp.oy);c.restore();}else drawFin(c,D.fins(st/n*.02).tail,D.finStyle.tail);}
   else drawFin(c,D.fins(sway).tail,D.finStyle.tail);
   c.save();c.scale(1/Lp,1/Lp);c.imageSmoothingQuality='high';c.drawImage(P.cv,-P.ox,-P.oy);c.restore();c.restore();};
 function tailSprite(D,Lp,sway){const F=D.fins(sway).tail,pad=.012+2/Lp,xs=F.o.map(p=>p[0]),ys=F.o.map(p=>p[1]);
@@ -26548,6 +26556,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.53", "Easier on the battery", ["The catch card uses much less battery while it's open.","Fish fading in and out of deep water take less work to draw."]],
   ["v1.52", "Every fish redrawn", ["Every fish in the game now has a new, more detailed picture.","Most are based on old engravings and color plates.","See them on your catch cards and in the fish log."]],
   ["v1.51", "New Fish at the Pond", ["All 13 fish at Mossback Pond are redrawn from old fish paintings, Old Mossback included.", "The ones that also live in other waters look new there too.", "Fish are shaded smoothly on iPhones now. They were showing hard edges."]],
   ["v1.50", "Merry Christmas", ["December 24 and 25: a Santa Hat to keep, lights on the pond dock, a sleigh over the title screen and a greeting at the shops","Early levels take a little longer; your level and progress carry over","The tackle chip shows two lines, so the hook size always fits","Twitching a rig that\u2019s still sinking no longer yanks it to the bottom","Turning the phone keeps fish and lure where they were","No more stray casts behind the catch card, after a twitch tap, or while holding REEL","Crappie mouths tear less often","Trophy sizes are shown to a tenth of an inch","Selling no longer repeats the coins in a message","Shopkeepers rib you about small fish","Clearer tips, season news and tutorial cards; a shorter Old Mossback message","Brass Spinner is now just Spinner"]],
@@ -26678,11 +26687,12 @@ function showCatch(){
     if(shut)$('#cRelAmt').textContent=`Closed season · +${Math.ceil(P.value*.5)}`+(respectFor(P)?` \u00b7 +${respectFor(P)} respect`:'');
     else if(rel)$('#cRelAmt').textContent=(P.sp.id==='bowfin'?'Let him go home':'Tow it alongside till it kicks off')+(respectFor(P)?` \u00b7 +${respectFor(P)} respect`:'');
     if(P.fightT){const s=document.createElement('span');s.className='badge alt';s.textContent=`Fight ${Math.floor(P.fightT/60)}:${String(Math.floor(P.fightT%60)).padStart(2,'0')}`;$('#cBadges').append(s);}}
-  const c=$('#catchCanvas'),x=c.getContext('2d');let t0=performance.now();
-  const anim=()=>{if($('#catch').hidden)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,640,320);const t=(performance.now()-t0)/1000;
+  const c=$('#catchCanvas'),x=c.getContext('2d');let t0=performance.now(),drawn=-1e9;
+  // 30 times a second is plenty for a slow wiggle, and the card can sit open a while
+  const anim=now=>{if($('#catch').hidden||G.pending!==P)return;if(now&&now-drawn<29){requestAnimationFrame(anim);return;}drawn=now||performance.now();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,640,320);const t=(performance.now()-t0)/1000;
     x.save();x.translate(320,165+Math.sin(t*3)*4);x.rotate(Math.sin(t*2)*.05);const L=(P.sp.shape==='eel'?520:P.sp.shape==='pike'?480:400)*picFit(P.sp);
     x.globalAlpha=.25;x.fillStyle='#000';x.beginPath();x.ellipse(0,110,L*.4,12,0,0,TAU);x.fill();x.globalAlpha=1;
-    drawFish(x,P.sp,L,1,t*6,1,false);x.restore();
+    REAL.frameReset();REAL.fine=true;REAL.scene=!P.sp.turtle;drawFish(x,P.sp,L,1,t*6,1,false);REAL.fine=false;REAL.frameEnd();x.restore();
     x.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<10;i++){const a=t*.8+i*.63,r=140+Math.sin(t*2+i)*14;x.fillRect(320+Math.cos(a)*r*1.6,160+Math.sin(a)*r*.7,3,3);}
     requestAnimationFrame(anim);};anim();
 }
