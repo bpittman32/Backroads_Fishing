@@ -1515,7 +1515,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.54a';
+const VERSION='v1.55a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -4550,7 +4550,7 @@ function nextPhase(F){
     // a channel cat rolls on the line at the end of a run, more as it tires; each roll puts twist in the line
     if(wasRun&&sp.rolls&&!(F.rollT>0)&&(F.rolls||0)<2&&Math.random()<sp.rolls*(1.25-F.stamina)){F.rolls=(F.rolls||0)+1;const n=Math.random()<.7?1:2;F.rollT=n*rand(1.05,1.25);F.rollV=TAU/(F.rollT/n)*(Math.random()<.5?-1:1);}// one turn, sometimes two; at most twice a fight
     // a catfish or carp near the bottom may sulk there instead of resting: it won't come up and gives ground slowly
-    if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<(sp.bulldog?90:45)&&Math.random()<(sp.bulldog?.55:.35)){F.phase='sulk';F.phaseT=sp.bulldog?rand(2.5,5):rand(4,8);F.thumpT=rand(.6,1.1);}}
+    if(SULKERS.has(sp.id)&&bottomAt(F.f.x)-F.f.y<(sp.bulldog?90:45)&&(!sp.bulldog||(F.digs||0)<2)&&Math.random()<(sp.bulldog?.25:.35)){F.phase='sulk';F.phaseT=sp.bulldog?rand(1.5,3):rand(4,8);F.thumpT=rand(.6,1.1);F.digs=(F.digs||0)+1;}}
 }
 function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const F=G.fight,f=F.f,sp=f.sp,rod=curRod(),reel=curReel(),line=curLine(),U=curSetup();
@@ -4658,8 +4658,8 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   F.say=F.wrap>.5?'It’s in the roots! Turn it!':F.tension>.9?'Ease off!':F.phase==='surge'?'It\u2019s heading for the surface!':F.phase==='air'?'It\u2019s jumping! Keep reeling!':charge?'It’s coming at you! Reel fast!':running?'It’s running! Let it go':F.phase==='tell'?'It’s about to run…':F.slack>1?'Reel! The line’s slack':F.stamina<.25?'It’s worn out. Reel!':'It’s resting. Reel!';
   if(sp.spin&&running)F.say='It\u2019s spinning on the line!';
   // sulking: slow, heavy head-thumps you see in the rod tip, each one puffing mud off the bottom at its nose
-  if(sp.bulldog&&F.phase==='rest'){F.thumpT=(F.thumpT??1)-dt;if(F.thumpT<=0){F.thumpT=rand(.9,1.5);if(Math.random()<.4+.5*F.stamina){F.kick=Math.max(F.kick||0,.1+.04*F.stamina);F.thrash=.3;SFX.thrash(f);}}}// heavy head-thumps between runs
-  if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){F.thumpT=sp.bulldog?rand(.7,1.1):rand(.8,1.3);F.kick=Math.max(F.kick||0,sp.bulldog?.13:.09);SFX.thrash(f);
+  if(sp.bulldog&&F.phase==='rest'){F.thumpT=(F.thumpT??1)-dt;if(F.thumpT<=0){F.thumpT=rand(3,4.2);if(F.stamina>.4){F.kick=Math.max(F.kick||0,.09);F.thrash=.15;SFX.thrash(f);}}}// a head-thump now and then between runs, until it tires
+  if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){const open=sp.bulldog&&!F.ran;F.thumpT=open?rand(.7,1.1):rand(.8,1.3);F.kick=Math.max(F.kick||0,open?.13:.09);SFX.thrash(f);
     const hx=f.x+(f.fvW??f.face)*f.L*.4;for(let i=0;i<3;i++)G.parts.push({k:'mud',x:hx+rand(-6,6),y:Math.min(bottomAt(hx)-2,f.y+f.L*.12),r:2.5,life:2.2});}}
   if(F.phase==='sulk'){if(!sp.bulldog){F.say='It\u2019s sulking on the bottom. Keep the pressure on';F.sayK='hot';}}
   if(F.rollT>0){F.say='It\u2019s rolling and twisting the line!';F.sayK='hot';}
@@ -26570,6 +26570,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.55", "Calmer channel cats", ["Channel cats still bulldog deep at the start, but thump and dig in much less after that."]],
   ["v1.54", "Hooks and memory", ["The hook sits in the fish's mouth on every kind of fish.","Fish following a slope keep their bellies out of the bottom.","Long trips through many places use less memory."]],
   ["v1.53", "Easier on the battery", ["The catch card uses much less battery while it's open.","Fish fading in and out of deep water take less work to draw."]],
   ["v1.52", "Every fish redrawn", ["Every fish in the game now has a new, more detailed picture.","Most are based on old engravings and color plates.","See them on your catch cards and in the fish log."]],
