@@ -132,7 +132,7 @@ body.tour #shopBtn,body.tour #questBtn{display:none!important}
 .tut-btns{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
 /* ---------- Toast ---------- */
 #trip{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--amber);font-family:var(--f-display);font-size:26px;letter-spacing:.02em;transition:opacity .25s}
-#trip[hidden]{display:none}#trip.out{opacity:0}
+#trip[hidden]{display:none}#trip.boot{transition-duration:.4s}#trip.out{opacity:0;pointer-events:none}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);z-index:8;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;
   font-family:var(--f-display);font-size:clamp(22px,calc(7vw / var(--ui,1)),34px);color:var(--lichen);text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.4);text-align:center;width:max-content;max-width:calc(calc(100vw / var(--ui,1)) - 40px)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
@@ -786,6 +786,8 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
+<!-- first in the page, so it covers the menu from the first paint until the game is ready behind it -->
+<div id="trip" class="boot">Loading…</div>
 <canvas id="cv" aria-label="Pond"></canvas>
 <canvas id="turkeyCv" aria-hidden="true"></canvas>
 
@@ -1180,7 +1182,6 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
   </div>
 </section>
 
-<div id="trip" hidden>Traveling…</div>
 <section class="screen" id="charter" hidden>
   <div class="panel">
     <h3>Back at the wharf</h3>
@@ -1518,7 +1519,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.57a';
+const VERSION='v1.58a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -27024,6 +27025,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.58", "Clean start", ["The game opens on a loading screen until the menu is ready"]],
   ["v1.57", "Wildlife", ["Every animal in the Field Guide has been checked, and most are redrawn", "The spotted eagle ray glides over the reef at Kaʻū, and sometimes comes down to feed", "Dolphins, whales and seals come up to breathe", "Brown bears wade in and fish at the foot of the falls", "Geese, pelicans, macaws, gannets, gulls and the fish eagle fly on real wings", "New alligator, turtles, reef fish, crabs, lobster, eiders and more", "Kona crabs live on the sand at Kaʻū", "The new animals load on the travel screen"]],
   ["v1.56", "Traveling", ["A short Traveling screen gets the fish ready, so the water runs smoothly when you arrive.","Fish turning around take much less work to draw."]],
   ["v1.55", "Calmer channel cats", ["Channel cats still bulldog deep at the start, but thump and dig in much less after that."]],
@@ -27398,12 +27400,15 @@ function tripLoad(done){const el=$('#trip'),k=DPR*SC,jobs=[],here=new Set(),add=
   try{if(S.loc==='pier')mamSprite('bottle',mamSizeOf(clamp(pxPerFt()*8.5,44,84)*k));if(LOC().ocean)for(const id in BIG)mamSprite(id,mamSizeOf(BIG[id].len*k));if(LOC().kau)for(const id of['shark','sharkRest'])mamSprite(id,mamSizeOf(pxPerFt()*4.6*k));}catch(e){}
   const step=()=>{while(jobs.length){try{if(REAL.warm(jobs[0][0],jobs[0][1]))return true;}catch(e){}jobs.shift();}return false;};
   const run=G.trip=(G.trip||0)+1;let first;try{first=step();}catch(e){first=false;}
-  if(!first){G.trip=0;el.hidden=true;done();return;}
+  const boot=el.classList.contains('boot');// starting up: the same screen, up since the page began to load
+  if(!first&&!boot){G.trip=0;el.hidden=true;done();return;}
   el.hidden=false;el.classList.remove('out');const t0=performance.now();
-  const end=()=>{if(G.trip!==run)return;G.trip=0;try{REAL.frameReset();render();REAL.frameEnd();}catch(e){}el.classList.add('out');setTimeout(()=>{if(!G.trip)el.hidden=true;},260);done();};
+  const end=()=>{if(G.trip!==run)return;G.trip=0;try{REAL.frameReset();render();REAL.frameEnd();}catch(e){}el.classList.add('out');setTimeout(()=>{if(!G.trip)el.hidden=true;if(boot){el.classList.remove('boot');el.textContent='Traveling…';}},boot?420:260);done();};
   const go=()=>{if(G.trip!==run)return;const t=performance.now();let more=true;while(more&&performance.now()-t<24)more=step();
     // never hold anyone up for long: past six seconds, start fishing and draw the rest as it's needed
-    if(more&&performance.now()-t0<6000)setTimeout(go,0);else setTimeout(end,Math.max(0,500-(performance.now()-t0)));};
+    if(more&&performance.now()-t0<(boot?3000:6000))setTimeout(go,0);
+    else if(boot){let once=0;const e1=()=>{if(!once++)end();};setTimeout(e1,900);try{document.fonts.ready.then(e1);}catch(e){e1();}}// lettering in place too, but don't wait on a slow connection for it
+    else setTimeout(end,Math.max(0,500-(performance.now()-t0)));};
   requestAnimationFrame(()=>setTimeout(go,0));}
 function travel(id){if(G.tour||!locOK(id))return;if(G.fight){toast('Land your fish first');return;}if(G.pending){showCatch();return;}
   const Lt=LOCS[id];if(Lt.perTrip&&id!==S.loc){if(S.coins<Lt.fee){toast(`You need ${Lt.fee} coins`,`${Lt.feeName} costs ${Lt.fee} coins a trip`);return;}S.coins-=Lt.fee;ev('fee',{place:id,amt:Lt.fee});SFX.coin();}
@@ -27971,6 +27976,7 @@ function start(data){
   resize();repopulate();for(const f of G.fish){f.alpha=1;f.fz=0;}ensureQuests();updateQuestBtn();
   show('menu');renderMenu();inGameUI(false);updateHUD(true);refreshControls();
   setTimeout(tourBoot,2500);turkeyStart();thanksGift();xmasGift();
+  tripLoad(()=>{});
   requestAnimationFrame(frame);
 }
 // When the layout really does change (first load, turning the phone), everything in the water keeps its place relative
