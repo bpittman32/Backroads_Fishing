@@ -1,11 +1,11 @@
 // Snag & Brag offline support.
-// The game page is fetched fresh when online (so updates arrive on their own)
-// and served from the phone's copy when offline. Fonts and icons are kept once loaded.
-const CACHE = 'backroads-v101';
+// The game page is served from the phone's copy, so it opens at once, online or not. The page checks for a newer version
+// itself while its loading screen is up, saves it here and restarts (see the script at the top of index.html).
+const CACHE = 'backroads-v102';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -15,10 +15,6 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
-
-function withTimeout(p, ms) {
-  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -30,27 +26,27 @@ self.addEventListener('fetch', e => {
   // version.txt tells an open game a new version is out: never answer it from the saved copy.
   if (url.pathname.endsWith('/version.txt')) return;
 
-  // The game page: try the network briefly, fall back to the saved copy.
-  if (req.mode === 'navigate') {
+  // The page asking for a new version of itself: always from the network.
+  if (url.searchParams.has('fresh')) return;
+
+  // The game page: the saved copy first, the network only if there isn't one yet.
+  if (req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname)) {
     e.respondWith(
-      withTimeout(fetch(req), 3000)
-        .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
-          return res;
-        })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+      caches.open(CACHE).then(c => c.match('./index.html')).then(hit => hit || fetch(req).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+        return res;
+      }))
     );
     return;
   }
 
-  // Google Fonts and our own files: use the saved copy, refresh it in the background.
-  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (isFont || url.origin === self.location.origin) {
+  // Our own files: use the saved copy, refresh it in the background.
+  if (url.origin === self.location.origin) {
     e.respondWith(
       caches.open(CACHE).then(c =>
-        c.match(req, { ignoreSearch: !isFont }).then(hit => {
+        c.match(req, { ignoreSearch: true }).then(hit => {
           const net = fetch(req).then(res => {
-            if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+            if (res.ok) c.put(req, res.clone());
             return res;
           }).catch(() => hit);
           return hit || net;
