@@ -1,7 +1,7 @@
 // Snag & Brag offline support.
 // The game page is served from the phone's copy, so it opens at once, online or not. The page checks for a newer version
 // itself while its loading screen is up, saves it here and restarts (see the script at the top of index.html).
-const CACHE = 'backroads-v102';
+const CACHE = 'backroads-v103';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

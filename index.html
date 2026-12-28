@@ -804,7 +804,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.59a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.60a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -1549,7 +1549,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.59a';
+const VERSION='v1.60a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -23652,20 +23652,32 @@ $('#mkDone').onclick=()=>{SFX.ui();save();const t=makerThen;makerThen=null;if(t)
 // Only prizes cross over (claimed outside the event): coins, a ribbon each, and a trophy count the board shows.
 const TOUR_LV=31,TOUR_Q='mossback-tour-q';
 function tourOpen(){return sbOn()&&lvlInfo().l>=TOUR_LV;}
-function tourRpc(fn,body){return sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_id:sbPid()},body||{}))});}
-function tourMin(){const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;}
+function tourRpc(fn,body){const q=sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_id:sbPid()},body||{}))});return fn==='tourney_now'?q.then(d=>{tourSync(d);return d;}):q;}
+// Tournaments run on the server's clock, shown as US Eastern for everyone, so changing the phone's clock or time zone
+// can't pick the hour, the weather or a fresh stock. The server sends its time with every tourney_now; from there it is
+// counted on performance.now(), which the phone's clock can't move. That counter can stop while the phone sleeps, so it
+// is checked again on waking and every 10 minutes. Events that started before TOUR_CLOCK finish on the phone's clock.
+const TOUR_CLOCK=Date.parse('2026-12-28T14:00:00Z');let TOUR_SY=null,EAST=null;
+function tourSync(d){const t=d&&d.now?Date.parse(d.now):NaN;if(isFinite(t))TOUR_SY={t,p:performance.now()};}
+function tourTime(te){return TOUR_SY&&te&&Date.parse(te.starts)>=TOUR_CLOCK?TOUR_SY.t+performance.now()-TOUR_SY.p:Date.now();}
+function eastMin(t){const b=Math.floor(t/9e5);if(!EAST||EAST.b!==b){let o=-300;
+  try{const P={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'numeric',minute:'numeric'}).formatToParts(new Date(b*9e5)))P[x.type]=+x.value;
+    o=P.hour*60+P.minute-b*15%1440;}catch(e){}EAST={b,o};}return((t/6e4+EAST.o)%1440+1440)%1440;}
+function tourResync(){if(G.tour)tourRpc('tourney_now').catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tourResync();});
+function tourMin(te){if(TOUR_SY&&te&&Date.parse(te.starts)>=TOUR_CLOCK)return eastMin(tourTime(te));const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;}
 // Tournaments fish the real season (northern), winter as late fall so the water isn't locked up.
 // From the Dec 28 2026 events on, each tournament carries its own day of the year, picked to show its water at its
 // best (bass on their beds in spring, fall colour at the creek, snow at the pond for pickerel, the dry season in the
 // Amazon). Older events use the real month, as before.
 function tourYday(te){if(te&&te.yday!=null&&isFinite(te.yday))return((+te.yday%YEAR_DAYS)+YEAR_DAYS)%YEAR_DAYS;const m=new Date().getMonth(),k=m>=2&&m<=4?0:m>=5&&m<=7?1:2;return k*SEASON_DAYS+(k===2?5:3);}
 function tourHash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return(h>>>0)/4294967296;}
-function tourWx(){const d=new Date(),r=tourHash(d.toISOString().slice(0,10)+'|'+Math.floor(d.getUTCHours()/3)+'|'+G.tour.ev.tid);return r<.2?'fog':r<.48?'rain':'clear';}
-function tourTick(dt){const T=G.tour;S.minutes=tourMin();S.wtimer=999;
+function tourWx(){const d=new Date(tourTime(G.tour.ev)),r=tourHash(d.toISOString().slice(0,10)+'|'+Math.floor(d.getUTCHours()/3)+'|'+G.tour.ev.tid);return r<.2?'fog':r<.48?'rain':'clear';}
+function tourTick(dt){const T=G.tour;S.minutes=tourMin(T.ev);S.wtimer=999;if((T.syT=(T.syT||0)+dt)>600){T.syT=0;tourResync();}
   const w=tourWx();if(w!==S.weather){S.weather=w;toast({clear:'The sky clears',rain:'Rain rolls in',fog:'Fog settles on the water'}[w],weatherSub());spawnTick(false);}
   for(const id of T.ev.lures)if(!(S.lures[id]>50))S.lures[id]=99;if(!T.ev.lures.includes(S.lure))S.lure=T.ev.lures[0];
   if(T.q&&!T.busy&&(T.qT=(T.qT||0)+dt)>30){T.qT=0;tourSend(null);}}
-function tourEnds(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return'ended';const h=Math.floor(ms/36e5),d=Math.floor(h/24);
+function tourEnds(iso){const ms=new Date(iso)-(TOUR_SY?TOUR_SY.t+performance.now()-TOUR_SY.p:Date.now());if(ms<=0)return'ended';const h=Math.floor(ms/36e5),d=Math.floor(h/24);
   const at=new Date(iso).toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit'});return d>=1?`${at} (${d} day${d>1?'s':''} left)`:`${at} (${h>=1?h+' h':Math.max(1,Math.round(ms/6e4))+' min'} left)`;}
 function ordinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function tourFish(r,sp){return r&&r.len_cm!=null?`${fLen(+r.len_cm)} ${sp?sp.name:''}`.trim():null;}
@@ -23684,15 +23696,15 @@ function paintTour(d){const b=$('#tourBody'),c=d&&d.cur;let h='';
       <button class="btn big primary" id="tourGo">${G.tour?'Back to fishing':'Fish the tournament'}</button></div>`;
     const rows=c.top||[];h+='<span class="label" style="display:block;margin-top:14px">Standings</span><div class="board-list">'+(rows.filter(r=>r.len_cm!=null).length?rows.filter(r=>r.len_cm!=null).map(r=>`<div class="board-row ${['gold','silver','bronze'][r.rank-1]||''}${r.player_id===S.pid?' me':''}"><span class="rk">${r.rank}</span><span class="av" data-look="${esc(r.look||'')}"></span><span class="nm">${esc(r.player)}${r.tag?`<small class="tag">#${+r.tag}</small>`:''}${r.player_id===S.pid?' (you)':''}</span><span class="sz">${fLen(+r.len_cm,2)}</span><span class="sub">${fWt(+r.lb/2.2046,true)} \u00b7 ${r.fish} fish</span></div>`).join(''):'<div class="board-msg">No fish weighed in yet. The first one leads.</div>')+'</div>';}
   if(d&&d.next){const sp=SPMAP[d.next.species];h+=`<p class="tour-next">Next: <b>${esc(d.next.name)}</b>, ${esc(sp?sp.name:d.next.species)}${d.next.line_lb?` on ${+d.next.line_lb} lb line`:''} at ${esc(LOCS[d.next.loc]?LOCS[d.next.loc].name:d.next.loc)}, starts ${esc(new Date(d.next.starts).toLocaleString([], {weekday:'long',hour:'numeric',minute:'2-digit'}))}.</p>`;}
-  h+='<p class="tour-rules">Real clock and weather, a loaner rod and only the listed baits; a line-class event spools it with that line. The biggest single fish by length wins. Top 3 win 5,000, 2,500 and 1,000 coins, the winner gets a trophy by their name on the leaderboard, and everyone who fishes gets a ribbon. Nothing caught here counts toward your Log, XP or the regular leaderboards.</p>';
+  h+='<p class="tour-rules">Real clock (US Eastern time for everyone) and weather, a loaner rod and only the listed baits; a line-class event spools it with that line. The biggest single fish by length wins. Top 3 win 5,000, 2,500 and 1,000 coins, the winner gets a trophy by their name on the leaderboard, and everyone who fishes gets a ribbon. Nothing caught here counts toward your Log, XP or the regular leaderboards.</p>';
   b.innerHTML=h;b.querySelectorAll('.av').forEach(a=>a.append(anglerIcon(a.dataset.look)));
   requestAnimationFrame(()=>{b.classList.add('rp');requestAnimationFrame(()=>b.classList.remove('rp'));});
   const go=$('#tourGo');if(go)go.onclick=()=>{if(G.tour){resume();return;}tourEnter(c);};}
 
-function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=Date.now()){toast('That tournament has ended');return;}
+function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=tourTime(te)){toast('That tournament has ended');return;}
   if(!LOCS[te.loc]||!SETUPS[te.rod]||!SPMAP[te.species]||!(te.lures||[]).every(id=>LURES[id])){toast('Update the game to fish this one');return;}
   save();const bak=JSON.stringify(SEA_KEEP?Object.assign({},S,{lure:SEA_KEEP.lure}):S),T=JSON.parse(bak);
-  Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(te),minutes:tourMin(),wtimer:999});
+  Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(te),minutes:tourMin(te),wtimer:999});
   for(const id of te.lures)T.lures[id]=99;
   // each lure comes in a size the loaner rod can cast, the one whose hook suits the target's mouth when more than one
   // will do (colour stays the angler's own pick). Events that started before this rule keep the tackle they began with.
@@ -23721,11 +23733,11 @@ function seededRandom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a
 // with): every stock holds at least a small group of the target fish somewhere in the water, so no visit is a blank;
 // and a fish you land stays caught for the rest of that half hour, even if you leave and come back.
 const TOUR_STOCK2=Date.parse('2026-12-21T14:00:00Z');
-function tourTakenKey(T){return'tt|'+T.ev.tid+'|'+Math.floor(Date.now()/TOUR_BLOCK);}
+function tourTakenKey(T){return'tt|'+T.ev.tid+'|'+Math.floor(tourTime(T.ev)/TOUR_BLOCK);}
 function tourTaken(T){try{const o=JSON.parse(localStorage.getItem('mossback-tour-taken')||'{}');return o[tourTakenKey(T)]||[];}catch(e){return[];}}
 function tourTake(T,id){if(id==null)return;try{const k=tourTakenKey(T),o=JSON.parse(localStorage.getItem('mossback-tour-taken')||'{}');for(const key of Object.keys(o))if(key!==k)delete o[key];(o[k]=o[k]||[]).push(id);localStorage.setItem('mossback-tour-taken',JSON.stringify(o));}catch(e){}}
 function tourStock(){const T=G.tour;if(!T||Date.parse(T.ev.starts)<TOUR_SEED_FROM){repopulate();return;}
-  const seed=Math.floor(tourHash(T.ev.tid+'|'+sbPid()+'|'+Math.floor(Date.now()/TOUR_BLOCK))*4294967296),mr=Math.random;Math.random=seededRandom(seed);
+  const seed=Math.floor(tourHash(T.ev.tid+'|'+sbPid()+'|'+Math.floor(tourTime(T.ev)/TOUR_BLOCK))*4294967296),mr=Math.random;Math.random=seededRandom(seed);
   const v2=Date.parse(T.ev.starts)>=TOUR_STOCK2;
   try{repopulate();
     if(v2){const sp=SPMAP[T.ev.species],have=G.fish.filter(f=>f.sp===sp).length,need=2+Math.floor(Math.random()*2);
@@ -27055,6 +27067,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.60", "Tournament clock", ["Tournaments run on US Eastern time for everyone, starting with Deep Lake Trout","Changing your phone's clock no longer changes the fish, weather or time of day in a tournament"]],
   ["v1.59", "Faster start", ["Opens right away from the copy on your phone, with or without a signal", "New versions load on the loading screen", "Fonts are built into the game"]],
   ["v1.58", "Clean start", ["The game opens on a loading screen until the menu is ready"]],
   ["v1.57", "Wildlife", ["Every animal in the Field Guide has been checked, and most are redrawn", "The spotted eagle ray glides over the reef at Kaʻū, and sometimes comes down to feed", "Dolphins, whales and seals come up to breathe", "Brown bears wade in and fish at the foot of the falls", "Geese, pelicans, macaws, gannets, gulls and the fish eagle fly on real wings", "New alligator, turtles, reef fish, crabs, lobster, eiders and more", "Kona crabs live on the sand at Kaʻū", "The new animals load on the travel screen"]],
