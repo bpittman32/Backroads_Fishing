@@ -210,7 +210,12 @@ body.tour #shopBtn,body.tour #questBtn{display:none!important}
 .btn.big{font-size:26px;padding:16px}
 .btn.small{font-size:16px;padding:10px 14px;width:auto}
 .btn.danger{color:#ffd9cf;border-color:rgba(230,90,61,.5)}
-.btn[disabled]{opacity:.4;pointer-events:none}
+/* Greyed-out buttons are solid dull colours, never see-through: on iPhone, Safari can draw a faded button twice over part
+   of itself while scrolling, which left a brighter strip across it. A solid one looks the same however often it's drawn. */
+.btn[disabled]{pointer-events:none;background:#13231e;color:#6b786c;border-color:#24322c;box-shadow:0 4px 0 #0a1411}
+.btn.primary[disabled]{background:linear-gradient(#6d6040,#665331);color:#1a170e;border-color:#7a6e50}
+.btn[disabled] .coin,.lrow .lgo:disabled .coin{background:#8b7c4d}
+.btn[disabled] small{opacity:1}
 
 /* Menu */
 #menu{background:linear-gradient(180deg,rgba(6,14,12,0) 0%,rgba(6,14,12,.15) 40%,rgba(6,14,12,.78) 100%);backdrop-filter:none;-webkit-backdrop-filter:none;display:flex}
@@ -502,7 +507,7 @@ html.short .signhang{left:30%;width:min(36vw,260px)}
 .pill.buy{background:var(--amber);color:#2a1903}
 .pill.equip{background:var(--lichen);color:var(--ink)}
 .pill.on{background:transparent;border:1px solid var(--reed);color:var(--reed)}
-.pill[disabled]{opacity:.38;pointer-events:none}
+.pill[disabled]{pointer-events:none;background:#13231e;color:#6b786c;border-color:#24322c}
 .coins-big{display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 
 /* Log */
@@ -549,7 +554,7 @@ html.short .signhang{left:30%;width:min(36vw,260px)}
 .lrow{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .lrow.here{border-color:var(--amber)}
 .lrow .lgo{border:0;border-radius:999px;padding:8px 14px;background:var(--amber);color:#2a1a08;font:700 14px var(--f-body);display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
-.lrow .lgo small{font-weight:600;display:inline-flex;align-items:center;gap:3px}.lrow .lgo .coin{width:12px;height:12px}.lrow .lgo:disabled{opacity:.45}
+.lrow .lgo small{font-weight:600;display:inline-flex;align-items:center;gap:3px}.lrow .lgo .coin{width:12px;height:12px}.lrow .lgo:disabled{background:#6f592c;color:#1a170e}
 .lrow .lgo:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .lrow .lhead{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:8px 12px 8px 8px;cursor:pointer}
 .lrow .lhead:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
@@ -704,7 +709,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 .seg button{padding:7px 4px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-weight:700;font-size:13px}
 .seg button[aria-pressed="true"]{border-color:var(--amber);background:rgba(242,169,59,.15)}
 .seg button span{display:block;font-size:11px;font-weight:400;color:var(--lichen-dim);margin-top:2px}
-.seg button:disabled{opacity:.45}
+.seg button:disabled{background:#0f1b17;color:#6b786c;border-color:#24322c}
 /* rod picker: every rod button the same size, a little picture of the rod, name on one line */
 .rodseg{display:grid;gap:6px}
 /* rod rack */
@@ -742,7 +747,6 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 #charter[hidden]{display:none}
 #charter .panel{max-width:360px;margin:auto;display:grid;gap:12px;text-align:center;animation:chFade 1s .9s ease both}
 #charter h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px}
-#charter #chBook:disabled{opacity:.45}
 @keyframes chFade{from{opacity:0}to{opacity:1}}
 #confirm .panel{max-width:360px;margin:auto;display:grid;gap:12px;text-align:center}
 #confirm h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:24px}
@@ -804,7 +808,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.60a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.61a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -954,8 +958,10 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
         <li>Lures come in natural, bright and dark colors. Natural works in clear daylight, bright in rain and fog, dark at dusk and night. The Tackle Box marks the best one.</li>
         <li>Small lures draw panfish. Large lures draw big fish and carry bigger hooks.</li>
         <li>Wary fish see thick line in clear water. Light line works better on them, if you can keep it from breaking.</li>
-        <li>Releasing a fish pays less but raises your luck with rare fish.</li>
+        <li>Releasing a fish pays less but raises your luck with rare fish. Luck fades a little each day.</li>
         <li>Releasing trophy fish, nest fish and new personal bests also earns respect. Respect raises your rank, which opens new rods, outfits and the tuna charter.</li>
+        <li>Every place has one legend, a fish people tell stories about. There are twelve, and the last is back at Mossback Pond. The list is by the wall of fame in any shop.</li>
+        <li>Tournaments open at level 10, with a new one every Monday. Everyone uses the same loaner rod, and the longest fish wins. Find them on the main menu.</li>
         <li>Every species has bronze, silver and gold trophy lengths, listed in the Fish Log. Trophies earn bonus XP.</li>
         <li>Lost the line? You lose the lure with it. Worms are free forever.</li>
       </ul>
@@ -1170,7 +1176,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 <section class="screen" id="quests" hidden>
   <div class="sheet">
     <header class="sheet-head"><button class="back" data-back>‹ Back</button><h2>Quest Board</h2></header>
-    <p class="q-intro">Finish quests for coins and XP. Finished quests are replaced with new ones every dawn.</p>
+    <p class="q-intro">Notes from other anglers, and what they’ll pay. New ones go up at dawn.</p>
     <div class="items" id="qList"></div>
     <div class="q-foot" id="qFoot"></div>
   </div>
@@ -1549,7 +1555,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.60a';
+const VERSION='v1.61a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -2015,7 +2021,7 @@ function rankNeed(name){const k=RANKS.findIndex(x=>x[0]===name);return k<0?0:RAN
 // every legend still pay each time. Before this, the same trophy fish paid again with every release.
 function respectFor(P){if(!P||P.gut)return 0;const id=P.sp.id,paid=(S.respPaid&&S.respPaid[id]!=null)?S.respPaid[id]:-1;let r=0;
   if(P.bed&&!(S.respBed&&S.respBed[id]===yearIdx()))r+=3;const m=medalFor(id,P.len);for(let i=paid+1;i<=m;i++)r+=[4,6,10][i];
-  if(P.record&&P.prevBest)r+=3;if(P.sp.legend)r+=25;return r;}
+  if(P.record&&P.prevBest)r+=3;if(P.sp.legend||P.sp.id==='bluefin')r+=25;return r;}
 function markRespect(P){const id=P.sp.id;S.respPaid=S.respPaid||{};S.respBed=S.respBed||{};const m=medalFor(id,P.len);
   if(m>(S.respPaid[id]!=null?S.respPaid[id]:-1))S.respPaid[id]=m;if(P.bed)S.respBed[id]=yearIdx();}
 function yearIdx(){return Math.floor((S.yday||0)/YEAR_DAYS);}
@@ -3646,9 +3652,9 @@ LOCS.kau={north:0,name:'Kaʻū Coast',tag:'Lava shore on Hawaiʻi Island',desc:'
   nests:[],lv:29,fee:2800,feeName:'Flight to Hilo',feeWhy:'A flight to the Big Island and a drive down the Kaʻū coast. The lava ledges are free to fish from.',shore:'lava',salt:true,warm:true,kau:true,noPads:true,snags:.8,rocky:true,
   water:['#2a8fb4','#3a86a6','#0c3e5a'],preview:17.6,boulders:[.3,.38,.95,1.02,1.25],holds:[.25,.7,1.15,1.5]};
 // North Lake, Prince Edward Island: the giant bluefin grounds, fished from a charter boat a few miles offshore.
-// Opens at level 30 for anglers with 1,000 respect. The sea floor is generated (seaBottomFt) so the boat can follow a running fish indefinitely.
+// Opens at level 30 for anglers with 250 respect (the Legend rank). The sea floor is generated (seaBottomFt) so the boat can follow a running fish indefinitely.
 LOCS.pei={north:0,name:'North Lake Banks',tag:'Giant bluefin off Prince Edward Island',desc:'A few miles off North Lake, the herring come up over the banks and the giant bluefin follow them. You fish from a lobster boat that turns into a tuna charter every summer. Charters leave at dawn, and every trip out is paid for.',seed:173,maxDepth:40,
-  nests:[],lv:30,resp:1000,perTrip:true,dawn:true,fee:500,feeName:'Tuna charter',feeWhy:'The charter captains only take anglers they\u2019ve heard of.',shore:'tunaboat',ocean:true,cold:true,noPads:true,snags:0,water:['#3f7a80','#3a6a72','#0a242c'],preview:7.6,holds:[]};
+  nests:[],lv:30,resp:250,perTrip:true,dawn:true,fee:500,feeName:'Tuna charter',feeWhy:'The charter captains only take anglers they\u2019ve heard of.',shore:'tunaboat',ocean:true,cold:true,noPads:true,snags:0,water:['#3f7a80','#3a6a72','#0a242c'],preview:7.6,holds:[]};
 LOC_ORDER.push('pei');
 function LOC(){return LOCS[(typeof S!=='undefined'&&S&&S.loc)||'pond']||LOCS.pond;}
 
@@ -4087,7 +4093,7 @@ function legendBoard(){const d=document.createElement('div');d.className='legend
   d.innerHTML=`<div class="lb-head"><b>Legends</b><span>${n} of ${LEGENDS.length}</span></div>`;const ul=document.createElement('ol');
   for(const [loc,id] of LEGENDS){const sp=SPMAP[id],done=legendLanded(id),at=S.legendAt&&S.legendAt[id],li=document.createElement('li');li.className=done?'done':'';
     const lg=S.log&&S.log[id];let note=done?(at?`${fWt(at.w)} · ${new Date(at.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`:lg&&lg.bestW?`Best ${fWt(lg.bestW)}`:'Landed'):'';
-    if(id==='bowfin'&&!done)note=homeReady()?'He’s back. Dusk and night, best in rain or fog':'Comes home last';
+    if(id==='bowfin'&&!done)note=homeReady()?'He’s showing again. Dusk and night, best in rain or fog':'Never been landed';
     li.innerHTML=`<span class="lb-tick" aria-hidden="true">${done?'✓':''}</span><span class="lb-fish"><b>${esc(id==='bowfin'?'Old Mossback':sp.name)}</b><small>${esc(LOCS[loc].name)}</small></span><span class="lb-note">${esc(note)}</span>`;
     li.setAttribute('aria-label',`${id==='bowfin'?'Old Mossback':sp.name}, ${LOCS[loc].name}: ${done?'landed':note||'not yet'}`);ul.append(li);}
   d.append(ul);return d;}
@@ -4095,6 +4101,8 @@ function legendBoard(){const d=document.createElement('div');d.className='legend
 function legendLand(f,weight){const id=f.sp.id;if(!isLegendFish(id))return;S.legendAt=S.legendAt||{};
   if(id==='bowfin'){if(!S.endDone){S.endDone=new Date().toISOString();S.legendAt.bowfin={d:S.endDone,w:weight,len:f.len};G.rollCredits={len:f.len,w:weight};}return;}
   if(!S.legendAt[id])S.legendAt[id]={d:new Date().toISOString(),w:weight,len:f.len};
+  // the count, once per legend, after the catch card
+  if(S.log[id]&&S.log[id].n===1&&!S.endDone){const n=awayLegends();G.legendSay=[SPMAP[id].name,`That’s ${n} of ${LEGENDS.length} legends.${n===1?' The list is by the wall of fame in any shop.':''}`];}
   // the eleventh: word comes from home
   if(S.log[id]&&S.log[id].n===1&&awayLegends()>=LEGENDS.length-1&&!S.endDone){G.homeWord=true;creditsFetch();}}
 // ---- the credits ----
@@ -4148,7 +4156,7 @@ function showCredits(fin){const o=$('#credits');if(!o)return;G.crFrom=G.mode==='
 function closeCredits(){const o=$('#credits');o.classList.remove('on');setTimeout(()=>{o.hidden=true;$('#crRoll').style.animation='none';
   if(G.crFrom==='menu'){G.paused=false;show('menu');renderMenu();}else{G.paused=false;resume();}},600);}
 const MAXLV=31;
-// Level 31 is the tournament level. (It used to need three bluefin too; one bluefin is now PEI's legend instead.)
+// Level 31 is just the top. (It used to need three bluefin, and it opened tournaments until they moved to level 10.)
 const BLUEFIN_FOR_31=3;
 function bluefinLanded(){return(S.log&&S.log.bluefin&&S.log.bluefin.n)||0;}
 function lvCap(){return MAXLV;}
@@ -4158,7 +4166,8 @@ function xpNeedV1(l){return Math.round(25*Math.pow(l,1.5));}
 // Saves from before the early-level change keep their level and how far into it they were.
 function xpFromV1(xp){let l=1,rem=xp;while(l<MAXLV&&rem>=xpNeedV1(l)){rem-=xpNeedV1(l);l++;}let n=0;for(let i=1;i<l;i++)n+=xpNeed(i);return Math.round(n+(l<MAXLV?rem*xpNeed(l)/xpNeedV1(l):rem));}
 function lvlInfo(xp=S.xp||0){const cap=lvCap();let l=1,rem=xp;while(l<cap&&rem>=xpNeed(l)){rem-=xpNeed(l);l++;}const gated=l===cap&&cap<MAXLV;return{l,rem:gated?Math.min(rem,xpNeed(l)):rem,need:l<MAXLV?xpNeed(l):0,gated};}
-function skillT(){return Math.min(1,(lvlInfo().l-1)/14);}
+// Inside a tournament everyone casts and sets hooks like a level 15 and up angler.
+function skillT(){if(G.tour)return 1;return Math.min(1,(lvlInfo().l-1)/14);}
 function castReach(){return(TW-DOCKX-56)*(1+skillT());} // TW = lake width unit, the same on any screen
 function bobCastMul(){if(!isBait())return 1;const r=rig();return r.type==='bobber'&&r.bob==='fixed'?clamp(1-.07*(r.depth-4),.84,1):1;}
 function castReachNow(){return castReach()*curSetup().reach*castFit().m*bobCastMul();}
@@ -4174,7 +4183,14 @@ function fDist(m,d=0){return imp()?(m*3.281).toFixed(d)+' ft':m.toFixed(d)+' m';
 function fTrophy(id){const t=TROPHY[id];if(!t)return'\u2014';return imp()?t.map(v=>(Math.ceil(v/2.54*10-1e-6)/10).toFixed(1)).join(' / ')+' in':t.join(' / ')+' cm';}// rounded up to the tenth catches are shown in, so reaching the shown size earns it
 function lvlSummary(){return`Casts reach ${fDist(castReach()/10)} \u00b7 hook sets up to ${Math.round(Math.min(.97,.92*hookSkill())*100)}%`;}
 function gainXP(n){if(G.tour)return;const before=S.lvSeen||lvlInfo().l;S.xp=(S.xp||0)+n;const now=lvlInfo().l;S.lvSeen=now;updateLvChip();
-  if(now>before){ev('level',{to:now,xp:S.xp});G.lvMsg=[`Angler level ${now}`,now===MAXLV?'Tournaments are open: find them on the main menu':lvlSummary()];if(!currentScreen())flushLv();}}
+  if(now>before){ev('level',{to:now,xp:S.xp});G.lvMsg=[`Angler level ${now}`,now<=15?lvlSummary():nextPlaceLine(now)];if(!currentScreen())flushLv();
+    for(const id of LOC_ORDER){const Lc=LOCS[id];if(Lc.lv>before&&Lc.lv<=now&&!(S.unlocked&&S.unlocked[id]))placeOpenSay(id);}
+    if(!S.tourTold&&tourOpen()){S.tourTold=1;toastSoon('Tournaments are open','A new one every Monday. Find it on the main menu.',2600);}charterHint();}}
+function placeOpenSay(id){const Lc=LOCS[id],short=(Lc.resp||0)-(S.respect||0);
+  toastSoon(short>0?`${Lc.name}: almost`:`${Lc.name} is open to you`,short>0?`The captain wants ${Lc.resp} respect. You have ${S.respect||0}.`:`${Lc.feeName}, ${Lc.fee.toLocaleString()} coins${Lc.perTrip?' a trip':''}. Tap the clock to go.`,2600);}
+// past level 15 casting and hooksets stop improving, so a level-up says how far off the next place is
+function nextPlaceLine(l){const id=LOC_ORDER.filter(k=>LOCS[k].lv>l).sort((a,b)=>LOCS[a].lv-LOCS[b].lv)[0];if(!id)return l>=MAXLV?'That’s the top level':'That’s level enough for any water';
+  return`Next: ${LOCS[id].name} at level ${LOCS[id].lv}${(LOCS[id].resp||0)>(S.respect||0)?`, with ${LOCS[id].resp} respect`:''}`;}
 function flushLv(){if(!G.lvMsg)return;const m=G.lvMsg;G.lvMsg=null;setTimeout(()=>{toast(m[0],m[1]);SFX.fanfare();G.lvFx=G.t;vib([40,60,40]);},500);}
 function updateLvChip(){if(!$('#log').hidden)renderLog();}
 function gearOn(id){return!!S.owned[id]&&S.settings[id]!==false;}
@@ -22002,6 +22018,12 @@ let toastTimer=0;
 function toast(msg,sub,ms){const t=$('#toast');t.innerHTML='';t.append(msg);if(sub){const s=document.createElement('small');s.textContent=sub;t.append(s);}t.classList.add('on');clearTimeout(toastTimer);
   // Long enough to read: about 20 characters a second, never less than before, at most 7 seconds. A tap clears it.
   const n=String(msg).length+(sub?String(sub).length:0);toastTimer=setTimeout(()=>t.classList.remove('on'),ms||Math.min(7000,Math.max(sub?2200:1500,900+n*50)));}
+// A message that waits its turn: after whatever is showing, and not over a fight, a menu, a trip or a tournament.
+const TOASTQ=[];let toastQT=0;
+function toastSoon(msg,sub,wait){TOASTQ.push([msg,sub]);if(!toastQT)toastQT=setTimeout(toastNext,wait||1200);}
+function toastNext(){toastQT=0;if(!TOASTQ.length)return;
+  if(G.mode!=='play'||G.tour||G.fight||G.pending||G.trip||G.lvMsg||currentScreen()||!$('#credits').hidden||$('#toast').classList.contains('on')){toastQT=setTimeout(toastNext,500);return;}
+  const [m,b]=TOASTQ.shift();toast(m,b);SFX.fanfare();if(TOASTQ.length)toastQT=setTimeout(toastNext,1500);}
 $('#toast').addEventListener('pointerdown',()=>{clearTimeout(toastTimer);$('#toast').classList.remove('on');});
 
 // ---------------- INPUT ----------------
@@ -23650,8 +23672,17 @@ $('#mkDone').onclick=()=>{SFX.ui();save();const t=makerThen;makerThen=null;if(t)
 // local clock and weather seeded by UTC date so every angler fishes the same sky. save() and the leaderboards stay off
 // while G.tour is set, so the normal save in localStorage is never touched; leaving puts the saved copy back.
 // Only prizes cross over (claimed outside the event): coins, a ribbon each, and a trophy count the board shows.
-const TOUR_LV=31,TOUR_Q='mossback-tour-q';
-function tourOpen(){return sbOn()&&lvlInfo().l>=TOUR_LV;}
+// Events starting on or after TOUR10 are open from level 10; before that it was level 31. The change waits for a new event.
+const TOUR_LV=10,TOUR10=Date.parse('2027-01-04T14:00:00Z'),TOUR_Q='mossback-tour-q';
+function tourLv(at){return at>=TOUR10?TOUR_LV:MAXLV;}
+function tourOpen(){return sbOn()&&lvlInfo().l>=tourLv(Date.now());}
+// Told once: anglers already past level 10 when tournaments open to them, and anglers closing in on level 30 without
+// the respect the tuna charter asks for.
+function progNotes(){
+  if(!S.tourTold&&tourOpen()){S.tourTold=1;if(lvlInfo().l<MAXLV)queueNotice('Tournaments are open',['Tournaments now start at level 10, and you\u2019re in. There\u2019s a new one every Monday: one place, one kind of fish, and the longest one wins.','Everyone fishes the same loaner rod and casts just as far. Find it under Tournament on the main menu.'],'New for you');}
+  charterHint();}
+function charterHint(){const need=LOCS.pei.resp,l=lvlInfo().l;if(S.charterTold||l<26)return;S.charterTold=1;if((S.respect||0)>=need)return;
+  queueNotice('Word gets around',[`At level 30 you can book the tuna charter at ${LOCS.pei.name}. The captain only takes anglers he\u2019s heard of: ${need} respect. You have ${S.respect||0}.`,'Respect comes from letting good fish go: trophies, new personal bests, and fish off their nests.'],'Farther down the road');}
 function tourRpc(fn,body){const q=sbFetch('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_id:sbPid()},body||{}))});return fn==='tourney_now'?q.then(d=>{tourSync(d);return d;}):q;}
 // Tournaments run on the server's clock, shown as US Eastern for everyone, so changing the phone's clock or time zone
 // can't pick the hour, the weather or a fresh stock. The server sends its time with every tourney_now; from there it is
@@ -23701,7 +23732,8 @@ function paintTour(d){const b=$('#tourBody'),c=d&&d.cur;let h='';
   requestAnimationFrame(()=>{b.classList.add('rp');requestAnimationFrame(()=>b.classList.remove('rp'));});
   const go=$('#tourGo');if(go)go.onclick=()=>{if(G.tour){resume();return;}tourEnter(c);};}
 
-function tourEnter(te){if(G.tour||!te)return;if(new Date(te.ends)<=tourTime(te)){toast('That tournament has ended');return;}
+function tourEnter(te){if(G.tour||!te)return;if(lvlInfo().l<tourLv(Date.parse(te.starts))){toast(`This one is for level ${tourLv(Date.parse(te.starts))}`,'The next one is open from level 10');return;}
+  if(new Date(te.ends)<=tourTime(te)){toast('That tournament has ended');return;}
   if(!LOCS[te.loc]||!SETUPS[te.rod]||!SPMAP[te.species]||!(te.lures||[]).every(id=>LURES[id])){toast('Update the game to fish this one');return;}
   save();const bak=JSON.stringify(SEA_KEEP?Object.assign({},S,{lure:SEA_KEEP.lure}):S),T=JSON.parse(bak);
   Object.assign(T,{loc:te.loc,setup:te.rod,setups:{[te.rod]:{owned:true,lvl:0}},lures:{},lure:te.lures[0],hook:['h10','h4','h20'][clamp(SPMAP[te.species].mouth|0,0,2)],luck:0,respect:0,bait:{},notices:[],yday:tourYday(te),minutes:tourMin(te),wtimer:999});
@@ -23905,7 +23937,7 @@ function tutShow(){const st=TUT[G.tut],hole=$('#tutHole'),card=$('#tutCard');$('
   else{hole.className='tut-hole none';Object.assign(hole.style,{left:'50%',top:'40%'});card.style.top='34%';card.style.bottom='';}}
 $('#tutNext').onclick=()=>{SFX.ui();if(G.tut>=TUT.length-1)tutEnd();else{G.tut++;tutShow();}};
 $('#tutSkip').onclick=()=>{SFX.ui();tutEnd();};
-function startGame(){thanksGift();xmasGift();homeWordOnStart();creditsPrefetch();
+function startGame(){storyInit();thanksGift();xmasGift();progNotes();homeWordOnStart();creditsPrefetch();
   // Leaderboard: bests caught before it existed count too. (Old Nick saves came with a handed-out Fish Log: drop it.)
   // The Moth Fly became fly-rod only. Anglers without a fly rod get their coins back for any they had.
   // Respect started after many players had already been releasing fish; give them a head start from what they let go.
@@ -23936,7 +23968,7 @@ function pauseGame(){if(G.mode!=='play')return;$('#pQuit').textContent=G.tour?'L
 function resume(){if(G.pending&&G.mode==='play'){G.stack=[];showCatch();return;}G.paused=G.tut!=null;G.stack=[];show(null);updateHUD(true);refreshControls();flushLv();}
 $('#pauseBtn').onclick=pauseGame;
 $('#clockChip').onclick=()=>{if(G.mode!=='play'||G.fight)return;if(G.tour){toast('Tournament time','The clock and weather are real time. Leave from the pause menu.');return;}if(G.tut!=null)return;pauseGame();G.stack=[];open('map');G.stack=[];};
-$('#shopBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;shopView='room';closeShopCard();G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('shop');G.stack=[];clerkHush();CLERK_SAID.length=0;SHOPA.bought=false;SHOPA.dirty=true;setTimeout(()=>{if(shopRoomOn()){clerkSay(clerkLine('hello'));SHOPA.idleT=10;}},650);};
+$('#shopBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;shopView='room';closeShopCard();G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('shop');G.stack=[];clerkHush();CLERK_SAID.length=0;SHOPA.bought=false;SHOPA.dirty=true;SHOPA.visit=(SHOPA.visit||0)+1;setTimeout(()=>{if(shopRoomOn()){clerkHello();SHOPA.idleT=10;}},650);};
 $('#questBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('quests');G.stack=[];};
 $('#pResume').onclick=()=>{SFX.ui();resume();};
 
@@ -24623,7 +24655,7 @@ const STATIONS={
   rods:{name:'Rod rack',note:'Each rod comes with its reel and line. Upgrades are done here too.',items:()=>SETUP_ORDER.filter(k=>shopOf().rods.includes(k)||(S.setups[k]&&S.setups[k].owned)).map(k=>'rod:'+k)},
   gear:{name:'Gear',note:'Bought once, yours for good.',items:()=>Object.keys(GEAR.gear).filter(shopGearHere).map(k=>'g:'+k)},
   outfit:{name:'Hats & shirts',note:'Buying one puts it on.',items:()=>['hat','shirt','rod'].flatMap(sl=>Object.entries(LOOKS[sl]).filter(([id,it])=>!it.gift&&!ownsLook(sl,id)).map(([id])=>'o:'+sl+'.'+id))},
-  photos:{name:'Wall of fame',note:'Every angler’s best catch here.',items:()=>[]},
+  photos:{name:'Legends & wall of fame',note:'Every angler’s best catch here, and the twelve legends.',items:()=>[]},
   calendar:{name:'Tournament calendar',note:'One event a week. Each is picked a week ahead.',items:()=>[]}};
 let shopView='room',shopItem=null;
 // What a thing on the shelf is: its name, price, what you have of it, and what the buttons do.
@@ -25737,7 +25769,7 @@ function shopTick(dt){const A=SHOPA;A.t+=dt;A.breath=Math.sin(A.t*TAU/4.2)*.7;
 // A species name as it reads in a sentence: lower case, except the words that are names (Atlantic, Dolly Varden...).
 const PROPER_W=new Set(['African','American','Arctic','Atlantic','Dolly','Varden','Florida','Kaʻū','Kenai','Nile','Papuan','Spanish','Mackinaw']);
 function spName(sp){if(sp.legend&&/^The /.test(sp.name))return sp.name.slice(4);return sp.name.split(' ').map(w=>PROPER_W.has(w)?w:w.toLowerCase()).join(' ');}
-// the fish that live here and pass the test, by name; never the legends, which you find for yourself
+// the fish that live here and pass the test, by name; never the legends here (CLERK_LEGEND has the one line each gets, and never what it bites on)
 function clerkLocal(ids){return SPECIES.filter(sp=>!sp.legend&&(sp.locs||['pond']).includes(S.loc)&&ids(sp)).map(spName);}
 function andList(a){a=[...new Set(a)].slice(0,3);return a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
 // how he'd say "here" in each place
@@ -25753,7 +25785,12 @@ const CLERK_LANG={amazon:'pt',congo:'fr',kau:'pidgin',bayou:'cajun'};
 const SP_LOCAL={pt:{piranha:['piranha','f'],pacu:['pacu','m'],oscar:['acará-açu','m'],redtail:['pirarara','f'],arowana:['aruanã','m'],peacock:['tucunaré','m'],arapaima:['pirarucu','m']},
   fr:{sprat:['sprat','m'],butterflyfish:['poisson-papillon','m'],redbreast:['tilapia','m'],distichodus:['distichodus','m'],vundu:['vundu','m'],nembwe:['nembwe','m'],africanpike:['brochet africain','m'],tigerfish:['poisson-tigre','m'],nileperch:['capitaine','m'],goliath:['poisson-tigre goliath','m']}};
 const CLERK_P={
-  en:{homeHere:()=>'He’s back. Old Mossback’s been rolling in the lily pads at dusk, when it rains or the fog’s in.',homeAway:()=>'Heard Old Mossback’s been seen back home at the pond.',
+  en:{st1:()=>'That swirl out by the pads? Old Mossback. I’ve hooked him three times. Never held him.',
+    st2:()=>'Every water’s got one like him. Try Willow Creek. Work on your casting and save for the stamp.',
+    stCount:n=>`${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||n} of twelve, by my count. Old Mossback’s still out there.`,
+    stEnd:()=>'You let him go. Good. I’d have missed him.',
+    stResp:()=>'Heard you let a good one go. People remember that.',stTour:()=>'Tournament’s on the calendar. They lend you the rod, so everybody’s even.',
+    homeHere:()=>'Old Mossback’s showing again. Rolling in the lily pads after dusk, when it rains or the fog’s in.',homeAway:()=>'Heard Old Mossback’s been seen back home at the pond.',
     xmas:()=>'Merry Christmas! Fish don’t take the day off, and neither do I.',
     morn:()=>'Mornin’. Coffee’s on.',aft:()=>'Afternoon. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, huh? Cats should be moving now.',late:()=>'Up late, huh? Some fish feed best after dark.',
     saw:(w,sp)=>`Saw you with that ${w} ${sp}. Nice fish.`,
@@ -25768,7 +25805,7 @@ const CLERK_P={
     luck:()=>['Good luck with it.','Hope they bite for you.','Let me know how it does.'],browse:()=>['Find anything?','Need a hand with anything?','Take your time.'],
     rod:{ultra:'That ultralight makes a bluegill feel like a bass.',medium:'Can’t go wrong with that one. It does a bit of everything.',heavy:'That’ll drag ’em out of the weeds.',cat:'Heavy glass. Built for cats.',fly:'Comes with five dry flies. Easy on the back cast.',pier:'Ten feet of rod. Mind my ceiling.'},rodAny:()=>'Good rod.',
     gear:CLERK_GEAR,tap:()=>null},
-  pt:{xmas:()=>'Feliz Natal! O peixe não tira folga, e eu também não.',homeAway:()=>'Ouvi dizer que o Old Mossback apareceu de novo lá na lagoa de onde você veio.',morn:()=>'Bom dia! O café tá pronto.',aft:()=>'Boa tarde! Fica à vontade.',eve:()=>'Boa noite! A melhor hora tá chegando.',late:()=>'Acordado até tarde, hein? Tem peixe que só come no escuro.',lateCats:()=>({t:'Acordado até tarde, hein? A pirarara sai à noite.',en:'Up late, huh? The redtail catfish come out at night.'}),
+  pt:{stResp:()=>'Ouvi dizer que você soltou um peixe bom. O povo lembra disso.',stTour:()=>'Tem torneio marcado no calendário. Eles emprestam a vara, então fica igual pra todo mundo.',xmas:()=>'Feliz Natal! O peixe não tira folga, e eu também não.',homeAway:()=>'Ouvi dizer que o Old Mossback apareceu de novo lá na lagoa de onde você veio.',morn:()=>'Bom dia! O café tá pronto.',aft:()=>'Boa tarde! Fica à vontade.',eve:()=>'Boa noite! A melhor hora tá chegando.',late:()=>'Acordado até tarde, hein? Tem peixe que só come no escuro.',lateCats:()=>({t:'Acordado até tarde, hein? A pirarara sai à noite.',en:'Up late, huh? The redtail catfish come out at night.'}),
     saw:(w,sp)=>`Vi você com ${sp} de ${w}. Belo peixe!`,rain:()=>'Com chuva o peixe come mais. Dia bom pra pescar.',fog:()=>'Com essa neblina os peixes ariscos aparecem.',
     tourHere:n=>`O torneio da semana é aqui: ${n}.`,tourThere:(n,at,sp)=>`${n} é em ${at} esta semana${sp?', só '+sp:''}.`,mk:()=>'Tudo aqui vem de muito longe. Por isso é mais caro.',
     fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)} você encontra ${l}.`,photos:()=>'Põe teu melhor peixe no mural. Todo mundo põe.',
@@ -25778,7 +25815,7 @@ const CLERK_P={
     luck:()=>['Boa sorte com isso.','Tomara que eles mordam.','Depois me conta como foi.'],browse:()=>['Achou alguma coisa?','Precisa de ajuda?','Fica à vontade.'],
     rod:{ultra:{t:'Com essa ultraleve até piranha parece tucunaré.',en:'On that ultralight even a piranha feels like a peacock bass.'},medium:'Essa não tem erro. Serve pra quase tudo.',heavy:'Essa tira eles do meio dos galhos.',cat:'Vara pesada. Feita pra bagre grande.',fly:'Vem com cinco moscas secas.'},rodAny:()=>'Boa vara.',
     gear:{shades:'Corta o reflexo. Você vai ver muito mais peixe.',lantern:'A luz atrai os insetos e os peixinhos, e os peixes vêm atrás.',finder:'Agora você vai saber o que tem lá embaixo.',net:'Os grandes escapam na beira do barco. Isso resolve.',leader:{t:'Nem a piranha corta isso.',en:'Not even a piranha can bite through that.'},cooler:'Mantém a isca fresca o dia todo.',bucket:'Mantém as iscas vivas.',whistle:'Os antigos juram por ele.'}},
-  fr:{xmas:()=>'Joyeux Noël! Le poisson ne prend pas de congé, et moi non plus.',homeAway:()=>'On dit que le vieux Mossback est revenu dans l’étang d’où vous venez.',morn:()=>'Mbote! Le café est prêt.',aft:()=>'Mbote! Regardez, prenez votre temps.',eve:()=>'Mbote! La meilleure heure arrive.',late:()=>'Encore debout? Certains poissons mangent la nuit.',lateCats:()=>({t:'Encore debout? Les vundu sortent la nuit.',en:'Still up? The vundu come out at night.'}),
+  fr:{stResp:()=>'On m’a dit que vous aviez relâché un beau poisson. Les gens s’en souviennent.',stTour:()=>'Il y a un tournoi au calendrier. On vous prête la canne, alors tout le monde est à égalité.',xmas:()=>'Joyeux Noël! Le poisson ne prend pas de congé, et moi non plus.',homeAway:()=>'On dit que le vieux Mossback est revenu dans l’étang d’où vous venez.',morn:()=>'Mbote! Le café est prêt.',aft:()=>'Mbote! Regardez, prenez votre temps.',eve:()=>'Mbote! La meilleure heure arrive.',late:()=>'Encore debout? Certains poissons mangent la nuit.',lateCats:()=>({t:'Encore debout? Les vundu sortent la nuit.',en:'Still up? The vundu come out at night.'}),
     saw:(w,sp)=>`Je vous ai vu avec ${sp} de ${w}. Mbisi malamu!`,rain:()=>'Avec la pluie, le poisson mange bien. Bonne journée pour pêcher.',fog:()=>'Avec ce brouillard, les poissons timides sortent.',
     tourHere:n=>`Le tournoi de la semaine est ici: ${n}.`,tourThere:(n,at,sp)=>`${n}, c’est à ${at} cette semaine${sp?', seulement '+sp:''}.`,mk:()=>'Tout vient de très loin ici. C’est pour ça que c’est cher.',
     fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)}, on trouve ${l}.`,photos:()=>'Mettez votre plus beau poisson au mur. Tout le monde le fait.',
@@ -25788,7 +25825,7 @@ const CLERK_P={
     luck:()=>['Kende malamu! Bonne chance.','J’espère que ça mord pour vous.','Revenez me dire comment ça s’est passé.'],browse:()=>['Vous avez trouvé quelque chose?','Je peux vous aider?','Prenez votre temps.'],
     rod:{medium:'Avec celle-là on ne se trompe pas. Elle fait un peu de tout.',heavy:{t:'Celle-là, elle tient le poisson-tigre.',en:'That one will hold a tigerfish.'},cat:'Canne lourde. Faite pour les gros silures.',fly:'Elle vient avec cinq mouches sèches.'},rodAny:()=>'Bonne canne.',
     gear:{shades:'Ça coupe les reflets. Vous verrez beaucoup plus de poissons.',lantern:'La lumière attire les insectes et les petits poissons, et les gros suivent.',finder:'Maintenant vous saurez ce qu’il y a en dessous.',net:'Les gros se décrochent au bord. Ça règle ça.',leader:{t:'Le poisson-tigre ne coupe pas ça.',en:'A tigerfish can’t bite through that.'},castnet:'Lancez-le à plat et laissez-le couler avant de tirer.',cooler:'Ça garde l’appât frais toute la journée.',bucket:'Ça garde vos petits poissons vivants.',whistle:'Les anciens ne jurent que par ça.'}},
-  pidgin:{xmas:()=>'Mele Kalikimaka! Da fish no take day off, me neither.',homeAway:()=>'Eh, I heard Old Mossback stay back at your pond.',upgrade:()=>'I going put fresh line on ’um fo’ you.',rodFin:()=>'Ho, pretty rod. Da fish no care, but you going.',wearIn:()=>'Dat going wear in nice.',morn:()=>'Howzit! Get coffee if you like.',aft:()=>'Ho, aftahnoon already. Look around, no shame.',eve:()=>'Pau work time. Bestest time fo’ fish coming.',late:()=>'Still up, brah? Plenny fish come out at night.',
+  pidgin:{stResp:()=>'Eh, I heard you let one good one go. People remembah dat.',stTour:()=>'Get one tournament on da calendar. Dey lend you da rod, so everybody stay even.',xmas:()=>'Mele Kalikimaka! Da fish no take day off, me neither.',homeAway:()=>'Eh, I heard Old Mossback stay back at your pond.',upgrade:()=>'I going put fresh line on ’um fo’ you.',rodFin:()=>'Ho, pretty rod. Da fish no care, but you going.',wearIn:()=>'Dat going wear in nice.',morn:()=>'Howzit! Get coffee if you like.',aft:()=>'Ho, aftahnoon already. Look around, no shame.',eve:()=>'Pau work time. Bestest time fo’ fish coming.',late:()=>'Still up, brah? Plenny fish come out at night.',
     saw:(w,sp)=>`Eh, I seen you wit’ dat ${w} ${sp}. Chee, nice one!`,rain:()=>'Little bit rain, da fish stay biting. Good day fo’ go.',fog:()=>'Vog stay heavy. Da shy fish come out.',
     tourHere:n=>`Get one tournament right hea dis week: ${n}.`,tourThere:(n,at,sp)=>`${n} stay going on ova at ${at} dis week${sp?', only '+sp:''}.`,mk:()=>'Everyting gotta come on da barge. Dass why mo’ expensive.',
     fishHere:(l,h)=>`Get ${l} ${h}.`,photos:()=>'Put your bestest one on da wall. Everybody do ’um.',
@@ -25797,11 +25834,45 @@ const CLERK_P={
     luck:()=>['A hui hou! Good luck, ah.','Hope dey bite fo’ you.','Come tell me how it went.'],browse:()=>['You find someting?','Need help o’ what?','Take your time, no rush.'],
     rod:{medium:'Dis one can do everyting.',heavy:'Dis one pull ’um out of da rocks.',fly:'Come wit’ five dry flies.',pier:'Ten feet. Watch my ceiling, ah?'},
     gear:{shades:'Cut da glare. You going see plenny mo’ fish.',lantern:'Da bugs come to da light, den da fish come.',dropnet:'Drop ’um down and walk ’um in. Save your line.',net:'Da big ones come off at da end. Dis fix ’um.',cooler:'Keep da bait fresh all day.',whistle:'Da old-timers swear by ’um.'}},
-  cajun:{xmas:()=>({t:'Joyeux Noël, cher! Fish don’t take the day off, and me neither.',en:'Merry Christmas, dear! Fish don’t take the day off, and me neither.'}),morn:()=>({t:'Bonjour, cher! Coffee’s on.',en:'Good morning, dear! Coffee’s on.'}),aft:()=>'Afternoon, cher. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, cher? Them cats ought to be moving now.',
+  cajun:{stResp:()=>'Heard you let a good one go, cher. People remember that.',xmas:()=>({t:'Joyeux Noël, cher! Fish don’t take the day off, and me neither.',en:'Merry Christmas, dear! Fish don’t take the day off, and me neither.'}),morn:()=>({t:'Bonjour, cher! Coffee’s on.',en:'Good morning, dear! Coffee’s on.'}),aft:()=>'Afternoon, cher. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, cher? Them cats ought to be moving now.',
     saw:(w,sp)=>({t:`Saw you with that ${w} ${sp}. Ça c’est bon!`,en:`Saw you with that ${w} ${sp}. Now that’s good!`}),
     pickPlain:()=>'Good pick, cher.',luck:()=>[{t:'Bonne chance, cher.',en:'Good luck, dear.'},'Hope they bite for you.','Come tell me how it does.'],
     browse:()=>['Find anything, cher?',{t:'Ça va? Need a hand?',en:'How’s it going? Need a hand?'},'Take your time.'],photos:()=>'Put your best one on the wall, cher. Everybody does.',
     rod:{cat:'Heavy glass. Built for them blue cats.'}}};
+// What each away shopkeeper says once about the legend in their water: that it's there and when it moves, never what
+// it takes. [their words, the English under it].
+const CLERK_LEGEND={creek:'There’s a big brown under that far bank. Only comes out when it’s good and dark.',
+  lake:'There’s a tiger muskie out there. Gray, rainy days. Most people never see it.',
+  bayou:'Old Ironjaw rolls in the channel at dusk, cher. Don’t you rush him.',
+  river:'Flathead in the hole by the far bank. We call him the Ferryman. Won’t stir till dark.',
+  alpine:'There’s a laker in the deep end older than the trail. He doesn’t come up.',
+  amazon:['O pirarucu tem que subir pra respirar. Fica de olho nas bolhas.','The arapaima has to come up for air. Watch for the bubbles.'],
+  kenai:'There’s a king in the deepest run. Early summer, first light or last.',
+  pier:'Tarpon roll past at dusk. Hooking one’s the easy part.',
+  congo:['Le mbenga attend dans l’eau calme, derrière les rapides. Attention aux dents!','The mbenga waits in the calm water behind the rapids. Mind the teeth!'],
+  kau:'Get one old ulua off da point, dark nights. Guys wait years fo’ one like dat.',
+  pei:'The captain will find you a bluefin. Holding on is your job.'};
+// The story, one line a visit, each said once, when you walk in. S.story keeps what's been said. A line only counts
+// once it has been up long enough to read, so tapping straight to a shelf doesn't lose it.
+function storyInit(){if(S.story)return;S.story={};const n=awayLegends();
+  // anglers who were already on their way when the story was added skip its opening
+  if(n>0||S.endDone){Object.assign(S.story,{st1:1,st2:1,stResp:1,stTour:1});if(!S.endDone&&!homeReady())S.story.due=1;}
+  else if((S.respect||0)>=RANKS[3][1])S.story.stResp=1;save();}
+function storyLine(){storyInit();const Y=S.story,pond=S.loc==='pond',leg=LEGENDS.find(l=>l[0]===S.loc);
+  if(pond&&homeReady()&&!S.endDone)return null;   // he has bigger news (clerkLine's homeHere)
+  if(pond){if(S.endDone){if(!Y.stEnd)return['stEnd',clerkT('stEnd')];}
+    else if(!homeReady()){
+      if(!Y.st1)return['st1',clerkT('st1')];
+      if(!Y.st2&&S.unlocked&&S.unlocked.creek)Y.st2=1;
+      if(!Y.st2&&lvlInfo().l>=3)return['st2',clerkT('st2')];
+      if(Y.due)return['due',clerkT('stCount',awayLegends())];}}
+  else if(CLERK_LEGEND[S.loc]&&!Y['at_'+S.loc]&&leg&&!legendLanded(leg[1])){const t=CLERK_LEGEND[S.loc];return['at_'+S.loc,Array.isArray(t)?t:[t,null]];}
+  if(!Y.stResp&&(S.respect||0)>0)return['stResp',clerkT('stResp')];
+  if(!Y.stTour&&tourOpen())return['stTour',clerkT('stTour')];
+  return null;}
+function storySaid(k){if(k==='due')delete S.story.due;else S.story[k]=1;save();}
+function clerkHello(){const y=S.settings.chatter===false?null:storyLine();if(!y){clerkSay(clerkLine('hello'));return;}
+  clerkSay(y[1]);const V=SHOPA.visit;setTimeout(()=>{if(shopRoomOn()&&SHOPA.visit===V)storySaid(y[0]);},SHOPA.sayNext?6000:2600);}
 // how they'd say "here", and "and", in each shop's own words
 const CLERK_HERE_L={amazon:'por aqui',congo:'en bas des chutes',kau:'along dis coast'},CLERK_AND={pt:' e ',fr:' et '};
 function andListL(a){a=[...new Set(a)].slice(0,3);const w=CLERK_AND[CLERK_LANG[S.loc]]||' and ';return a.length<2?a[0]||'':a.slice(0,-1).join(', ')+w+a[a.length-1];}
@@ -26244,7 +26315,7 @@ function renderTourCal(box){box.className='st-items st-cal-page';
       el.innerHTML=`<div class="cal-lab">${label}</div><h3>${esc(t.name)}</h3><p>${esc(sp?sp.name:t.species)} at ${esc(L?L.name:t.loc)}${t.line_lb?`, ${+t.line_lb} lb line`:''}</p><p class="cal-when">${f(a)} – ${f(b)}</p>${t.blurb?`<p class="cal-blurb">${esc(t.blurb)}</p>`:''}${isCur?`<p class="cal-when">${+t.entrants||0} entered${t.top&&t.top[0]?` · leading: ${esc(t.top[0].player)}${t.top[0].len_cm!=null?' with '+fLen(+t.top[0].len_cm):''}`:''}</p>`:''}`;box.append(el);};
     if(cur)card(cur,'This week',true);if(nxt)card(nxt,'Next week',false);
     if(!cur&&!nxt){const p=document.createElement('p');p.className='st-empty';p.textContent='Nothing on the calendar right now.';box.append(p);}
-    const n=document.createElement('p');n.className='cal-foot';n.textContent=(lvlInfo().l<TOUR_LV?`Tournaments open at angler level ${TOUR_LV}. `:'')+'The week after next is picked when next week starts.';box.append(n);};
+    const n=document.createElement('p');n.className='cal-foot';n.textContent=(lvlInfo().l<tourLv(Date.now())?`Tournaments open at angler level ${tourLv(Date.now())}. `:'')+'The week after next is picked when next week starts.';box.append(n);};
   if(G.tourNow&&G.tourNowT&&Date.now()-G.tourNowT<60000){paint(G.tourNow);return;}
   box.innerHTML='<p class="st-empty">Checking the calendar…</p>';
   if(!sbOn()){box.innerHTML='<p class="st-empty">The tournament calendar needs a connection.</p>';return;}
@@ -27067,6 +27138,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.61", "Old Mossback", ["Shopkeepers talk about the legend in their water, starting with Old Mossback at the pond","The game tells you when a new place opens, and counts the legends you land","Tournaments open at level 10 from January 4, and everyone in one casts and sets hooks the same","North Lake needs 250 respect instead of 1,000","The bluefin counts as a legend and earns respect","Fixed a bright strip across greyed-out buttons on iPhone"]],
   ["v1.60", "Tournament clock", ["Tournaments run on US Eastern time for everyone, starting with Deep Lake Trout","Changing your phone's clock no longer changes the fish, weather or time of day in a tournament"]],
   ["v1.59", "Faster start", ["Opens right away from the copy on your phone, with or without a signal", "New versions load on the loading screen", "Fonts are built into the game"]],
   ["v1.58", "Clean start", ["The game opens on a loading screen until the menu is ready"]],
@@ -27182,7 +27254,7 @@ const picFit=sp=>sp.shape==='distichodus'?.86:1;
 // Catch
 function showCatch(){
   const P=G.pending;if(!P)return;G.paused=true;G.charging=false;show('catch');
-  $('#cEyebrow').textContent=P.sp.legend?(P.sp.legendName||'Legendary!'):'You caught';const last=!!(G.rollCredits&&P.sp.id==='bowfin');if(last)$('#cEyebrow').textContent='The last legend';
+  $('#cEyebrow').textContent=P.sp.legend?(P.sp.legendName||'Legendary!'):P.sp.id==='bluefin'?'The North Lake giant!':'You caught';const last=!!(G.rollCredits&&P.sp.id==='bowfin');if(last)$('#cEyebrow').textContent='The last legend';
   $('#cName').textContent=G.rollCredits&&P.sp.id==='bowfin'?'Old Mossback':P.sp.name;
   $('#cLen').textContent=fLen(P.len);
   $('#cWt').textContent=fWt(P.weight);$('#cWt').classList.toggle('long',fWt(P.weight).length>7);$('#cLen').classList.toggle('long',fLen(P.len).length>7);
@@ -27217,12 +27289,13 @@ function showCatch(){
 // A species with a closed season (closed: the seasons it's closed in) can be caught then, but must go back.
 function closedSeason(sp){return!!(sp&&sp.closed&&sp.closed.includes(seasonIdx()));}
 function endingAfterCatch(){if(G.rollCredits){G.rollCredits=null;SFX.fanfare();vib([60,40,60,40,120]);setTimeout(()=>showCredits(true),2000);return;}
-  if(G.homeWord){G.homeWord=false;homeWordToast(3600);}}
+  if(G.legendSay){const m=G.legendSay;G.legendSay=null;toastSoon(m[0],m[1],2200);}
+  if(G.homeWord){G.homeWord=false;homeWordToast(9000);}}
 function homeWordToast(ms){setTimeout(function tell(){if(S.homeTold||S.endDone)return;if(G.trip){setTimeout(tell,900);return;}if(G.mode!=='play'||G.stack.length||G.pending||!$('#credits').hidden||document.querySelector('.screen:not([hidden])')){setTimeout(tell,1500);return;}
   S.homeTold=1;save();toast('Word from home','Old Mossback’s been rolling in the lily pads at Mossback Pond again. Dusk and night, best in rain or fog.');},ms);}
 // Anglers who had all 11 away legends before the ending existed get the word once, on their next start.
 function homeWordOnStart(){if(!S.homeTold&&!S.endDone&&homeReady())homeWordToast(2500);}
-function finishCatch(sold){const P=G.pending;if(!P)return;const rp0=sold?0:respectFor(P);const amt=sold?P.value:Math.ceil(P.value*.5);catchEv(P,sold?'sold':P.sp.release?'tagged':'released',amt,rp0);S.coins+=amt;S.stats.earned+=amt;if(!sold){S.stats.released++;S.luck=Math.min(.6,S.luck+(P.bed?.08:.04));{const rp=rp0;markRespect(P);if(rp){const r0=rankIdx();S.respect=(S.respect||0)+rp;if(rankIdx()>r0)setTimeout(()=>{toast(`Respect earned: ${rankName()}`,rankUnlocks(rankIdx()));SFX.coin();vib([60,40,60]);},1700);}}gainXP(P.bed?10:4);if(P.bed){P.bed.empty=false;setTimeout(updateNests,1500);}}
+function finishCatch(sold){const P=G.pending;if(!P)return;const rp0=sold?0:respectFor(P);const amt=sold?P.value:Math.ceil(P.value*.5);catchEv(P,sold?'sold':P.sp.release?'tagged':'released',amt,rp0);S.coins+=amt;S.stats.earned+=amt;if(!sold){S.stats.released++;S.luck=Math.min(.6,S.luck+(P.bed?.08:.04));{const rp=rp0;markRespect(P);if(rp){const r0=rankIdx();const q0=S.respect||0;S.respect=q0+rp;{const L=LOCS.pei;if(q0<L.resp&&S.respect>=L.resp&&lvlInfo().l>=L.lv)placeOpenSay('pei');}if(rankIdx()>r0)setTimeout(()=>{toast(`Respect earned: ${rankName()}`,rankUnlocks(rankIdx()));SFX.coin();vib([60,40,60]);},1700);}}gainXP(P.bed?10:4);if(P.bed){P.bed.empty=false;setTimeout(updateNests,1500);}}
   G.pending=null;save();SFX.coin();resume();if(!sold)toast(P.bed?'Back to its nest':P.sp.giant?'Tagged and released':'Released',`+${amt} coins · luck now +${Math.round(S.luck*100)}%`+(rp0?` · +${rp0} respect`:'')); // the Sell button already shows the coins
   endingAfterCatch();
   const qd=(P.quest||[]).filter(h=>h.done);if(qd.length)setTimeout(()=>{toast('Quest complete!',qd.map(h=>`${qTitle(h.q)} · +${h.q.reward} coins`).join(' · '));SFX.coin();},1300);updateQuestBtn();}
@@ -27411,7 +27484,7 @@ function locRow(id,kind,lv){const Lc=LOCS[id],ok=locOK(id),here=kind==='here',my
   hd.onkeydown=e=>{if(e.target===hd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hd.onclick();}};
   const th=document.createElement('div');th.className='thumb';const pv=locPreview(id,Math.round(96*Math.min(3,window.devicePixelRatio||1)));th.append(pv);
   const lt=document.createElement('div');lt.className='lt';let line;
-  if(mys)line=`Opens at level ${Lc.lv}`;
+  if(mys)line=`Opens at level ${Lc.lv}`+(Lc.resp?` with ${Lc.resp} respect`:'');
   else if(!ok){const lvOK=lv>=Lc.lv,respOK=(S.respect||0)>=(Lc.resp||0);line=!lvOK?`Level <em>${Lc.lv}</em> · you’re ${lv}`:!respOK?`${Lc.resp.toLocaleString()} respect · you have ${(S.respect||0).toLocaleString()}`:Lc.perTrip?`Ready · <em>${Lc.fee}</em> coins a trip`:`Ready · <em>${Lc.fee.toLocaleString()}</em> coins`;}
   else line=`${got}/${sp.length} species`+(here&&Lc.perTrip&&Lc.fee?` · ${Lc.fee} a trip`:'');
   lt.innerHTML=`<b>${mys?'Somewhere new':Lc.name}</b><span>${line}</span>`;
@@ -27422,7 +27495,7 @@ function locRow(id,kind,lv){const Lc=LOCS[id],ok=locOK(id),here=kind==='here',my
   hd.append(th,lt,ch);d.append(hd);
   hd.onclick=()=>{const open=!d.classList.contains('open');for(const o of $('#mapList').querySelectorAll('.lrow.open')){o.classList.remove('open');o.querySelector('.lbody')?.remove();o.querySelector('.lhead').setAttribute('aria-expanded','false');}
     if(!open)return;d.classList.add('open');hd.setAttribute('aria-expanded','true');const bd=document.createElement('div');bd.className='lbody';
-    if(mys){const p2=document.createElement('p');p2.textContent=`Keep fishing. This one opens at angler level ${Lc.lv}.`;bd.append(p2);d.append(bd);return;}
+    if(mys){const p2=document.createElement('p');p2.textContent=`Keep fishing. This one opens at angler level ${Lc.lv}`+(Lc.resp?`, for anglers with ${Lc.resp} respect. You have ${S.respect||0}. Letting good fish go earns it.`:'.');bd.append(p2);d.append(bd);return;}
     const big=locPreview(id);const p2=document.createElement('p');p2.textContent=Lc.desc;bd.append(big,p2);
     if(!ok&&Lc.perTrip){const rq=document.createElement('div');rq.className='req';rq.innerHTML=`Needs angler level <b>${Lc.lv}</b> (you’re ${lv})`+(Lc.resp?` and <b>${Lc.resp.toLocaleString()} respect</b> (you have ${(S.respect||0).toLocaleString()})`:'')+`. ${Lc.feeWhy}`+(Lc.fee?` <b>${Lc.fee} coins</b> a trip.`:'');bd.append(rq);}
     else if(!ok){const rq=document.createElement('div');rq.className='req';rq.innerHTML=`Needs angler level <b>${Lc.lv}</b> (you’re ${lv}) and a <b>${Lc.feeName}</b>. ${Lc.feeWhy}`;bd.append(rq);
