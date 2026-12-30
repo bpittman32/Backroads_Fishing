@@ -85,6 +85,9 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #tensionBar i{background:var(--reed)}
 #tensionBar.hot i{background:var(--amber)}
 #tensionBar.crit i{background:var(--danger)}
+@keyframes twflash{50%{box-shadow:0 0 0 2.5px rgba(255,255,255,.95);filter:brightness(1.8)}}
+#tensionBar.tw1{animation:twflash .6s linear infinite}
+#tensionBar.tw2{animation:twflash .24s linear infinite}
 #armsBar i{background:#d8b48a}#armsBar.hot i{background:var(--amber)}#armsBar.crit i{background:var(--danger)}
 #lineBar i{background:#8cc6d8}#lineBar.hot i{background:var(--amber)}#lineBar.crit i{background:var(--danger)}
 #dragMark{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:var(--sky);border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
@@ -96,6 +99,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .drag-meter span{position:relative;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--sky)}
 #staminaBar i{background:linear-gradient(90deg,#5aa6b4,#9fd3c7)}
 #fightHud .say[data-k="rest"]{color:var(--reed)}#fightHud .say[data-k="jump"]{color:var(--sky)}#fightHud .say[data-k="run"],#fightHud .say[data-k="hot"]{color:var(--danger)}
+#fightHud .say:empty{display:none}
 #fightHud .say{text-align:center;font-family:var(--f-display);font-size:17px;letter-spacing:.02em;min-height:1.2em;color:var(--amber)}
 
 #shopBtn{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -799,7 +803,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
   html.short .catch-card .catch-actions{grid-area:ac}
   html.short .catch-card .catch-keep{grid-area:kp;margin-top:0}
   html.short .catch-keep .btn{padding-top:4px;padding-bottom:4px;font-size:14px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#tensionBar.tw1,#tensionBar.tw2{box-shadow:0 0 0 2.5px rgba(255,255,255,.95)}}
 </style>
 
 <!-- first in the page, so it covers the menu from the first paint until the game is ready behind it -->
@@ -808,7 +812,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.62a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.63a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -932,7 +936,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
       <div class="step"><span class="n">1</span><div><h3>Cast</h3><p>Hold <b>CAST</b>. The power meter swings up and back down, so let go at the top for a long cast. Short casts reach shallow fish near the dock; the deep water is far out.</p></div></div>
       <div class="step"><span class="n">2</span><div><h3>Tempt</h3><p>Hold <b>REEL</b> to drag the lure in, tap <b>TWITCH</b> to make it dart, or do nothing and let it sink. Each species prefers one of the three. Watch a fish turn toward your lure.</p></div></div>
       <div class="step"><span class="n">3</span><div><h3>Hook</h3><p>The fish nibbles a few times first. Stay still. When the lure plunges and a <b>!</b> appears, tap the red <b>HOOK!</b> button in the middle fast. Too early spooks it. Too late and it steals your worm or swallows the hook, which makes it worth far less. A fish that gets away won't bite again. TWITCH never sets the hook, so twitch freely to attract fish.</p></div></div>
-      <div class="step"><span class="n">4</span><div><h3>Fight</h3><p>Once hooked, the bottom of the screen becomes one big fight pad. Hold it to reel, lift your thumb to give line. The fish takes turns <b>resting</b> (green marker) and <b>running</b> (red marker). Reel hard while it rests. When the marker flashes, it's about to run: let go before the tension bar hits the red or the line snaps. Small fish can be reeled straight through a run; big ones can't. Bass, trout, pickerel and bowfin sometimes race to the surface and jump (blue marker). Keep reeling through a jump: slack line lets them throw the hook. <b>Drag</b>: the &minus; and + above the reel pad set how hard the fish can pull before line slips off the reel. Loose drag stops snapped lines and lets you fight fish heavier than your line, but you can't gain line while it slips, cranking against it twists the line until it breaks, and a fish that runs far enough takes all your line. Tight drag works like plain line.</p></div></div>
+      <div class="step"><span class="n">4</span><div><h3>Fight</h3><p>Once hooked, the bottom of the screen becomes one big fight pad. Hold it to reel, lift your thumb to give line. The fish takes turns <b>resting</b> and <b>running</b>, and it shows you which. Reel hard while it holds and shakes its head. When it goes still, it's about to run: let go before the tension bar hits the red or the line snaps. Small fish can be reeled straight through a run; big ones can't. Bass, trout, pickerel and bowfin sometimes race to the surface and jump. Keep reeling through a jump: slack line lets them throw the hook. <b>Drag</b>: the &minus; and + above the reel pad set how hard the fish can pull before line slips off the reel. Loose drag stops snapped lines and lets you fight fish heavier than your line, but you can't gain line while it slips, cranking against it twists the line until it breaks, and a fish that runs far enough takes all your line. Tight drag works like plain line.</p></div></div>
       <div class="step"><span class="n">5</span><div><h3>Sell or release</h3><p>Sell a fish for coins, or release it for fewer coins and a little luck. In real life most game fish can't be sold; coins are how the game keeps score.</p></div></div>
     </div>
     <div class="panel">
@@ -1555,7 +1559,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.62a';
+const VERSION='v1.63a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -2077,7 +2081,7 @@ function syncOwnBait(quiet){const b=BK(),now=absMin(),msgs=[];
 function useOwnBait(){const b=BK(),nm=LURES[S.lure].name;
   if(S.lure==='livebait'){const i=b.live.findIndex(o=>o.sp===b.ls);if(i>=0)b.live.splice(i,1);}
   else{const o=b.cut.filter(o=>o.sp===b.cs).sort((x,y)=>x.t-y.t)[0];if(o)o.n--;}
-  syncOwnBait(true);if(!(S.lures[S.lure]>0)){const was=S.lure;S.lure=fallbackLure();if(was!==S.lure)toast('Out of '+nm,'Switched to '+LURES[S.lure].name);}save();updateHUD(true);}
+  syncOwnBait(true);if(!(S.lures[S.lure]>0)){const was=S.lure;S.lure=fallbackLure();if(was!==S.lure)tell(sayFill(pickChat('x_outlure'),null,{nm:String(nm).toLowerCase()})+' Switching to '+String(LURES[S.lure].name).toLowerCase()+'.');}save();updateHUD(true);}
 // Cut bait has to be kept cold: a zip bag holds about 8 strips, a bait cooler 30. Strips past that are left behind.
 function cutCap(){return gearOn('cooler')?30:8;}
 function cutTotal(){return BK().cut.reduce((a,o)=>a+o.n,0);}
@@ -3265,7 +3269,7 @@ function sabikiString(dt){const L=G.lure;if(!G.sea||S.lure!=='sabiki'||L.state!=
     let best=null,bi=-1,bd=24,near=0;for(const c of cs){const cx=bcX(c);c.pts.forEach((p,k)=>{const d=Math.hypot(cx+p.x-L.x,c.y+p.y-hy);if(d<30)near++;if(d<bd){bd=d;best=c;bi=k;}});}
     if(!best||Math.random()>=dt*.2*Math.min(1,near/4)*(jig?1.7:1)*(G.input.reel?.35:1)*(best.mack&&best.excite>0?2.5:1))continue;
     const p=best.pts.splice(bi,1)[0],sp=p.m?SPMAP.atlmackerel:SPMAP.herring;if(best.mack)best.excite=8;st.push({slot:i,sp:sp.id,len:rollLen(sp,1.6),ph:Math.random()*TAU});
-    vib(12);if(st.length===1)toast('Fish on the sabiki','Leave it in the school and more will come on');updateHUD(true);}}
+    vib(12);if(st.length===1)tellOf('x_sabiki',null,null,'sabiki','Leave it down there, more\u2019ll pile on.');updateHUD(true);}}
 function drawSabikiString(c,dk,L){const st=L.string||[],D=col=>rgbStr(mix(col,'#0a1418',dk*.75+.05));
   c.strokeStyle='rgba(220,226,230,.55)';c.lineWidth=.4;c.beginPath();c.moveTo(L.x,hookY(L,SABIKI_HOOKS-1)-4);c.lineTo(L.x,L.y);c.stroke();
   c.fillStyle=D('#8a9096');c.beginPath();c.ellipse(L.x,L.y+1.4,1.6,2.2,0,0,TAU);c.fill();
@@ -4056,17 +4060,17 @@ function rollWeather(){const p=period();const fogW=(p==='night'||p==='dawn')?.3:
 function tickClock(dt){
   const before=period(),m0=S.minutes;if(G.tour)tourTick(dt);else{S.minutes=(S.minutes+dt*MIN_PER_SEC)%1440;if(S.minutes<m0)newDay();}if(S.bait&&(G.bkT=(G.bkT||0)+dt)>3){G.bkT=0;if(syncOwnBait())updateHUD(true);}
   S.wtimer-=dt*MIN_PER_SEC;
-  if(S.wtimer<=0){const old=S.weather;S.weather=rollWeather();S.wtimer=rand(160,340);if(old!==S.weather){toast({clear:'The sky clears',rain:'Rain rolls in',fog:'Fog settles on the water'}[S.weather],weatherSub());spawnTick(false);}}
+  if(S.wtimer<=0){const old=S.weather;S.weather=rollWeather();S.wtimer=rand(160,340);if(old!==S.weather){spawnTick(false);}}
   if(period()!==before&&period()==='night'&&nameIs('lucy'))setTimeout(()=>{if(G.mode==='play'&&S.settings.chatter!==false)say('Just one more cast…');},1800);
   if(period()!==before&&period()==='dawn')questDawn();
   if(period()!==before)updateNests();
   // Hatches: some dawns and dusks, bugs come off the water and fish rise all over. Not in winter or the jungle.
-  if(period()!==before){G.hatch=null;if((period()==='dawn'||period()==='dusk')&&seasonIdx()!==3&&!LOC().jungle&&!LOC().salt&&SPECIES.some(sp=>sp.rises&&(sp.locs||['pond']).includes(S.loc))&&Math.random()<.45){const k=['Caddis','Mayfly','Midge'][Math.floor(Math.random()*3)];G.hatch={kind:k,left:rand(35,70)};setTimeout(()=>toast(k+' hatch!','Fish are rising to bugs on top'),2600);}}
+  if(period()!==before){G.hatch=null;if((period()==='dawn'||period()==='dusk')&&seasonIdx()!==3&&!LOC().jungle&&!LOC().salt&&SPECIES.some(sp=>sp.rises&&(sp.locs||['pond']).includes(S.loc))&&Math.random()<.45){const k=['Caddis','Mayfly','Midge'][Math.floor(Math.random()*3)];G.hatch={kind:k,left:rand(35,70)};setTimeout(()=>tellOf('x_hatch',null,{Bug:{Caddis:'Caddis',Mayfly:'Mayflies',Midge:'Midges'}[k]}),2600);}}
   if(G.mode==='play'&&!G.paused&&document.visibilityState!=='hidden'){const m=Math.min(dt,.5)/60;if(G.sess.lv0==null)G.sess.lv0=lvlInfo().l;G.sess.min+=m;G.sess.locs[S.loc]=(G.sess.locs[S.loc]||0)+m;}
   if(G.hatch){G.hatch.left-=dt*MIN_PER_SEC;if(G.hatch.left<=0)G.hatch=null;}
   if(bridge&&!G.train){for(const [tm,dir] of [[7*60+40,-1],[17*60+20,1]])if(m0<tm&&S.minutes>=tm)startTrain(dir);}
   updateTrain(dt);
-  if(period()!==before){toast(PNAME[period()],period()==='dawn'?`${seasonName()} \u00b7 day ${seasonDay()} of ${SEASON_DAYS}`:{dawn:'The pond wakes up',day:'Sun’s high',dusk:'Shadows stretch over the water',night:'Things move in the deep'}[period()]);for(const f of G.fish)if(f.state==='wander')newWanderTarget(f);spawnTick(false);}
+  if(period()!==before){for(const f of G.fish)if(f.state==='wander')newWanderTarget(f);spawnTick(false);}
 }
 function weatherSub(){return{clear:'Good visibility',rain:'Catfish, trout and bass get bold',fog:'Shy fish come out'}[S.weather];}
 function fmtClock(m){const h=Math.floor(m/60)%24,mm=Math.floor(m%60);const ap=h<12?'AM':'PM';const h12=h%12||12;return `${h12}:${String(mm).padStart(2,'0')} ${ap}`;}
@@ -4231,11 +4235,11 @@ function riseRate(){const lu=LURES[S.lure];return lu.bait?lu.rise*GEAR.sinkers[r
 function hookFit(sp){const lu=LURES[S.lure];if(lu.sea)return S.lure==='sabiki'?Math.min(0,1-sp.mouth):0;return(lu.bait?GEAR.hooks[S.hook].size:clamp(lu.hook+SIZES[lureVar().size].hook,0,2))-sp.mouth;}
 function setChance(d){return d===0?.92:d===-1?.6:d===1?.65:d<-1?.4:.35;}
 // Reeling a bait away from a fish that has it but isn't hooked: it comes out of the fish's mouth. A bold fish may come back for it.
-function pullAway(f){const L=G.lure;f.mouthHold=false;f.reelT=0;L.fish=null;f.state='wander';f.cool=f.mood==='bold'&&!f.wise?rand(3,6):rand(10,18);newWanderTarget(f);L.jig=.25;toast('Pulled it away','The fish let go');refreshControls();}
+function pullAway(f){const L=G.lure;f.mouthHold=false;f.reelT=0;L.fish=null;f.state='wander';f.cool=f.mood==='bold'&&!f.wise?rand(3,6):rand(10,18);newWanderTarget(f);L.jig=.25;tellOf('x_pulled',f);refreshControls();}
 function missHook(f,why){
   // With a circle hook you let the tuna swim off with the bait: as the line comes tight the hook turns into the corner of its jaw.
-  if(why==='late'&&G.sea&&f.sp.giant&&LURES[S.lure].sea&&Math.random()<.85){startFight(f,false);toast('It hooked itself','The circle hook turned into the corner of its jaw as the line came tight');return;}
-  if(why==='circle'){ev('miss',{sp:f.sp.id,why});flee(f,10);f.wise=true;SFX.lose();G.lure.bare=true;useBait();toast('Pulled it out of its mouth','Don\u2019t strike with a circle hook. Let it swim off with the bait and come tight');refreshControls();return;}
+  if(why==='late'&&G.sea&&f.sp.giant&&LURES[S.lure].sea&&Math.random()<.85){startFight(f,false);tellOf('x_selfhook',f,null,'circle1','Circle hook turns right into the corner of the jaw.');return;}
+  if(why==='circle'){ev('miss',{sp:f.sp.id,why});flee(f,10);f.wise=true;SFX.lose();G.lure.bare=true;useBait();tellOf('x_circle',f,null,'circle2','Can\u2019t strike with a circle hook. Gotta let {him} swim off with it.');refreshControls();return;}
   const L=G.lure,bait=isBait(),d=hookFit(f.sp);
   if(why==='late'){const base=[.6,.35,.2][f.sp.mouth];const sw=bait?base*(1+Math.max(0,-d)*.3)*(d>0?.6:1):.03;if(Math.random()<sw){startFight(f,true);return;}}
   ev('miss',{sp:f.sp.id,why,fit:d});flee(f,10);f.wise=true;SFX.lose();chatter('miss',.45);
@@ -4243,16 +4247,16 @@ function missHook(f,why){
   const msg=bait?(why==='late'?`It stole your ${bn}`:`Missed! It stole the ${bn}`):(why==='late'?'It spat the lure':'Missed! The hook didn\u2019t set');
   const sub=why==='late'?'Tap HOOK the moment the lure plunges':d<0?(bait?'That hook is small for its mouth':'That lure is small for its mouth. Try a larger size'):d>0?(bait?'That hook is big for its mouth':'That lure is big for its mouth. Try a smaller size'):'Bad luck. It happens';
   toast(msg,sub);refreshControls();
-  if(bait&&d<0&&!S.owned.h4){S.tips=S.tips||{};S.tips.small=(S.tips.small||0)+1;if(S.tips.small===2&&!S.tips.smallShown){S.tips.smallShown=true;save();setTimeout(()=>toast('Tip: try a #4 hook','Bigger mouths spit a small hook. Shop \u203a Hooks, 8 coins'),1900);}}
+  if(bait&&d<0&&!S.owned.h4){S.tips=S.tips||{};S.tips.small=(S.tips.small||0)+1;if(S.tips.small===2&&!S.tips.smallShown){S.tips.smallShown=true;save();setTimeout(()=>tell('They keep spitting it. Might need a #4 hook from the shop.'),1900);}}
 }
-function useBait(){if(G.tour)return;if(!isBait()||S.lure==='worm')return;if(LURES[S.lure].sea){seaUseBait();return;}if(LURES[S.lure].own){useOwnBait();return;}S.lures[S.lure]=(S.lures[S.lure]||1)-1;if(S.lures[S.lure]<=0){delete S.lures[S.lure];const nm=LURES[S.lure].name;S.lure='worm';toast('Out of '+nm,'Switched back to worms');}save();updateHUD(true);}
+function useBait(){if(G.tour)return;if(!isBait()||S.lure==='worm')return;if(LURES[S.lure].sea){seaUseBait();return;}if(LURES[S.lure].own){useOwnBait();return;}S.lures[S.lure]=(S.lures[S.lure]||1)-1;if(S.lures[S.lure]<=0){delete S.lures[S.lure];const nm=LURES[S.lure].name;S.lure='worm';tell(sayFill(pickChat('x_outlure'),null,{nm:String(nm).toLowerCase()})+' Back to worms.');}save();updateHUD(true);}
 function baitNoun(){if(S.lure==='seacut')return G.sea&&G.sea.cutSp==='herring'?'cut herring':'cut mackerel';if(S.lure==='tunalive')return G.sea&&G.sea.bait==='atlmackerel'?'mackerel':'herring';if(S.lure==='tunadead')return'herring';if(S.lure==='livebait'){const o=ownLive();return o?SPMAP[o.sp].name.toLowerCase():'baitfish';}if(S.lure==='cutbait')return'cut bait';return{worm:'worm',cricket:'cricket',minnow:'minnow',liver:'liver',dough:'dough ball',corn:'corn',roe:'roe',shrimp:'shrimp',tako:'tako'}[S.lure]||'bait';}
-function stealTurtle(f){const bn=baitNoun();G.lure.bare=true;useBait();flee(f,10);f.wise=true;SFX.lose();toast(`A turtle stole your ${bn}`,'They\u2019re sneaky like that');G.lure.fish=null;refreshControls();}
+function stealTurtle(f){const bn=baitNoun();G.lure.bare=true;useBait();flee(f,10);f.wise=true;SFX.lose();tellOf('x_turtle',null,{bn});G.lure.fish=null;refreshControls();}
 function stealCheck(f){
   if(!isBait())return false;
   if(f.sp.turtle){const r=Math.random();if(r>=.012&&r<.4){f.state='wander';f.cool=rand(15,30);G.lure.fish=null;newWanderTarget(f);refreshControls();return true;}if(r<.012){stealTurtle(f);return true;}return false;}
   const d=hookFit(f.sp);const p=Math.random()<mods().stealSkip?0:Math.min(.6,(d>=2?.32:d===1?.15:.04)*(LURES[S.lure].soft||1));
-  if(Math.random()<p){const bn=baitNoun();G.lure.bare=true;useBait();flee(f,10);f.wise=true;SFX.lose();toast(`It stole your ${bn}`,d>0?'That hook is too big for its mouth':'A quick nibbler');refreshControls();return true;}
+  if(Math.random()<p){const bn=baitNoun();G.lure.bare=true;useBait();flee(f,10);f.wise=true;SFX.lose();tellOf('x_stole',f,{bn},'bighook',d>0?'Hook\u2019s too big for that mouth.':'');refreshControls();return true;}
   return false;
 }
 // The swing of a cast scares fish close to the angler: skittish and wary fish almost always bolt, big fish usually do.
@@ -4269,7 +4273,7 @@ function cast(){{const why=baitBanned(S.lure);if(why&&!kiteOn()){toast(why[0],wh
   SFX.cast(p,curSetup().fly?1:0);
 }
 function landLure(){
-  const L=G.lure;L.state='water';L.landT=G.t;G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();toast('The liver flew off the hook','Soft bait. Cast a little gentler');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
+  const L=G.lure;L.state='water';L.landT=G.t;G.fcCast=false;L.y=SURF+1;G.bob=null;L.vert=vertLure();L.dropping=L.vert;L.dropHold=false;  if(isBait()&&rig().type==='bobber'){const r=rig(),dp=r.depth*pxPerFt();G.bob={x:L.x,th:r.bob==='fixed'?1.1:0,out:r.bob==='fixed'?dp:0,tilt:r.bob==='slip'?1:0};if(r.bob==='fixed')L.x+=Math.min(dp*.9,40);}L.lastTwitch=G.t-3;gainXP(1);if(L.flung){L.flung=false;L.bare=true;useBait();tellOf('x_liver',null,null,'liver','Soft stuff. Gotta cast gentler.');refreshControls();}splash(L.x,curSetup().fly?.3:LURES[S.lure].float?.6:.8);
   for(const f of G.fish){if(f.state==='wander'&&dist(f.x,f.y,L.x,L.y)<(f.sp.spooky?70:26)+(isBait()?(rig().type==='bobber'?12:['bank','egg'].includes(rigSinker())?8:0):0)&&Math.random()<(f.sp.spooky?.65:.3)*(1-.85*farZ(f.x))*(curSetup().fly?.35:1)&&!(S.lure==='popper'||S.lure==='frog')){flee(f,3);} }
 }
 function retrieve(){G.readyAt=G.t;const L=G.lure;L.lift=false;L.bare=false;L.kite=false;L.vert=false;L.dropping=false;L.string=[];G.bob=null;if(L.fish&&L.fish.state!=='fight'){L.fish.state='wander';newWanderTarget(L.fish);}L.fish=null;L.state='ready';refreshControls();}
@@ -4391,8 +4395,8 @@ function snagCheck(dt,bot,heavy){const L=G.lure,sg=LOC().snags||0;if(!sg||L.fish
   else{L.onRock=null;p=(heavy?.06*sg:.02*sg)*(G.input.reel?2:still)*dt;}
   if(!isBait()&&LURES[S.lure].weedless)p*=LURES[S.lure].weedless;
   if(Math.random()>=p)return false;
-  if(Math.random()<.35){L.y-=8;L.onRock=rock;toast('Hung up for a second','It popped free');vib(25);return false;}
-  toast(rock?(rock.log?'Snagged in the sunken tree':'Snagged on a rock'):'Snagged',breakOff('snag'));SFX.lose();vib(60);chatter('snap',.5);retrieve();return true;}
+  if(Math.random()<.35){L.y-=8;L.onRock=rock;tellOf('x_hung');vib(25);return false;}
+  tell(pickChat(rock?(rock.log?'x_log':'x_rock'):'x_stuck')+' '+myLoss(breakOff('snag')));SFX.lose();vib(60);chatter('snap',.5);retrieve();return true;}
 function reelClick(dt){reelWhir();G.clickT-=dt;if(G.clickT<=0){SFX.click();G.clickT=.075;}}
 
 // ---------------- FISH AI ----------------
@@ -4538,7 +4542,7 @@ function updateFish(f,dt){
       // nibbling is slow and fussy, but if the bait sinks or drifts away the fish keeps right on it
       if(f.mouthHold){tx=f.x+f.face*3;ty=f.y+5;spd=sp.speed*.15;f.aim=.15;} // holding it on the fall, mouthing it
       else{[tx,ty]=aimAt(f,L,2);const dd=dist(f.x,f.y,tx,ty);spd=dd>6?Math.max(sp.speed*.45,sp.speed*Math.min(1.4,dd/18)):sp.speed*.45;}
-      if(L.moving&&isBait()&&Math.random()<dt*.5*(1-.7*farZ(f.x))){spook(f,'Spooked it!');break;}
+      if(L.moving&&isBait()&&Math.random()<dt*.5*(1-.7*farZ(f.x))){spook(f);tellOf('x_spook',f);break;}
       f.timer-=dt;
       if(f.timer<=0){f.nib--;if(f.nib>0&&f.mood==='shy'&&!f.bed&&Math.random()<.13){f.state='wander';f.cool=rand(6,12);L.fish=null;newWanderTarget(f);refreshControls();break;}if(f.nib>0){if(stealCheck(f))break;L.jig=.18;G.bobJig=.4;if(G.bob)ripple(G.bob.x,isBait()&&rig().bob==='fixed'?.4:.22);SFX.nibble();vib(15);ripple(L.x,.25);f.timer=f.mood==='shy'?rand(.6,1.7):rand(.3,1.3);}else if(sp.turtle&&(Math.random()>.025||(S.minutes||0)<(S.turtleNext||0))){if(Math.random()<.08)stealTurtle(f);else{f.state='wander';f.cool=rand(15,30);L.fish=null;newWanderTarget(f);refreshControls();}}else{G.dry=0;f.state='bite';f.mouthHold=!(G.input.reel||(!isBait()&&L.moving))&&!(isBait()&&rig().type==='bobber');f.holdT=rand(.35,.8);f.carry=Math.random()<.65;f.reelT=0;f.biteAt=G.t;f.timer=(sp.bony?1.8:1)*(sp.bite*1.3+.15)*rand(.8,1.25)*mods().biteWindow*(isBait()&&rig().type==='bobber'?(rig().bob==='fixed'?1.25:1.1):1)*curSetup().sens*(1+.06*curTier())*(curSetup().botSens&&isBait()&&['carolina','threeway','free','dropshot'].includes(rig().type)?curSetup().botSens:1);SFX.bite();vib([40,30,40]);L.jig=.4;f.layDown=!!G.bob&&['crappie','bluegill','perch','pumpkinseed'].includes(sp.id)&&Math.random()<.4;if(G.bob){splash(G.bob.x,f.layDown?.2:.5);}else splash(L.x,.35);refreshControls();}}
       break;
@@ -4636,7 +4640,7 @@ function startFight(f,gut){G.sess.hooked++;if(S.dev||f.devMade)f.devT=true;setTi
   // Hooked on the bottom straight under the boat: the fight is a lift, cranking it up through the water to the surface.
   if(G.sea&&G.lure.vert&&!f.sp.giant)Object.assign(G.fight,{vert:true,sounded:true,lift:0});
   if(f.sp.snag&&!gut){const T=timberNear(f);if(T&&timDist(f,T)<12*pxPerFt()){const sz=clamp((f.len-f.sp.len[0])/Math.max(1,f.sp.len[1]-f.sp.len[0]),0,1);Object.assign(G.fight,{tim:T,phase:'bolt',phaseT:rand(1.1,1.5)*(.8+.5*sz)*BOLT_SLOW,tim0:timDist(f,T)/pxPerFt()});}}
-  if(gut)toast('It swallowed the hook','Gut-hooked fish are worth much less');else G.fight.say=f.sp.turtle?'Slow and heavy\u2026 that\u2019s no fish':f.sp.giant?'Tuna on! Let it run':G.fight.heftR>2.5?`Way too big for ${lineTest()} lb line!`:G.fight.heftR>1.2?'Heavy fish! Let it run':'Fish on!';refreshControls();$('#fightHud').hidden=false;
+  if(gut)tellOf('x_gut',f,null,'gut','Gut-hooked. Won\u2019t be worth much.');else G.fight.say=f.sp.turtle?'Slow and heavy\u2026 that\u2019s no fish':f.sp.giant?'Tuna on! Let it run':G.fight.heftR>2.5?`Way too big for ${lineTest()} lb line!`:G.fight.heftR>1.2?'Heavy fish! Let it run':'Fish on!';refreshControls();$('#fightHud').hidden=false;
 }
 // ---- Timber runners (sp.snag) ----
 // Fish like the Papuan black bass live in sunken timber and, the instant they're hooked, bolt straight back into it.
@@ -4658,11 +4662,11 @@ function weedStep(F,dt){const f=F.f,reeling=G.input.reel,w=F.weed;f.wig+=dt*3;
   const wy=(w.pb??bottomAt(w.x))-w.pH*.4;f.x+=(w.x-f.x)*Math.min(1,dt*4);f.y+=(wy-f.y)*Math.min(1,dt*4);f.y=Math.min(f.y,fishFloor(f,.45)-3);F.lx=f.x;
   F.tension+=((reeling?.5+.25*F.stamina:.08)-F.tension)*Math.min(1,dt*3);
   f.face=-1;w.shake=Math.min(1,(w.shake||0)+(reeling?dt*4:0));
-  if(reeling){F.weedP+=dt*(.22+.3*(1-F.stamina));F.weedSlack=0;reelClick(dt);if(Math.random()<dt*.04){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','A big fish can wrap you even under pressure. Keep it out of the weeds by turning it early');return;}if(Math.random()<dt*5)G.parts.push({k:'bub',x:f.x+rand(-6,6),y:f.y,vy:-20,life:1,r:1.2});}
+  if(reeling){F.weedP+=dt*(.22+.3*(1-F.stamina));F.weedSlack=0;reelClick(dt);if(Math.random()<dt*.04){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','A big fish can wrap you even under pressure. Keep it out of the weeds by turning it early','weedWrap');return;}if(Math.random()<dt*5)G.parts.push({k:'bub',x:f.x+rand(-6,6),y:f.y,vy:-20,life:1,r:1.2});}
   else F.weedSlack+=dt;
   F.stamina=Math.max(0,F.stamina-dt*.03*(.3+F.tension));F.kick=(F.kick||0)*Math.exp(-dt*5);
   F.say=reeling?'It\u2019s buried in the weeds! Keep pulling':'It\u2019s in the weeds! Pull it out before it wraps you';F.sayK='hot';
-  if(F.weedSlack>3.5){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','When a fish buries itself in the weeds, keep steady pressure on it to pull it out');return;}
+  if(F.weedSlack>3.5){w.front=F.weedFront;lostFish('It wrapped the line in the weeds','When a fish buries itself in the weeds, keep steady pressure on it to pull it out','weedBury');return;}
   if(F.weedP>1.3){F.phase='rest';F.phaseT=rand(.8,1.4);w.front=F.weedFront;F.weed=null;F.salad=rand(5,9);F.lift=Math.max(F.lift||0,.25);F.kick=.1;ripple(f.x,.4);
     for(let i=0;i<10;i++)G.parts.push({k:'bub',x:f.x+rand(-10,10),y:f.y+rand(-6,6),vy:rand(-40,-15),life:rand(.8,1.4),r:rand(1,2)});}
   hookInFight(f,F);}
@@ -4719,13 +4723,13 @@ function nextPhase(F){
 function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   const F=G.fight,f=F.f,sp=f.sp,rod=curRod(),reel=curReel(),line=curLine(),U=curSetup();
   F.t+=dt;F.phaseT-=dt;if(F.phaseT<=0)nextPhase(F);
-  if(F.thrown){lostFish('It threw the hook mid-jump!','Keep reeling through a jump so the line stays tight');return;}
+  if(F.thrown){lostFish('It threw the hook mid-jump!','Keep reeling through a jump so the line stays tight','jump');return;}
   if(F.phase==='bolt'){boltStep(F,dt);return;}
   if(F.phase==='weed'){weedStep(F,dt);return;}
   if(G.sea&&seaFight(F,dt))return;
   const running=F.phase==='run';
   // Toothy fish can bite through light line. Heavier line helps; a wire leader stops it.
-  {const tz=TEETH[sp.id];if(tz&&!sp.turtle&&!gearOn('leader')){const r=tz*.012*Math.max(0,1-lineTest()/30)*(running||F.phase==='air'?1.6:1);if(Math.random()<r*dt){snap('Toothy fish can cut light line. A wire leader stops it','Bit through the line!');return;}}}
+  {const tz=TEETH[sp.id];if(tz&&!sp.turtle&&!gearOn('leader')){const r=tz*.012*Math.max(0,1-lineTest()/30)*(running||F.phase==='air'?1.6:1);if(Math.random()<r*dt){snap('Toothy fish can cut light line. A wire leader stops it','Bit through the line!',false,'teeth');return;}}}
   f.wig+=dt*(sp.shape==='eel'?(running?9:4+F.stamina*2):running?20:8+F.stamina*4);
   if(sp.fierce&&F.phase==='rest'&&F.shakeR>0){F.shakeR-=dt;if(F.shakeR<=0){F.shakeR=rand(.5,1)/sp.fierce;if(Math.random()<.6*F.stamina+.2){F.thrash=.35;SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.4);F.kick=Math.max(F.kick||0,.04+.04*Math.min(1,fishLb(f)/lineTest()));}}}
   if(running){F.thrashT-=dt;if(F.thrashT<=0){F.thrash=.45;F.thrashT=rand(.9,1.8)*(1-.45*(sp.fierce||0));SFX.thrash(f);if(f.y<SURF+30)splash(f.x,.5);F.kick=Math.max(F.kick||0,.05+.05*Math.min(1,fishLb(f)/lineTest()));}}
@@ -4754,14 +4758,14 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(F.slip){dragScream(slipSpeed(F));
   }
   // Cranking while the drag slips twists the line; stop cranking and the twist eases off.
-  if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3-(F.rollTw||0)){snap((F.rollTw||0)>.4?'Its rolling had twisted the line. Don\u2019t crank while the drag slips':'Don\u2019t crank while the drag slips');return;}}
+  if(F.slip&&reeling){F.twist=(F.twist||0)+dt;if(F.twist>3-(F.rollTw||0)){snap((F.rollTw||0)>.4?'Its rolling had twisted the line. Don\u2019t crank while the drag slips':'Don\u2019t crank while the drag slips',null,false,(F.rollTw||0)>.4?'twistRoll':'twist');return;}}
   else F.twist=Math.max(0,(F.twist||0)-dt*1.5);
-  if(lineOut(F)>=spoolCap()){lostFish('It spooled you!','It took every bit of line. Tighten the drag or turn it sooner');return;}F.tension=clamp(F.tension,0,1.05);
+  if(lineOut(F)>=spoolCap()){lostFish('It spooled you!','It took every bit of line. Tighten the drag or turn it sooner','spool');return;}F.tension=clamp(F.tension,0,1.05);
   if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap();return;}}else F.over=Math.max(0,F.over-dt*2);
-  if(U.power>=3&&sp.mouth===0&&!sp.paper&&!F.gut&&reeling&&Math.random()<dt*.35){lostFish('The hook tore out','That heavy rod is too stiff for a small mouth');return;}
+  if(U.power>=3&&sp.mouth===0&&!sp.paper&&!F.gut&&reeling&&Math.random()<dt*.35){lostFish('The hook tore out','That heavy rod is too stiff for a small mouth','stiff');return;}
   // a soft mouth under strain only now and then tears: the strain builds slowly and gives way only sometimes
-  const soft=sp.paper;if(soft&&!F.gut){F.tear=F.tension>(sp.paper?.7:.8)/Math.sqrt(U.tear)?(F.tear||0)+dt*.4:Math.max(0,(F.tear||0)-dt*.7);if(F.tear>.35/U.tear&&Math.random()<dt*.6*U.tear){lostFish('The hook tore out',sp.paper?'Its mouth is paper-thin. Keep the tension light':'That heavy rod is too stiff for a small mouth');return;}}
-  if(F.tension<.05&&(!reeling||charge)){F.slack+=dt*(charge?1.2:1);if(F.slack>(sp.giant?4.5:3.2)&&!F.gut){lostFish('It threw the hook',G.sea&&sp.giant?'A barbless hook falls out of a slack line. Keep it tight':'Keep a little tension on the line');return;}}else F.slack=Math.max(0,F.slack-dt*2);
+  const soft=sp.paper;if(soft&&!F.gut){F.tear=F.tension>(sp.paper?.7:.8)/Math.sqrt(U.tear)?(F.tear||0)+dt*.4:Math.max(0,(F.tear||0)-dt*.7);if(F.tear>.35/U.tear&&Math.random()<dt*.6*U.tear){lostFish('The hook tore out',sp.paper?'Its mouth is paper-thin. Keep the tension light':'That heavy rod is too stiff for a small mouth',sp.paper?'paper':'stiff');return;}}
+  if(F.tension<.05&&(!reeling||charge)){F.slack+=dt*(charge?1.2:1);if(F.slack>(sp.giant?4.5:3.2)&&!F.gut){lostFish('It threw the hook',G.sea&&sp.giant?'A barbless hook falls out of a slack line. Keep it tight':'Keep a little tension on the line',G.sea&&sp.giant?'barbless':'slack');return;}}else F.slack=Math.max(0,F.slack-dt*2);
   F.stamina=Math.max(0,F.stamina-dt*.085*(.3+F.tension)*(running?1.7:1)*U.tire/sp.end/(F.lbTire||1)/(1+Math.min(2,fishLb(f)/12)));
   if(F.phase==='air'){
     F.airT+=dt;F.lx=null;const u=clamp(F.airT/F.airDur,0,1);f.y=SURF+3-Math.sin(u*Math.PI)*(38+30*size+f.L*.3);f.x=clamp(F.airX0+F.airDx*u,DOCKX+30,fxMax(f,12));
@@ -4778,7 +4782,7 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
     // In tight water the far bank stops a run. Pulling into the roots and rocks there can wrap the line.
     // The far end is the bank, or at Willow Creek the back of the undercut. A fish pulling into it can wrap the line; one
     // that's stopped pulling (or is being reeled out) is no longer wrapping, so the wrap unwinds instead of hanging there.
-    {const bx=fxMax(f,24);if(LOC().tight&&F.lx>bx){F.lx=bx;if(F.slip||running&&F.dir>0){F.wrap=(F.wrap||0)+dt;if(F.wrap>1.2&&Math.random()<dt*2){F.wrap=0;snap('Turn it before it reaches the bank','Wrapped in the roots! It snapped');return;}}else F.wrap=Math.max(0,(F.wrap||0)-dt);}else F.wrap=Math.max(0,(F.wrap||0)-dt);}
+    {const bx=fxMax(f,24);if(LOC().tight&&F.lx>bx){F.lx=bx;if(F.slip||running&&F.dir>0){F.wrap=(F.wrap||0)+dt;if(F.wrap>1.2&&Math.random()<dt*2){F.wrap=0;snap('Turn it before it reaches the bank','Wrapped in the roots! It snapped',false,'roots');return;}}else F.wrap=Math.max(0,(F.wrap||0)-dt);}else F.wrap=Math.max(0,(F.wrap||0)-dt);}
     f.x=clamp(F.lx,DOCKX+10,G.sea?1e6:fxMax(f,12));
     // diving for the weeds it heads straight down into them rather than out
     if(F.weed&&running){f.x+=(F.weed.x-f.x)*Math.min(1,dt*2.5);F.lx=f.x;}
@@ -4819,13 +4823,11 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(reeling)reelClick(dt);
   if(Math.random()<dt*(running?5:1.5))G.parts.push({k:'bub',x:f.x,y:f.y,vy:-25,life:1.4,r:1.5});
   F.sayK=F.tension>.9?'hot':F.phase==='surge'||F.phase==='air'?'jump':running?'run':F.phase==='tell'?'tell':'rest';
-  F.say=F.wrap>.5?'It’s in the roots! Turn it!':F.tension>.9?'Ease off!':F.phase==='surge'?'It\u2019s heading for the surface!':F.phase==='air'?'It\u2019s jumping! Keep reeling!':charge?'It’s coming at you! Reel fast!':running?'It’s running! Let it go':F.phase==='tell'?'It’s about to run…':F.slack>1?'Reel! The line’s slack':F.stamina<.25?'It’s worn out. Reel!':'It’s resting. Reel!';
-  if(sp.spin&&running)F.say='It\u2019s spinning on the line!';
+  F.say=F.wrap>.5?'It’s in the roots! Turn it!':'';
   // sulking: slow, heavy head-thumps you see in the rod tip, each one puffing mud off the bottom at its nose
   if(sp.bulldog&&F.phase==='rest'){F.thumpT=(F.thumpT??1)-dt;if(F.thumpT<=0){F.thumpT=rand(3,4.2);if(F.stamina>.4){F.kick=Math.max(F.kick||0,.09);F.thrash=.15;SFX.thrash(f);}}}// a head-thump now and then between runs, until it tires
   if(F.phase==='sulk'){F.thumpT-=dt;if(F.thumpT<=0){const open=sp.bulldog&&!F.ran;F.thumpT=open?rand(.7,1.1):rand(.8,1.3);F.kick=Math.max(F.kick||0,open?.13:.09);SFX.thrash(f);
     const hx=f.x+(f.fvW??f.face)*f.L*.4;for(let i=0;i<3;i++)G.parts.push({k:'mud',x:hx+rand(-6,6),y:Math.min(bottomAt(hx)-2,f.y+f.L*.12),r:2.5,life:2.2});}}
-  if(F.phase==='sulk'){if(!sp.bulldog){F.say='It\u2019s sulking on the bottom. Keep the pressure on';F.sayK='hot';}}
   if(F.rollT>0){F.say='It\u2019s rolling and twisting the line!';F.sayK='hot';}
   if(F.tim&&running){const ft=timFt(F);F.say=ft<4?'It\u2019s almost back in the wood! Turn it!':'It\u2019s heading back to the timber!';F.sayK='hot';}
   if(G.sea)seaSay(F);
@@ -4836,10 +4838,10 @@ function updateFight(dt){if(S.dev&&G.fight)G.fight.f.devT=true;
   if(G.sea&&sp.giant&&F.lx<DOCKX+29&&F.sounded&&(F.lift||0)<.8)F.lx=f.x=DOCKX+29;
   if(G.sea&&F.vert&&f.y>SURF+30&&F.lx<DOCKX+29)F.lx=f.x=DOCKX+29;   // still deep: it comes up before it comes aboard
   if(G.sea&&f.x<DOCKX+28){// At the boat: a giant that still has fight in it sees the boat and takes off again.
-    if(sp.giant&&F.stamina>.22&&!F.gut){F.dir=1;F.phase='run';F.phaseT=rand(2,4);F.stamina=Math.min(1,F.stamina+.05);F.lx=f.x=DOCKX+40;toast('It\u2019s still green!','It saw the boat and took off. Wear it down before the mate takes the leader');return;}
-    toast(sp.giant?'The mate has the leader!':'Swung aboard');landFish();return;}
-  if(f.x<DOCKX+28){const pier=LOC().shore==='pier',netted=pier?gearOn('dropnet'):gearOn('net'),big=sp.power>=.5||f.len>mods().dockBigLen;if(big&&!F.dockTry&&!F.gut){F.dockTry=true;const sz=clamp((f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]),0,1);if(!netted&&Math.random()<(.18+.25*sz*(.4+.6*F.stamina))*mods().dockEscape*(pier?1.5:1)){F.dir=1;F.phase='run';F.phaseT=.4;f.x=DOCKX+34;if(Math.random()<(mods().dockEscape>1?.8:.55)){chatter('net',1);if(pier)lostFish('It fell off on the way up','A drop net brings big fish up a pier');else lostFish('It thrashed free right at the end','A landing net stops that');return;}toast(pier?'It\u2019s too heavy to lift!':'It thrashes right below you!');}}
-    if(f.x<DOCKX+28){if(netted&&big)toast('Netted!');landFish();}}
+    if(sp.giant&&F.stamina>.22&&!F.gut){F.dir=1;F.phase='run';F.phaseT=rand(2,4);F.stamina=Math.min(1,F.stamina+.05);F.lx=f.x=DOCKX+40;tellLoss('green',f);return;}
+    landFish();return;}
+  if(f.x<DOCKX+28){const pier=LOC().shore==='pier',netted=pier?gearOn('dropnet'):gearOn('net'),big=sp.power>=.5||f.len>mods().dockBigLen;if(big&&!F.dockTry&&!F.gut){F.dockTry=true;const sz=clamp((f.len-sp.len[0])/Math.max(1,sp.len[1]-sp.len[0]),0,1);if(!netted&&Math.random()<(.18+.25*sz*(.4+.6*F.stamina))*mods().dockEscape*(pier?1.5:1)){F.dir=1;F.phase='run';F.phaseT=.4;f.x=DOCKX+34;if(Math.random()<(mods().dockEscape>1?.8:.55)){chatter('net',1);if(pier)lostFish('It fell off on the way up','A drop net brings big fish up a pier','dropnet');else lostFish('It thrashed free right at the end','A landing net stops that','net');return;}tellOf(pier?'x_heavy':'x_thrash',f);}}
+    if(f.x<DOCKX+28){if(netted&&big)tellOf('x_netted',f);landFish();}}
 }
 function landTurtle(){const f=G.fight.f,sp=f.sp;f.dead=true;splash(DOCKX+20,1);useBait();endFight();
   S.turtles=S.turtles||{};const r=S.turtles[sp.id]||(S.turtles[sp.id]={n:0,best:0});const first=!r.n;r.n++;r.best=Math.max(r.best,f.len);
@@ -4852,7 +4854,7 @@ function landTurtle(){const f=G.fight.f,sp=f.sp;f.dead=true;splash(DOCKX+20,1);u
 function queueNotice(title,lines,eye){(S.notices=S.notices||[]).push(eye?{title,lines,eye}:{title,lines});save();}
 function showNotices(){if(G.mode!=='play')return;if(!(S.notices&&S.notices.length)){if(S.settings.stats===undefined&&sbOn()&&!window.__statsAnswered){if(G.tut||!$('#tut').hidden||currentScreen()){setTimeout(showNotices,1500);return;}renderStatsAsk();show('statsAsk');}return;}if(G.tut||!$('#tut').hidden||currentScreen()){setTimeout(showNotices,1500);return;}const n=S.notices[0];$('#ntEye').textContent=n.eye||'Your account was updated';$('#ntTitle').textContent=n.title;$('#ntBody').innerHTML=n.lines.map(l=>`<p>${esc(l)}</p>`).join('');show('notice');SFX.ui();}
 $('#ntOk').onclick=()=>{if(S.notices)S.notices.shift();save();if(S.notices&&S.notices.length){const n=S.notices[0];$('#ntEye').textContent=n.eye||'Your account was updated';$('#ntTitle').textContent=n.title;$('#ntBody').innerHTML=n.lines.map(l=>`<p>${esc(l)}</p>`).join('');SFX.ui();}else{resume();setTimeout(showNotices,400);}};
-$('#tuGo').onclick=()=>{gainXP(G.turtleXp||20);G.turtleXp=0;resume();toast('Back in the water','It paddled off slow and steady');};
+$('#tuGo').onclick=()=>{gainXP(G.turtleXp||20);G.turtleXp=0;resume();tellOf('x_turtleback');};
 function endFight(){G.input.reel=false;G.padEnd&&G.padEnd();$('#bReel').classList.remove('down');G.fight=null;G.lure.state='ready';G.lure.fish=null;$('#fightHud').hidden=true;G.input.tilt=0;refreshControls();}
 // ---------------- DRAG ----------------
 // Drag lets line slip off the reel before it breaks. Set tight, it behaves like before: the line snaps when
@@ -4873,14 +4875,16 @@ function setDrag(v){S.drag=Math.round(clamp(v,0,1)*10)/10;updateDragUI();save();
 function updateDragUI(){const d=dragSet();const f=$('#dragFill');if(f)f.style.width=(d*100)+'%';const l=$('#dragLbl');if(l)l.textContent='Drag \u00b7 '+dragName(d);const m=$('#dragMark');if(m)m.style.left=Math.min(99,dragLimit()*100)+'%';}
 function fishLb(f){return SHAPES[f.sp.shape].k*Math.pow(f.len,3)*2.2046;}
 function heftOf(f){const R=fishLb(f)/(lineTest()*2.5)*(mods().fightPull<1?.75:1);return{R,m:1+.36*Math.max(0,R-.7)+.3*Math.pow(Math.max(0,R-3.2),1.5)};}
-function snap(why,title,plain){chatter('snap',.7);
+// true once a player has already been told this (and from now on); the first call for a key answers false
+function lossTold(k){const T=S.lossTold||(S.lossTold={});if(T[k])return true;T[k]=1;return false;}
+function snap(why,title,plain,key){
   const F=G.fight,f=F.f;SFX.snap();vib(120);S.stats.snapped++;
-  const adv=plain?'':why||((F.heftR||0)>2.5?`Way too much fish for ${lineTest()} lb line`:(F.heftR||0)>1.2?`Heavy fish for ${lineTest()} lb line, let it run`:'');
-  ev('lost',fishEv(f,{why:'Line snapped',fs:Math.round(F.t||0),heft:+(F.heftR||0).toFixed(2)}));const sub=breakOff('snap');f.state='wander';flee(f,12);G.sess.lost++;endFight();toast(title||(why?'Line twist! It snapped':'Line snapped!'),adv?adv+'. '+sub:sub);save();updateHUD(true);
+  const hk=(F.heftR||0)>2.5?'heft2':(F.heftR||0)>1.2?'heft1':'',kind=plain?(title==='Snagged!'?'x_snag':'x_broke'):key||hk||'x_snap';
+  ev('lost',fishEv(f,{why:'Line snapped',fs:Math.round(F.t||0),heft:+(F.heftR||0).toFixed(2)}));const sub=breakOff('snap');f.state='wander';flee(f,12);G.sess.lost++;endFight();tellLoss(kind,f,myLoss(sub));save();updateHUD(true);
 }
-function lostFish(msg,sub){G.sess.lost++;if(G.fight)ev('lost',fishEv(G.fight.f,{why:msg,fs:Math.round(G.fight.t||0)}));chatter('lost',.55);if(S.lure!=='worm'&&isBait())useBait();const f=G.fight.f;f.state='wander';flee(f,10);SFX.lose();endFight();toast(msg,sub);}
+function lostFish(msg,sub,key){G.sess.lost++;if(G.fight)ev('lost',fishEv(G.fight.f,{why:msg,fs:Math.round(G.fight.t||0)}));if(S.lure!=='worm'&&isBait())useBait();const f=G.fight.f;f.state='wander';flee(f,10);SFX.lose();endFight();if(key){tellLoss(key,f);save();}else toast(msg,sub);}
 function landFish(){if(G.fight&&G.fight.f.sp.turtle){landTurtle();return;}if(G.tour){tourLand();return;}
-  if(G.fight&&G.fight.f.sp.id==='bowfin'&&!homeReady()){const left=LEGENDS.slice(0,-1).filter(([,id])=>!legendLanded(id)).map(([l])=>LOCS[l].name);lostFish('Old Mossback rolled off at the net',`He’ll still be here. ${left.length>2?`Land the legends at the other ${left.length} places first`:left.length>1?`Land the legends at ${left[0]} and ${left[1]} first`:`Land the legend at ${left[0]} first`}.`);return;}const qHits=questCatch(G.fight.f.sp,G.fight.f.len);{const F0=G.fight,f0=F0.f,big0=medalFor(f0.sp.id,f0.len)>=1||f0.sp.legend;chatter(big0?'big':'catch',big0?.85:.3);}
+  if(G.fight&&G.fight.f.sp.id==='bowfin'&&!homeReady()){const left=LEGENDS.slice(0,-1).filter(([,id])=>!legendLanded(id)).map(([l])=>LOCS[l].name);{const how=`${left.length>2?`Land the legends at the other ${left.length} places first`:left.length>1?`Land the legends at ${left[0]} and ${left[1]} first`:`Land the legend at ${left[0]} first`}.`;lostFish('Old Mossback rolled off at the net',how);toast('He\u2019ll still be here',how);tell(pickChat('x_mossback'));}return;}const qHits=questCatch(G.fight.f.sp,G.fight.f.len);{const F0=G.fight,f0=F0.f,big0=medalFor(f0.sp.id,f0.len)>=1||f0.sp.legend;chatter(big0?'big':'catch',big0?.85:.3);}
   useBait();
   const F=G.fight,f=F.f,sp=f.sp;
   f.dead=true;splash(DOCKX+20,1);
@@ -5099,10 +5103,6 @@ function render(){
   if(G.mode==='play'){
     if(L.fish&&L.fish.state==='bite'&&L.state==='water'){const bx=L.x,by=SURF-26+Math.sin(G.t*30)*1.5;c.fillStyle='#f2a93b';c.strokeStyle='#2a1903';c.lineWidth=2;c.beginPath();c.arc(bx,by,11,0,TAU);c.fill();c.stroke();c.fillStyle='#2a1903';c.font='22px "Lilita One",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('!',bx,by+1);c.textBaseline='alphabetic';}
     if(G.charging){const t=tip();let cx=t.hx+(G.fc?84:6),cy=t.hy-(G.fc?92:70);const top=(60*UI)/SC+26;if(cy<top){cy=top;cx=Math.max(cx,DOCKX+44);}cx=clamp(cx,cam+40,cam+W-40);c.lineWidth=6;c.lineCap='round';c.strokeStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(cx,cy,22,Math.PI*.8,Math.PI*2.2);c.stroke();c.strokeStyle=G.power>.92?'#ffe08a':'#f2a93b';c.beginPath();c.arc(cx,cy,22,Math.PI*.8,Math.PI*.8+Math.PI*1.4*G.power);c.stroke();c.fillStyle='#e1ead2';c.font='600 10px "IBM Plex Mono",monospace';c.textAlign='center';c.fillText(Math.round(G.power*100)+'%',cx,cy+4);}
-    if(G.fight){const F=G.fight,f=F.f,bx=f.x,by=f.y-f.L*SHAPES[f.sp.shape].h*.5-18;
-      const jump=F.phase==='surge'||F.phase==='air';const col=jump?'#8cc6d8':F.phase==='run'||F.phase==='bolt'?'#e65a3d':F.phase==='tell'?(Math.sin(G.t*40)>0?'#f2a93b':'#e65a3d'):'#86ab5c';
-      c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.5;c.beginPath();c.arc(bx,by,9,0,TAU);c.fill();c.stroke();
-      c.fillStyle=F.phase==='rest'||jump?'#0c1915':'#fff';c.font='15px "Lilita One",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(jump?'↑':F.phase==='rest'?'↓':'!',bx,by+1);c.textBaseline='alphabetic';}
   }
   c.restore();
   drawBubble(c,cam);
@@ -7601,7 +7601,7 @@ R.warm=(id,px)=>{const D=R.S[id];if(!D||R.noCache)return false;const need=Math.m
   if(id==='eel'){const Lp=R.flatSize(Math.min(1200,Math.max(16,px))),P=CACHE.get(id+':'+Lp);if(P&&P.flat)return false;return!!R.flat(id,Lp);}
   const Lp=LADDER.find(v=>v>=need)||LADDER[LADDER.length-1],key=D.id+':'+Lp;if(!CACHE.has(key)){plate(D,Lp);return true;}
   const P=plate(D,Lp),T=P.tails||(P.tails=[]);for(let i=0;i<9;i++)if(!T[i]){T[i]=tailSprite(D,Lp,(i-4)/4*.02);cvTake(T[i].cv);return true;}
-  if(typeof BEND!=='undefined'&&BEND.kind(id)&&BEND.ok&&!P.full){BEND.warm();return!!R.full(id,Lp);}
+  if(typeof BEND!=='undefined'&&BEND.kind(id)&&BEND.ok){if(!P.full){BEND.warm();return!!R.full(id,Lp);}if(!P.full.up){P.full.up=1;BEND.warm(id,P.full);return true;}}
   return false;};
 function tailSprite(D,Lp,sway){const F=D.fins(sway).tail,pad=.012+2/Lp,xs=F.o.map(p=>p[0]),ys=F.o.map(p=>p[1]);
   const X0=Math.min(...xs)-pad,Y0=Math.min(...ys)-pad,W=Math.ceil(Lp*(Math.max(...xs)+pad-X0)),H=Math.ceil(Lp*(Math.max(...ys)+pad-Y0)),ox=-X0*Lp,oy=-Y0*Lp;
@@ -21640,7 +21640,7 @@ const BEND=(()=>{
     let y0=D.reachY?D.reachY[0]:0,y1=D.reachY?D.reachY[1]:0;for(const k of['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])for(const p of F[k].o){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}kd.y0=y0-.012;kd.y1=y1+.012;return kd;}
   const SIZES=[[512,256],[1024,512],[1024,1024]];
   let gc=null,gl=null,dead=false,lost=false,gen=0,U=null,dynBuf=null,nIdx=0,cls=0,smallT=0,fid=0,off=false;
-  const opt={force:false};
+  
   const dyn=new Float32Array(NV*4),MESH=new Map(),stat={n:0,ms:0,px:0};
   const ss=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);},env=u=>.012-.05*u+.145*u*u;
   const VS='attribute vec4 p;attribute vec2 t;uniform vec4 m;varying vec3 v;void main(){v=vec3(m.x+t.x*m.y,m.z+t.y*m.w,p.w);gl_Position=vec4(p.xyz,1.);}';
@@ -21722,7 +21722,7 @@ const BEND=(()=>{
       let to=tg+Math.round((b-tg)/TAU)*TAU;if(s>0&&to<b-1e-6)to+=TAU;if(s<0&&to>b+1e-6)to-=TAU;B.turn=Math.abs(to-b)<1e-6?null:{t:0,T:T*kd.turn*clamp(Math.abs(to-b)/Math.PI,.3,1),from:b,to};}
     if(B.turn&&!F&&st!=='flee'){At=.35;hz=1.5;up=down=6;B.kick=.55;B.glide=0;}
     hz*=zk;lag*=kd.stiff;B.lag=lag;B.tall=!!F;
-        if(B.turn||shake||away||Math.abs(curlT)>.01||Math.abs(rollT)>.01)hot=true;
+    if(B.turn||shake||away||Math.abs(curlT)>.01||Math.abs(rollT)>.01)hot=true;
     if(hot){B.quiet=0;if(!B.h.length){B.h.push(B.t-2,B.base,B.pit,B.t,B.base,B.pit);B.act=true;}}
     const n=Math.max(1,Math.ceil(dt*90)),hs=dt/n;
     for(let i=0;i<n;i++){B.t+=hs;if(B.turn){const q=B.turn;q.t+=hs;B.base=lerp(q.from,q.to,ss(q.t/q.T));if(q.t>=q.T){B.base=q.to;B.turn=null;}}
@@ -21738,10 +21738,18 @@ const BEND=(()=>{
       const i=Math.round(clamp((kd.xh-hu)/kd.span,0,1)*N)*5,g=1+P[i+2]*PERSP;B.mx=B.pvx+(P[i]+hv*Math.sin(P[i+4])*Math.cos(P[i+3]))*g;B.my=B.pvy+(P[i+1]+hv*Math.cos(P[i+4]))*g;}}
   // ---- drawing: every bent fish in view into its own cell, once, before the scene's fish are drawn ----
   function pack(J,w,h){let x=0,y=0,rh=0,n=0;for(const j of J){if(x+j.w>w){x=0;y+=rh;rh=0;}if(j.w>w||y+j.h>h){j.x=-1;continue;}j.x=x;j.y=y;x+=j.w;rh=Math.max(rh,j.h);n++;}return n;}
+  // a fish's picture as the graphics chip holds it: handed over once, on the travel screen with the rest of the getting
+  // ready (warm), or failing that the first time the fish bends
+  function texOf(full){if(full.tex&&full.gen===gen){gl.bindTexture(gl.TEXTURE_2D,full.tex);return;}full.tex=gl.createTexture();full.gen=gen;gl.bindTexture(gl.TEXTURE_2D,full.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,full.cv);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+  // A fish that arrived after the travel screen, or has drifted nearer or further off so it needs another size of picture:
+  // its picture is handed over ahead of time, one every few frames, before its first turn needs it.
+  function ahead(k){for(const f of G.fish){if(!KIND[f.sp.id]||f.state==='fight')continue;const fz=f.fz!=null?f.fz:1-f.alpha;if(fz>.97)continue;const Lp=REAL.flatSize(Math.max(8,f.L*(fz>.01?1-.5*fz:1)*k));if(f.pre===Lp)continue;
+      const full=REAL.full(f.sp.id,Lp);if(!full)return;f.pre=Lp;if(full.tex&&full.gen===gen)continue;try{texOf(full);mesh(f.sp.id);}catch(e){}return;}}
   function frame(fA,murk,vx0,vx1){fid++;stat.n=0;stat.ms=0;if(off||dead)return;let J=null;const k=DPR*SC;
     for(const f of G.fish){const B=f.bd;if(!B||!B.act||!B.P||f.x<vx0-60||f.x>vx1+60)continue;const fz=f.state==='fight'?0:(f.fz!=null?f.fz:1-f.alpha);if(fz>.97)continue;
       const L=f.L*(fz>.01?1-.5*fz:1),hk=B.tall?1.5:1.1;(J||(J=[])).push({f,B,L,fz,hk,w:Math.ceil(2*HALF*L*k)+2,h:Math.ceil(hk*L*k)+2,x:-1,y:0});}
-    if(!J)return;const t0=performance.now();if(!init())return;
+    if(gl&&U&&!lost&&(fid&7)===0)ahead(k);if(!J)return;const t0=performance.now();if(!init())return;
     J.sort((a,b)=>b.h-a.h);let need=0;while(need<SIZES.length-1&&pack(J,SIZES[need][0],SIZES[need][1])<J.length)need++;
     // the hidden canvas is only as big as this frame's fish need; it grows at once and shrinks after a few seconds
     if(need>cls){cls=need;smallT=0;}else if(need<cls){if(++smallT>120){cls=need;smallT=0;}}else smallT=0;
@@ -21749,9 +21757,7 @@ const BEND=(()=>{
     pack(J,gc.width,gc.height);const mk=(String(murk).match(/[\d.]+/g)||[0,0,0]).map(Number);
     gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,gc.width,gc.height);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);
     for(const j of J){if(j.x<0)continue;const {f,B}=j,full=REAL.full(f.sp.id,REAL.flatSize(Math.max(8,j.L*k)));if(!full)continue;const m=mesh(f.sp.id);
-      if(full.tex&&full.gen===gen)gl.bindTexture(gl.TEXTURE_2D,full.tex);
-      else{full.tex=gl.createTexture();full.gen=gen;gl.bindTexture(gl.TEXTURE_2D,full.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,full.cv);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+      texOf(full);
       const vw=j.w-2,vh=j.h-2,gy=gc.height-j.y-j.h;fill(B,m,2*j.L*k/vw,2*j.L*k/vh);
       gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,dyn,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.tb);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);
       gl.viewport(j.x+1,gy+1,vw,vh);gl.scissor(j.x,gy,j.w,j.h);gl.uniform4f(U.m,full.ox/full.cv.width,full.Lp/full.cv.width,full.oy/full.cv.height,full.Lp/full.cv.height);
@@ -21771,7 +21777,7 @@ const BEND=(()=>{
       if(FF.salad>0){const s=Math.min(1,FF.salad/2),w=Math.cos(B.base),hx=f.x+B.mx*f.L*.86,hy=f.y+B.my*f.L;c.globalAlpha=1;c.strokeStyle=`rgba(90,130,60,${.85*s})`;c.lineWidth=1.2;c.lineCap='round';
         for(let i=0;i<3;i++){const y0=hy-f.L*.04+i*f.L*.04,sw=Math.sin(G.t*6+i)*3;c.beginPath();c.moveTo(hx,y0);c.quadraticCurveTo(hx-w*f.L*.3,y0+6+sw,hx-w*f.L*(.55+i*.1),y0+10+sw*1.5);c.stroke();}}}
     c.restore();stat.ms+=performance.now()-t0;}
-  return{step,frame,cell,blit,stat,kind:id=>!!KIND[id],warm:()=>{init();},drop:full=>{try{if(gl&&full.tex&&full.gen===gen)gl.deleteTexture(full.tex);}catch(e){}full.tex=null;},
+  return{step,frame,cell,blit,stat,kind:id=>!!KIND[id],warm:(id,full)=>{if(!init()||lost)return false;if(id&&full&&KIND[id]){try{texOf(full);mesh(id);}catch(e){return false;}}return true;},drop:full=>{try{if(gl&&full.tex&&full.gen===gen)gl.deleteTexture(full.tex);}catch(e){}full.tex=null;},
     get off(){return off;},set off(v){off=!!v;if(off)for(const f of G.fish)f.bd=null;},get ok(){return!dead&&!off&&!lost;}};
 })();
 // How wide the fish is drawn: it eases from one side to the other instead of flipping, narrowing through the turn as
@@ -22052,7 +22058,7 @@ function cutBait(){const s=G.sea;if(!s)return false;if(s.cut>0)return true;let i
   const sp=s.well.splice(i,1)[0].sp;s.cutSp=sp;s.cut=sp==='atlmackerel'?4:3;toast(`The mate cuts up a ${sp==='atlmackerel'?'mackerel':'herring'}`,`${s.cut} baits for the bottom rod \u00b7 ${wellText()}`);updateHUD(true);return true;}
 function vertLure(){return!!(G.sea&&(S.lure==='sabiki'||S.lure==='seacut'));}
 function seaUseBait(){const s=G.sea;if(s&&S.lure==='seacut'){s.cut=Math.max(0,(s.cut||0)-1);updateHUD(true);return;}if(!s||S.lure!=='tunalive')return;const i=s.well.findIndex(o=>o.sp===s.bait);if(i>=0)s.well.splice(i,1);
-  if(!wellN(s.bait)){const o=s.well[0];if(o)s.bait=o.sp;else{S.lure='tunadead';toast('Out of live bait','Back to frozen herring. The bait rod fills the well');}}updateHUD(true);}
+  if(!wellN(s.bait)){const o=s.well[0];if(o)s.bait=o.sp;else{S.lure='tunadead';tell(pickChat('x_wellout')+' Back to frozen herring.'+(lossTold('well')?'':' Bait rod\u2019ll fill it back up.'));}}updateHUD(true);}
 function seaRig(id){const s=G.sea;if(!s)return;if(s.steam){toast('Still running out','The captain\u2019s looking for bait first');return;}s.rig=id;
   // the bait rod: come off any troll so the captain can run onto a herring mark and hold you over it
   if(id==='seajig'){S.lure='sabiki';if((S.devBoatV??0)>0){S.devBoatV=0;toast('The captain comes off the troll','He\u2019ll run you onto the next herring mark');}}
@@ -22088,7 +22094,7 @@ function seaFight(F,dt){const f=F.f,s=G.sea,out=lineOut(F);
   // A fish running out across a pot rope pulls the line over it. Let it go and the line slides over; crank against the run
   // and the rope saws through. Reeling a fish back in past a rope is fine: the line comes up and over it.
   if(near==='pot'){const rl=G.input.reel&&F.phase==='run'&&F.dir>0;F.potT=rl?(F.potT||0)+dt*1.6:Math.max(0,(F.potT||0)-dt*.5);
-    if(F.potT>.8){snap('You were cranking while it ran across a lobster pot rope. Let it run, and reel once it stops','Cut off on a pot rope!');return true;}}else F.potT=Math.max(0,(F.potT||0)-dt);
+    if(F.potT>.8){snap('You were cranking while it ran across a lobster pot rope. Let it run, and reel once it stops','Cut off on a pot rope!',false,'potrope');return true;}}else F.potT=Math.max(0,(F.potT||0)-dt);
   return false;}
 // Where a pot's gear is at the fish's depth, matching drawSeaGear: the buoy rope curves down from the buoy to the first
 // trap, and a groundline runs along the bottom to the second. A fish touching either has the line across it.
@@ -22207,13 +22213,13 @@ function updateHUD(force){
 function updateFightHud(){
   const F=G.fight;if(!F)return;
   const tb=$('#tensionBar');tb.querySelector('i').style.width=Math.min(100,F.tension*100)+'%';
-  tb.className='bar'+(F.tension>.95?' crit':F.tension>.78?' hot':'');
+  {const tq=(F.twist||0)/Math.max(.5,3-(F.rollTw||0));tb.className='bar'+(F.tension>.95?' crit':F.tension>.78?' hot':'')+(tq>.7?' tw2':tq>.4?' tw1':'');}
   $('#tensionVal').textContent=Math.round(Math.min(1,F.tension)*100)+'%';
   $('#staminaBar i').style.width=(F.stamina*100)+'%';
   $('#distVal').textContent=fDist(lineOut(F)/10,imp()?0:1);
   $('#armsRow').hidden=true;   // the arm fatigue only shows as a fight message on the tuna rod
   const used=lineOut(F)/spoolCap(),lr=$('#lineRow');lr.hidden=used<.5;if(!lr.hidden){const lb=$('#lineBar');lb.querySelector('i').style.width=Math.max(0,(1-used)*100)+'%';lb.className='bar'+(used>.85?' crit':used>.7?' hot':'');}
-  const sy=$('#fightSay');let tx,tk;if(used>.75&&F.phase==='run'){tx='It\u2019s almost spooled you! Tighten up or turn it';tk='hot';}else if(F.phase==='bolt'||(F.tim&&F.phase==='run')||F.near){tx=F.say;tk=F.near?F.sayK:'hot';}else if(F.slip){const tw=F.twist>1.2&&G.input.reel;tx=tw?'Stop cranking! The line is twisting':'Drag is slipping. It\u2019s taking line';tk=tw?'run':'jump';}else{tx=F.say;tk=F.sayK;}
+  const sy=$('#fightSay'),tx='',tk='';
   // Hold each line for a second so it can be read: only a warning may cut in early.
   if(tx!==sy.textContent&&(F.t-(F.sayAt??-9)>=1||tk==='hot'&&sy.dataset.k!=='hot'||/^Stop/.test(sy.textContent)&&!G.input.reel)){sy.textContent=tx;sy.dataset.k=tk;F.sayAt=F.t;}
 }
@@ -22294,12 +22300,12 @@ function hookDown(){
   if(L.vert&&!(f&&f.state==='bite')){L.dropping=true;L.dropHold=true;SFX.ui();return;}
   // A circle hook isn't struck: a sharp hookset pulls it out of the fish's mouth before it can turn into the jaw.
   if(f&&f.state==='bite'&&G.sea&&f.sp.giant&&LURES[S.lure].sea){if(Math.random()<.4){startFight(f,false);gainXP(3);}else missHook(f,'circle');return;}
-  if(f&&f.state==='bite'){if(Math.random()<Math.min(.97,setChance(hookFit(f.sp))*hookSkill()*mods().hookSet*(isBait()?1:G.input.reel?1.1:.85)*(f.sp.bony?(G.t-(f.biteAt||0)<.4?.35:1.15):1))){startFight(f,false);gainXP(3);if(curSetup().power>=3&&f.sp.mouth===0&&Math.random()<.22){lostFish('Ripped the hook right out','That heavy rod is too stiff for a small mouth');return;}}else missHook(f,'set');}
-  else if(f&&f.state==='nibble'){ev('miss',{sp:f.sp.id,why:'early'});toast('Too early!','Wait for the lure to plunge');spook(f);}
-  else{toast('Nothing on yet');SFX.ui();}
+  if(f&&f.state==='bite'){if(Math.random()<Math.min(.97,setChance(hookFit(f.sp))*hookSkill()*mods().hookSet*(isBait()?1:G.input.reel?1.1:.85)*(f.sp.bony?(G.t-(f.biteAt||0)<.4?.35:1.15):1))){startFight(f,false);gainXP(3);if(curSetup().power>=3&&f.sp.mouth===0&&Math.random()<.22){lostFish('Ripped the hook right out','That heavy rod is too stiff for a small mouth','stiff');return;}}else missHook(f,'set');}
+  else if(f&&f.state==='nibble'){ev('miss',{sp:f.sp.id,why:'early'});tellOf('x_early',f,null,'early','Gotta wait till it plunges.');spook(f);}
+  else{SFX.ui();}
 }
 function actionUp(){if(G.tapCast==='armed'){G.tapCast='free';return;}if(G.tapCast)return;releaseCast();}
-function releaseCast(){if(G.charging){G.charging=false;if(G.power<.06){if(G.lure.state==='ready'&&!G.lure.lift&&G.t-(G.tapHintAt??-9)>6){G.tapHintAt=G.t;toast('Hold CAST to build power, then let go');}G.flyFrom=null;G.lure.lift=false;return;}
+function releaseCast(){if(G.charging){G.charging=false;if(G.power<.06){if(G.lure.state==='ready'&&!G.lure.lift&&G.t-(G.tapHintAt??-9)>6&&((S.tips=S.tips||{}).cast||0)<3){G.tapHintAt=G.t;S.tips.cast=(S.tips.cast||0)+1;toast('Hold CAST to build power, then let go');}G.flyFrom=null;G.lure.lift=false;return;}
     let pick=null;if(G.lure.lift){const L=G.lure;pick={x:L.x,y:Math.min(L.y,SURF)};for(const f of G.fish)if(f.state!=='fight'&&dist(f.x,f.y,L.x,L.y)<45&&Math.random()<.4)flee(f,2);ripple(L.x,.6);SFX.plip();retrieve();G.slowBack=true;}
     // fly rod: the power is picked; the angler false casts, back and forward over the water, then the last forward stroke is the cast
     if(curSetup().fly&&G.lure.state==='ready'&&!netSel()){const t=tip(),fr=pick||{x:t.x,y:t.y+14};G.flyFrom=null;// the line has been hanging from the tip while the power was picked// false casts before it goes out: one for a short cast, up to three for a long one. Each carries more line, from about a
@@ -23747,7 +23753,7 @@ function sbFetch(path,opt){opt=opt||{};const ctl=new AbortController(),tm=setTim
 let sbBusy=false;
 // A send that fails because the server rejected it (4xx) is skipped for this session so it can't hold up the rest;
 // a network hiccup or timeout just waits 30 seconds and tries again. Only a missing table/function turns a board off.
-function sbFail(err,key,loc){const m=String(err&&err.message||err);G.sbErr=m;G.sbSkip=G.sbSkip||{};if(loc&&G.sbWatch&&key==='L'+G.sbWatch){G.sbWatch=null;toast('Leaderboard didn\u2019t get it yet. It\u2019ll keep trying.');}
+function sbFail(err,key,loc){const m=String(err&&err.message||err);G.sbErr=m;G.sbSkip=G.sbSkip||{};if(loc&&G.sbWatch&&key==='L'+G.sbWatch){G.sbWatch=null;}
   if(loc&&/PGRST202|PGRST205|does not exist|Could not find/i.test(m)){G.sbLocOff=true;return;}
   if(/^4\d\d:/.test(m)){G.sbSkip[key]=1;return;}G.sbRetryAt=Date.now()+30000;}
 // Send any personal best the board hasn't seen yet (one at a time; whatever fails is retried after the next catch or launch).
@@ -23946,7 +23952,7 @@ function tourYday(te){if(te&&te.yday!=null&&isFinite(te.yday))return((+te.yday%Y
 function tourHash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return(h>>>0)/4294967296;}
 function tourWx(){const d=new Date(tourTime(G.tour.ev)),r=tourHash(d.toISOString().slice(0,10)+'|'+Math.floor(d.getUTCHours()/3)+'|'+G.tour.ev.tid);return r<.2?'fog':r<.48?'rain':'clear';}
 function tourTick(dt){const T=G.tour;S.minutes=tourMin(T.ev);S.wtimer=999;if((T.syT=(T.syT||0)+dt)>600){T.syT=0;tourResync();}
-  const w=tourWx();if(w!==S.weather){S.weather=w;toast({clear:'The sky clears',rain:'Rain rolls in',fog:'Fog settles on the water'}[w],weatherSub());spawnTick(false);}
+  const w=tourWx();if(w!==S.weather){S.weather=w;spawnTick(false);}
   for(const id of T.ev.lures)if(!(S.lures[id]>50))S.lures[id]=99;if(!T.ev.lures.includes(S.lure))S.lure=T.ev.lures[0];
   if(T.q&&!T.busy&&(T.qT=(T.qT||0)+dt)>30){T.qT=0;tourSend(null);}}
 function tourEnds(iso){const ms=new Date(iso)-(TOUR_SY?TOUR_SY.t+performance.now()-TOUR_SY.p:Date.now());if(ms<=0)return'ended';const h=Math.floor(ms/36e5),d=Math.floor(h/24);
@@ -24140,6 +24146,66 @@ const CHAT={
   lost:['Aw, come on!','It got off!','That one’s telling his friends about me.','Unbelievable.'],
   snap:['Snapped my line!','There goes my tackle.','Too much, too much.'],
   net:['Should’ve brought a net.','Right at my feet!','So close, too.']};
+// Things said about what just happened. {he} {He} {him} {his} follow the fish's size; {bn} is the bait, {nm} a lure, {n} the line.
+Object.assign(CHAT,{
+  x_weeds:['Dang it. {He} wrapped me in the weeds.','{He}\u2019s in the weeds. Gone.','Aw, {he} buried up on me.','Well, the weeds got that one.'],
+  x_jump:['Threw it on the jump! Dang.','Up, shake, gone. Figures.','{He} spit it mid-air.','Aw, {he} shook it loose up there.'],
+  x_spool:['{He} took it all. Every bit.','Spooled me. Huh.','Welp. That\u2019s all my line.'],
+  x_tore:['Hook tore out. Dang it.','Ripped it right out of {his} mouth.','Aw, pulled the hook.'],
+  x_shook:['{He} shook it. Gone.','Came unbuttoned. Dang.','Aw, {he} got off.','Lost {him}. Shoot.'],
+  x_haul:['Fell off on the way up. Dang it.','Had {him} halfway up, too.','Aw, {he} dropped off.'],
+  x_feet:['Right at my feet! Come on.','{He} flopped off right at the end.','Dang it, I had {him} right here.'],
+  x_snap:['Snapped my line!','Dang it. Line popped.','Pop. There {he} goes.','Aw, {he} broke me off.'],
+  x_broke:['Line broke. Dang.','{He} just broke me off.','Pop. Gone.'],
+  x_snag:['Snagged. {He}\u2019s in the wood.','Got me in the timber. Dang it.','Aw, {he} made the wood.'],
+  x_teeth:['Bit me clean off.','{He} bit right through it.','Chomp. Well, shoot.'],
+  x_twist:['Line twisted up and popped.','Twisted it right in two. Dang.'],
+  x_roots:['Wrapped me in the roots. Snap.','{He} got in the roots on me.'],
+  x_rope:['Cut me off on a pot rope!','Pot rope got me. Dang it.'],
+  x_green:['Whoa, {he}\u2019s still green!','Not done yet, are ya?','There {he} goes again!'],
+  x_stole:['Stole my {bn}.','Hey! That was my {bn}.','Cleaned me out. Sneaky.','Dang, {he} got my {bn}.'],
+  x_turtle:['Dang turtle got my {bn}.','A turtle. Of course.','Turtle stole my {bn}. Sneaky thing.'],
+  x_early:['Too early. Dang.','Jumped the gun.','Yanked it too soon.'],
+  x_pulled:['Pulled it right away from {him}.','Oops. Took it away from {him}.','{He} let go.'],
+  x_gut:['Aw, {he} swallowed it.','Swallowed the hook. Shoot.'],
+  x_hung:['Hung up for a sec. There, free.','Whoa, snagged. Nope, popped loose.'],
+  x_rock:['Snagged on a rock. Dang.','Rock got it.','Hung on a rock. That\u2019s not coming back.'],
+  x_log:['Hung up in that sunken tree.','Dang tree got it.','Snagged in the tree. Shoot.'],
+  x_stuck:['Snagged. Dang it.','Hung up good. That\u2019s gone.'],
+  x_liver:['There goes the liver. Flew right off.','Dang, slung my liver off.'],
+  x_outlure:['That was my last {nm}.','No more {nm}. Dang.'],
+  x_wellout:['Well\u2019s empty.','Out of live ones.'],
+  x_emptynet:['Nothing. Empty net.','Empty. Dang.','Came up with nothing.'],
+  x_netted:['Got {him} in the net!','Netted {him}!','In the net. Phew.'],
+  x_well:['In the well you go.','That\u2019ll make good bait.'],
+  x_turtleback:['Off you go, old timer.','See ya, slowpoke.','Back you go.'],
+  x_sabiki:['Got one on the sabiki.','There\u2019s one on.'],
+  x_selfhook:['{He} hooked {him}self.','There, {he}\u2019s on. Did it {him}self.'],
+  x_circle:['Dang, pulled it right out of {his} mouth.','Aw, yanked it away from {him}.'],
+  x_rest:['Mmm. Good nap.','That hit the spot.','Okay. Back at it.'],
+  x_spook:['Spooked {him}.','Whoops. Scared {him} off.','Dang, {he} saw that.'],
+  x_heavy:['Too heavy to lift!','Can\u2019t haul {him} up like this!'],
+  x_thrash:['Whoa, {he}\u2019s thrashing right here!','Easy now... easy!'],
+  x_hatch:['{Bug} coming off. They\u2019ll be looking up.','Look at that. {Bug} hatching.','{Bug} everywhere. Fish\u2019ll be up top.'],
+  x_mossback:['No! He rolled off. Right at the net.','Dang it! Had him right there.','Aw, come on, old man. Right at the net.']});
+// The explanation that goes with a loss, said once: the first time it happens to this player.
+const LOSS={weedWrap:['x_weeds','Big one like that, gotta turn {him} early.'],weedBury:['x_weeds','Should\u2019ve kept steady pressure on {him}.'],jump:['x_jump','Gotta keep reeling through the jump.'],
+  spool:['x_spool','Should\u2019ve tightened the drag. Or turned {him} sooner.'],stiff:['x_tore','This rod\u2019s too stiff for a little mouth like that.'],paper:['x_tore','Mouth like paper on those. Gotta go easy.'],
+  slack:['x_shook','Gotta keep a little tension on.'],barbless:['x_shook','Barbless hook and a slack line. Yeah. Keep it tight.'],dropnet:['x_haul','A drop net would\u2019ve had {him}.'],net:['x_feet','A landing net stops that.'],
+  teeth:['x_teeth','Teeth like that, I need a wire leader.'],twistRoll:['x_twist','All that rolling twisted it. Shouldn\u2019t crank when the drag\u2019s slipping.'],twist:['x_twist','Shouldn\u2019t crank when the drag\u2019s slipping.'],
+  roots:['x_roots','Gotta turn {him} before the bank.'],potrope:['x_rope','I was cranking while {he} ran across it. Let {him} run next time.'],
+  heft1:['x_snap','Heavy fish for {n} lb line. Should\u2019ve let {him} run.'],heft2:['x_snap','Way too much fish for {n} lb line.'],green:['x_green','Saw the boat and took off. Gotta wear {him} down first.']};
+// she for the bigger half of what that kind of fish grows to, he for the smaller
+function fishWho(f){const sp=f&&f.sp,big=sp&&sp.len&&f.len>=(sp.len[0]+sp.len[1])/2;return big?{he:'she',He:'She',him:'her',his:'her'}:{he:'he',He:'He',him:'him',his:'his'};}
+function sayFill(t,f,x){const w=fishWho(f);return t.replace(/\{(\w+)\}/g,(m,k)=>w[k]!=null?w[k]:x&&x[k]!=null?x[k]:k==='n'?lineTest():m);}
+// Said whatever the chatter setting is; idle remarks hold off for a while after.
+function tell(t){if(G.mode!=='play'||!t)return;const life=clamp(3+String(t).split(/\s+/).length*.45,5.5,12);G.bubble={t,life,max:life};G.chatCD=Math.max(G.chatCD||0,30);}
+function tellOf(k,f,x,tipKey,tip){let t=sayFill(pickChat(k),f,x);if(tip&&!lossTold(tipKey))t+=' '+sayFill(tip,f,x);tell(t);}
+// a loss by its key: the line, and its explanation the first time
+function tellLoss(key,f,after){const L=LOSS[key];let t=sayFill(pickChat(L?L[0]:key),f);if(L&&!lossTold(key))t+=' '+sayFill(L[1],f);if(after)t+=' '+after;tell(t);}
+// the tackle that went with it, in the angler's words
+function myLoss(sub){return String(sub||'').replace(/^Lost the /,Math.random()<.5?'There goes my ':'Lost my ').replace(/\. Retied$/,'.').replace('The mate rerigged','Mate\u2019s rerigging me.').replace('The mate tied on a new one','Mate\u2019s tying on a new one.')
+  .replace(/Last (.+?) in your box/,'Down to my last $1').replace(/Out of (.+?), restock at the shop/,'Out of $1. Gotta restock').replace(/Switched to /,'Switching to ').replace(/([^.!?])$/,'$1.');}
 const CHAT_BAG={};let lastChat='';
 function pickChat(k){let bag=CHAT_BAG[k];if(!bag||!bag.length){bag=CHAT_BAG[k]=CHAT[k].slice().sort(()=>Math.random()-.5);if(bag[bag.length-1]===lastChat&&bag.length>1)bag.unshift(bag.pop());}let t=bag.pop();if(t===lastChat&&bag.length)t=bag.pop();lastChat=t;return t;}
 function say(t){if(S.settings.chatter===false)return;const life=clamp(3+String(t).split(/\s+/).length*.45,5.5,11);G.bubble={t,life,max:life};G.chatCD=40;}
@@ -24161,7 +24227,7 @@ const TUT=[
   {t:'Cast',x:'Hold CAST and let go at the top of the swing to throw your line. Longer swing, longer cast.',sel:'#bAction'},
   {t:'Reel',x:'Hold REEL to bring your line in. Fish chase moving lures. Bait works best sitting still.',sel:'#bReel'},
   {t:'Set the hook',x:'When a fish strikes, a red HOOK! button lights up here. Tap it fast to set the hook.',sel:'#controls .mid'},
-  {t:'Fight the fish',x:'Once it\u2019s hooked, hold to reel while the fish rests (green marker). Let go when it runs (red) or the line can snap. The \u2212 and + set your drag: looser lets line slip out before it breaks.',sel:null},
+  {t:'Fight the fish',x:'Once it\u2019s hooked, hold to reel while the fish rests. Let go when it runs, or the line can snap. The \u2212 and + set your drag: looser lets line slip out before it breaks.',sel:null},
   {t:'Your tackle box',x:'Tap here to swap lures and bait, build bait rigs, and switch rods.',sel:'#lureChip'},
   {t:'Your angler',x:'Tap your angler for your level, stats, gear and the Fish Log.',sel:'@angler'},
   {t:'Where & when',x:'Tap the clock to rest until another time of day or travel to new water. Different fish bite at different times.',sel:'#clockChip'},
@@ -24201,7 +24267,7 @@ function startGame(){storyInit();thanksGift();xmasGift();progNotes();homeWordOnS
   G.mode='play';G.paused=false;G.stack=[];S.started=true;show(null);inGameUI(true);setTimeout(showNotices,900);
   G.lure.state='ready';G.lure.fish=null;G.fight=null;
   repopulate();G.spawnT=6;updateHUD(true);refreshControls();save();
-  tripLoad(()=>{toast(PNAME[period()]+' · '+wname(),weatherSub());flushLv();});
+  tripLoad(()=>{flushLv();});
   if(!S.tutDone)setTimeout(()=>{if(G.mode==='play'&&!currentScreen())tutStart();},700);
   if(G.refundMsg){const r=G.refundMsg;G.refundMsg=0;setTimeout(()=>toast('Rods are now complete setups',`Refunded ${r} coins for your old rods, reels and line`),2600);}
 }
@@ -24219,7 +24285,7 @@ document.querySelectorAll('#restBtns button').forEach(b=>b.onclick=()=>{
   const h=+b.dataset.h;if(G.fight){G.fight.f.state='wander';endFight();}retrieve();
   {const m0=S.minutes;let t2=h*60;if(t2<=m0)t2+=1440;if((m0<300&&t2>=300)||t2>=1740)questDawn();if(t2>=1440)newDay();}
   S.minutes=h*60;if(Math.random()<.6){S.weather=rollWeather();S.wtimer=rand(160,340);}
-  if(S.bait)syncOwnBait();repopulate();resume();SFX.ui();toast(`Rested until ${PNAME[period()]}`,`${wname()} · ${weatherSub()}`);save();
+  if(S.bait)syncOwnBait();repopulate();resume();SFX.ui();tell(pickChat('x_rest')+' '+({dawn:'Sun\u2019s coming up.',day:'Broad daylight.',dusk:'Getting on toward dark.',night:'Dark out now.'})[period()]+' '+(snowing()?'Snowing, too.':({clear:'Nice and clear.',rain:'Raining. Fish like that.',fog:'Foggy. Shy ones\u2019ll be out.'})[S.weather]));save();
 });
 
 // Lure picker
@@ -27379,6 +27445,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.63", "Quieter fishing", ["The angler says what happened: lost fish, stolen bait, snags","Far fewer notifications while you fish","No marker over a hooked fish and no directions under the bars: read the fish","Explanations show the first time only","The tension bar flashes when the line is twisting","Bending fish are ready before you arrive"]],
   ["v1.62", "Fish that bend", ["Fish bend when they turn, bolt, strike and fight, each kind in its own way","Hooked fish shake their heads and dig between runs","Jumps differ by fish: slow curls from a bass, a fast wriggle from a trout","Dolphins swim and breathe like dolphins, and no longer fade in at the pier","The minke whale passes further off","Shorter messages when a black bass breaks you off"]],
   ["v1.61", "Old Mossback", ["Shopkeepers talk about the legend in their water, starting with Old Mossback at the pond","The game tells you when a new place opens, and counts the legends you land","Tournaments open at level 10 from January 4, and everyone in one casts and sets hooks the same","North Lake needs 250 respect instead of 1,000","The bluefin counts as a legend and earns respect","Fixed a bright strip across greyed-out buttons on iPhone"]],
   ["v1.60", "Tournament clock", ["Tournaments run on US Eastern time for everyone, starting with Deep Lake Trout","Changing your phone's clock no longer changes the fish, weather or time of day in a tournament"]],
@@ -27601,7 +27668,7 @@ function finishNet(){const N=G.net;G.net=null;refreshControls();if(!N)return;con
     else if(LIVE_OK.has(sp.id)){const n=cutStrips(SHAPES[sp.shape].k*Math.pow(g.len,3)),k=addCut(sp.id,n);if(k){cut++;strips+=k;}else back++;if(k<n)noRoom=true;}
     else back++;}
   syncOwnBait(true);S.stats.caught+=N.got.length;if(N.got.length)gainXP(N.got.length);save();updateHUD(true);
-  if(!N.got.length){if(N.tiny)toast('Empty net','Those little minnows slip right through a cast net’s mesh',4000);else toast('Empty net','Throw it over a school of baitfish',4000);return;}
+  if(!N.got.length){if(N.tiny)tellOf('x_emptynet',null,null,'netTiny','Those little minnows slip right through the mesh.');else tellOf('x_emptynet',null,null,'netMiss','Gotta throw it over a school.');return;}
   const kinds=Object.entries(names),title=kinds.length===1?`Netted ${kinds[0][1]} ${kinds[0][0].toLowerCase()}`:`Netted ${N.got.length} fish`;
   const bits=[];if(live)bits.push(`${live} in the bucket`);if(cut)bits.push(`${strips} strips of cut bait`);if(back)bits.push(`${back} let go`);
   const why=full?'Bucket full':noRoom?(gearOn('cooler')?'Cooler full':'Bag full'):back&&!gearOn('bucket')&&N.got.some(g=>LIVE_OK.has(g.sp.id))?'No bait bucket':'';if(why)bits.push(why);
@@ -27656,10 +27723,10 @@ function drawNet(c,dk){const N=G.net;if(!N)return;const a=1-dk*.5,mesh=`rgba(226
   c.restore();}
 function catchEv(P,out,amt,rp){ev('catch',fishEv(P,{out,amt:amt||0,c:Math.round((S.coins||0)+(amt||0)),fs:P.fs,first:P.first?1:0,pb:P.record?1:0,medal:P.medal,bed:P.bed?1:0,rp:rp||0,gut:P.gutH?1:0}));}
 function keepCatch(kind){const P=G.pending;if(!P)return;if(G.sea&&kind==='live'?G.sea.well.length<WELL_MAX:kind==='live'?bucketCount()<BUCKET_MAX:true)catchEv(P,G.sea&&kind==='live'?'well':kind,0,0);
-  if(G.sea&&kind==='live'){if(G.sea.well.length>=WELL_MAX)return;G.sea.well.push({sp:P.sp.id,len:P.len});G.pending=null;save();SFX.ui();resume();toast('Into the live well',`${wellText()} \u00b7 bait for the tuna rod`);updateHUD(true);return;}const b=BK(),nm=P.sp.name;let sub;
+  if(G.sea&&kind==='live'){if(G.sea.well.length>=WELL_MAX)return;G.sea.well.push({sp:P.sp.id,len:P.len});G.pending=null;save();SFX.ui();resume();tell(pickChat('x_well')+' '+wellText()+'.');updateHUD(true);return;}const b=BK(),nm=P.sp.name;let sub;
   if(kind==='live'){if(bucketCount()>=BUCKET_MAX)return;b.live.push({sp:P.sp.id,len:P.len,t:absMin()});b.ls=P.sp.id;syncOwnBait(true);sub=`${b.live.length} live in the bucket · pick it in the tackle box`;}
   else{const n0=cutStrips(P.weight),n=addCut(P.sp.id,n0);if(!n)return;sub=`${n} strip${n>1?'s':''} of cut ${nm.toLowerCase()} · good for a day`+(n<n0?` · no room for ${n0-n} more`+(gearOn('cooler')?'':' without a cooler'):'');}
-  G.pending=null;save();SFX.ui();resume();toast(kind==='live'?'Into the bait bucket':'Cut into bait',sub);
+  G.pending=null;save();SFX.ui();resume();if(/no room/.test(sub||''))toast('Cut into bait',sub);
   const qd=(P.quest||[]).filter(h=>h.done);if(qd.length)setTimeout(()=>{toast('Quest complete!',qd.map(h=>`${qTitle(h.q)} · +${h.q.reward} coins`).join(' · '));SFX.coin();},1300);updateQuestBtn();}
 $('#cBucket').onclick=()=>keepCatch('live');$('#cCut').onclick=()=>keepCatch('cut');
 $('#cSell').onclick=()=>finishCatch(true);$('#cRelease').onclick=()=>finishCatch(false);
@@ -27776,7 +27843,7 @@ function travel(id){if(G.tour||!locOK(id))return;if(G.fight){toast('Land your fi
   // a charter leaves at first light: the clock moves on to the next dawn (a new day if it's already past it)
   if(Lt.dawn&&id!==prevLoc){const m0=S.minutes;let t2=300;if(t2<=m0)t2+=1440;if((m0<300&&t2>=300)||t2>=1740)questDawn();if(t2>=1440)newDay();S.minutes=300;if(Math.random()<.6){S.weather=rollWeather();S.wtimer=rand(160,340);}}
   resize();repopulate();for(const f of G.fish){f.alpha=1;f.fz=0;}SFX.ui();
-  if(G.mode==='play'){resume();tripLoad(()=>toast(LOCS[id].name,Lt.dawn&&id!==prevLoc?'The charter leaves the wharf at first light':LOCS[id].tag));}else{G.stack=[];show('menu');renderMenu();}}
+  if(G.mode==='play'){resume();tripLoad(()=>{if(Lt.dawn&&id!==prevLoc)toast(LOCS[id].name,'The charter leaves the wharf at first light');});}else{G.stack=[];show('menu');renderMenu();}}
 
 // The North Lake charter fishes by daylight: at 8 PM (or any time it is night on the boat, e.g. after resting) the screen
 // fades to black at the wharf. Book tomorrow pays the fee again and runs out at 5 AM like a new trip (the live well
@@ -27828,7 +27895,7 @@ function ensureQuests(){
   const Q=S.quests;Q.list=(Q.list||[]).filter(q=>q&&qOK(q));
   while(Q.list.length<QUEST_N)Q.list.push(newQuest(Q.list));return Q;}
 function questDawn(){const Q=ensureQuests();const keep=Q.list.filter(q=>!q.done),added=Q.list.length-keep.length;Q.list=keep;ensureQuests();Q.swaps=1;Q.day++;
-  if(added){Q.seen=false;if(G.mode==='play')setTimeout(()=>toast('New quests posted',`${added} new on the Quest Board`),2800);}updateQuestBtn();save();}
+  if(added){Q.seen=false;}updateQuestBtn();save();}
 function questCatch(sp,len){const Q=ensureQuests(),hits=[];
   for(const q of Q.list){if(q.done)continue;let hit=false;
     if(q.type==='catch')hit=sp.id===q.sp;
