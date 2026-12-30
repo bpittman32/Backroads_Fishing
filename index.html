@@ -808,7 +808,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.61a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.62a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -1555,7 +1555,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.61a';
+const VERSION='v1.62a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -3328,16 +3328,17 @@ function drawJellies(c,dk,vx0,vx1){const sx=G.seaX||0,CW=300;
     n=n0;}}}
 // ---- Passing seals, dolphins and whales ----
 // Grey seals hunt the herring; Atlantic white-sided dolphins come through in pods; a minke whale now and then. They
-// start off screen, swim across, and the bait scatters ahead of them. Sizes are to the same scale as the tuna. All of
+// start off screen, swim across, and the bait scatters ahead of the seals and dolphins. Those two are to the same scale
+// as the tuna; the minke passes well back in the scene, so it is drawn smaller and hazed by the water between. All of
 // them breathe air: dolphins come up one after another in low arcs (now and then one clears the water), the minke rolls
 // up slowly, blows, shows its fin and slides under, and a seal hangs upright with its head out, looks round, and sinks.
-const BIG={seal:{len:105,v:42,ymin:.12,ymax:.6},dolph:{len:100,v:95,ymin:.05,ymax:.28},minke:{len:300,v:48,ymin:.16,ymax:.4}};
+const BIG={seal:{len:105,v:42,ymin:.12,ymax:.6},dolph:{len:100,v:95,ymin:.04,ymax:.15},minke:{len:170,v:30,ymin:.16,ymax:.4}};
 function bigSplash(x,s,n){if(x<G.cam-60||x>G.cam+W+60)return;ripple(x,s);for(let i=0;i<n;i++)G.parts.push({k:'drop',x:x+rand(-6,6)*s,y:SURF-1,vx:rand(-26,26)*s,vy:-rand(20,70)*s,life:rand(.4,.8),r:rand(.7,1.5)});}
 function bigBlow(x,s){if(x<G.cam-60||x>G.cam+W+60)return;(G.sea.mist||(G.sea.mist=[])).push({X:x+(G.seaX||0),s,t:0});}
 function updateBig(dt){const s=G.sea;if(!s||G.mode!=='play')return;const B=s.big||(s.big=[]),sx=G.seaX||0;
-  if((s.bigT=(s.bigT??rand(40,120))-dt)<=0){s.bigT=rand(110,220);const r=Math.random(),dp=[.12,.04,.12,.06][seasonIdx()],k=r<dp?'dolph':r<dp+.2?'minke':'seal',K=BIG[k],dir=Math.random()<.5?1:-1;
+    if((s.bigT=(s.bigT??rand(40,120))-dt)<=0){s.bigT=rand(110,220);const r=Math.random(),dp=[.12,.04,.12,.06][seasonIdx()],k=(r<dp?'dolph':r<dp+.2?'minke':'seal'),K=BIG[k],dir=Math.random()<.5?1:-1;
     const x=dir>0?G.cam-K.len-60:G.cam+W+K.len+60,bot=bottomAt(x);const y=lerp(SURF+K.len*.2,bot-K.len*.2,rand(K.ymin,K.ymax));
-    const pod=k==='dolph'?Array.from({length:Math.round(rand(5,10))},(_,i)=>({dx:-i*rand(34,56)+rand(-10,10),dy:rand(-6,30),ph:Math.random()*TAU,L:K.len*rand(.8,1.05),up:rand(0,1.5)+i*.55})):[{dx:0,dy:0,ph:Math.random()*TAU,L:K.len*rand(.85,1.05),up:k==='minke'?(Math.random()<.7?0:99):rand(4,16)}];
+    const pod=k==='dolph'?Array.from({length:Math.round(rand(5,10))},(_,i)=>({dx:-i*rand(72,112)+rand(-14,14),dy:(i%2?rand(20,46):rand(-6,12)),ph:Math.random()*TAU,L:K.len*rand(.8,1.05),up:rand(0,1.2)+i*rand(.8,1.3)})):[{dx:0,dy:0,ph:Math.random()*TAU,L:K.len*rand(.85,1.05),up:k==='minke'?(Math.random()<.7?0:99):rand(4,16)}];
     B.push({k,X:x+sx,y,ty:y,dir,t:0,v:K.v,pod});}
   for(const b of B){const K=BIG[b.k];b.t+=dt;const m0=b.pod[0];
     // a seal coasts between strokes, and all but stops while it has its head out
@@ -3349,7 +3350,7 @@ function updateBig(dt){const s=G.sea;if(!s||G.mode!=='play')return;const B=s.big
     if(b.dir>0?x>G.cam+W+K.len+460:x<G.cam-K.len-460)b.gone=true;}
   if(s.mist)s.mist=s.mist.filter(q=>(q.t+=dt)<2.4);
   s.big=B.filter(b=>!b.gone);}
-function bigMember(b,m,dt,sx){const L=m.L,xb=b.X+m.dx*b.dir-sx,shut=(x,r)=>x<DOCKX+r||seaGearIn(x-r,x+r).nets.some(q=>q.a-sx<x+r&&q.b-sx>x-r),hr=b.k==='minke'?.5:.35,under=shut(xb,L*hr)||shut(xb+b.dir*b.v*1.2,L*hr),cruise=Math.max(SURF+(under?74+L*.12:L*.24),b.y+m.dy)+Math.sin(b.t*(b.k==='dolph'?.9:.5)+m.ph)*(b.k==='dolph'?5:3);
+function bigMember(b,m,dt,sx){const L=m.L,xb=b.X+m.dx*b.dir-sx,shut=(x,r)=>x<DOCKX+r||seaGearIn(x-r,x+r).nets.some(q=>q.a-sx<x+r&&q.b-sx>x-r),hr=b.k==='minke'?.5:.35,under=shut(xb,L*hr)||shut(xb+b.dir*b.v*1.2,L*hr),cruise=Math.max(SURF+(under?74+L*.12:L*.24),b.y+m.dy)+Math.sin(b.t*(b.k==='dolph'?1.15:.5)+m.ph)*(b.k==='dolph'?8:3);
   if(m.y==null){m.y=cruise;m.rot=0;m.st='swim';m.e=1;m.ar=0;m.beat=m.ph;}
   const y0=m.y,x=b.X+m.dx*b.dir-sx;m.up-=dt;
   if(b.k==='seal'){// he turns his head up, his body follows it to the surface and hangs there; then he tips forward and slides down
@@ -3368,22 +3369,37 @@ function bigMember(b,m,dt,sx){const L=m.L,xb=b.X+m.dx*b.dir-sx,shut=(x,r)=>x<DOC
     m.A[0]+=(hA-m.A[0])*Math.min(1,dt*2.6);const kf=7+b.v*.16;for(let i=1;i<n;i++){const hang=-1.42+.07*Math.sin(b.t*.9-i*.25),w=m.bob*smooth(1,9,i);m.A[i]+=(lerp(m.A[i-1],hang,w)-m.A[i])*Math.min(1,dt*lerp(kf,3.2,m.bob));}
     m.rot=m.A[5];m.e+=((m.st==='bob'?.3:m.st==='rise'?.9:.45+.5*Math.max(0,Math.sin(b.t*.8+m.ph)))-m.e)*Math.min(1,dt*2);m.beat+=dt*lerp(1.6,5.4,m.e);m.ar=0;return;}
   const wh=b.k==='minke';
-  const pkx=x+b.dir*b.v*Math.max(1,(m.y-SURF)/(wh?17:55));if(!m.a&&m.up<=0&&(!wh||pkx<G.cam+W-10&&pkx>G.cam+40)&&!shut(pkx,L*(wh?.5:.38))&&!shut(pkx+b.dir*b.v*(wh?1.5:.35),L*.3)&&!shut(pkx-b.dir*b.v*(wh?1.5:.35),L*.3)&&!(b.k==='dolph'&&G.lure.state==='water'&&Math.abs(G.lure.x-x)<40)){const leap=!wh&&Math.random()<.16,pk=wh?SURF+L*.035:leap?SURF-L*rand(.28,.5):SURF+L*.01,dep=Math.max(8,m.y-pk);m.a={t:0,h:wh?Math.max(4.5,dep/17):Math.max(leap?1.15:.95,dep/(leap?62:52)),y0:m.y,pk,leap,blew:false,out:false};}
+  const pkx=x+b.dir*b.v*Math.max(1,(m.y-SURF)/(wh?17:55)),clear=!m.a&&m.up<=0&&(!wh||pkx<G.cam+W-10&&pkx>G.cam+40)&&!shut(pkx,L*(wh?.5:.38))&&!shut(pkx+b.dir*b.v*(wh?1.5:.35),L*.3)&&!shut(pkx-b.dir*b.v*(wh?1.5:.35),L*.3)&&!(b.k==='dolph'&&G.lure.state==='water'&&Math.abs(G.lure.x-x)<40);
+  if(!wh&&!m.a&&m.up<=0&&!clear)m.up=rand(.3,2.4);
+  if(clear){const leap=!wh&&Math.random()<.16,pk=wh?SURF+L*.035:leap?SURF-L*rand(.28,.5):SURF+L*.01,dep=Math.max(8,m.y-pk);m.a={t:0,h:wh?Math.max(4.5,dep/17):Math.max(leap?1.15:1.05,dep/(leap?62:40)),y0:m.y,pk,leap,blew:false,out:false};}
   if(m.a){const a=m.a;a.t+=dt;const u=a.t/a.h,q=.5-.5*Math.cos(Math.PI*clamp(u,0,2));m.y=lerp(u<1?a.y0:cruise,a.pk,q);
-    if(!a.blew&&u>.86){a.blew=true;bigBlow(x+b.dir*L*.33,wh?1.5:.5);if(!wh)bigSplash(x+b.dir*L*.35,a.leap?.9:.4,a.leap?7:3);else ripple(x+b.dir*L*.3,1.2);}
+    if(!a.blew&&u>.86){a.blew=true;bigBlow(x+b.dir*L*.33,wh?.9:.5);if(!wh)bigSplash(x+b.dir*L*.35,a.leap?.9:.4,a.leap?7:3);else ripple(x+b.dir*L*.3,.7);}
     if(!a.out&&u>1.3){a.out=true;if(a.leap)bigSplash(x+b.dir*L*.4,1.1,10);else if(!wh)ripple(x,.4);}
-    m.ar+=((u>.55&&u<1.5?(wh?.3:.42):0)-m.ar)*Math.min(1,dt*(wh?.9:3));if(u>=2){m.a=null;m.up=wh?rand(9,14):rand(4.5,8);}}
-  else{{const g=clamp((cruise-m.y)*1.2,-60,60);m.cy=(m.cy||0)+(g-(m.cy||0))*Math.min(1,dt*3);m.y+=m.cy*dt;}m.ar+=(0-m.ar)*Math.min(1,dt*2);}
-  const vy=dt>0?(m.y-y0)/dt:0,tr=clamp(Math.atan2(vy,b.v)*(wh?.75:.95),-.75,.75);m.rot+=(tr-m.rot)*Math.min(1,dt*(wh?1.6:7));m.beat+=dt*(wh?1.7:m.a&&m.a.leap&&m.a.t<m.a.h?11:6.2);}
+    if(wh)m.ar+=((u>.55&&u<1.5?.3:0)-m.ar)*Math.min(1,dt*.9);if(u>=2){m.a=null;m.up=wh?rand(9,14):rand(4.5,8);}}
+  else{{const g=clamp((cruise-m.y)*1.2,-60,60);m.cy=(m.cy||0)+(g-(m.cy||0))*Math.min(1,dt*3);m.y+=m.cy*dt;}if(wh)m.ar+=(0-m.ar)*Math.min(1,dt*2);}
+  const vy=dt>0?(m.y-y0)/dt:0,tr=clamp(Math.atan2(vy,b.v)*(wh?.75:.95),-.75,.75),r0=m.rot;m.rot+=(tr-m.rot)*Math.min(1,dt*(wh?1.6:7));
+  if(wh){m.beat+=dt*1.7;return;}
+  // how sharply its path is bending, as a bend in the body; and how hard it is stroking: driving on the way up, coasting
+  // over the top and down, an easy rhythm in between
+  if(dt>0){const kc=(m.rot-r0)/dt*L/Math.max(30,b.v);m.ar+=(clamp(.17*kc,-.2,.5)-m.ar)*Math.min(1,dt*6);}
+  const leap=m.a&&m.a.leap&&m.a.t<m.a.h,eT=leap?1:vy<-10?1:m.a?.2:.5+.3*Math.sin(b.t*.8+m.ph);m.e+=(eT-m.e)*Math.min(1,dt*3);m.beat+=dt*(leap?11:lerp(4.5,9.5,m.e));}
 function bigThreats(){const s=G.sea;if(!s||!s.big)return[];const sx=G.seaX||0,out=[];
-  for(const b of s.big)for(const m of b.pod){const P=bigPos(b,m);if(P.y<SURF+4)continue;out.push({x:P.x-sx+b.dir*m.L*.3,y:P.y,L:b.k==='minke'?m.L*.5:m.L*.8,alpha:1});}return out;}
+  for(const b of s.big){if(b.k==='minke')continue;for(const m of b.pod){const P=bigPos(b,m);if(P.y<SURF+4)continue;out.push({x:P.x-sx+b.dir*m.L*.3,y:P.y,L:m.L*.8,alpha:1});}}return out;}
 function bigPos(b,m){return{x:b.X+m.dx*b.dir,y:m.y??b.y+m.dy};}
-function drawBig(c,dk,vx0,vx1){const s=G.sea;if(!s)return;const sx=G.seaX||0;
+let FARCV=null;
+// far: the whale's pass, before the bait and jellies are drawn. It is painted on its own small canvas first so the haze
+// of the water between can be laid over the whole animal at once.
+function drawBig(c,dk,vx0,vx1,far){const s=G.sea;if(!s)return;const sx=G.seaX||0;
+  if(far){for(const b of s.big||[]){if(b.k!=='minke')continue;for(const m of b.pod){if(m.y==null)continue;const x=b.X+m.dx*b.dir-sx,L=m.L;if(x<vx0-L||x>vx1+L)continue;
+      const k=DPR*SC,w=Math.ceil(L*1.5*k),h=Math.ceil(L*.8*k),cv=FARCV||(FARCV=document.createElement('canvas'));if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h);}
+      const q=cv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,w,h);q.setTransform(k*b.dir,0,0,k,w/2,h/2);q.rotate(m.rot);drawMinke(q,L,dk,m.beat,{arch:m.ar});
+      q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.5;q.fillStyle=rgbStr(mix(LOC().water?LOC().water[1]||LOC().water[0]:'#2f5a5a','#06100e',.35+dk*.5));q.fillRect(0,0,w,h);
+      c.drawImage(cv,0,0,w,h,x-w/2/k,m.y-h/2/k,w/k,h/k);}}return;}
   // breath: a puff that hangs and drifts off
   for(const q of s.mist||[]){const k=q.t/2.4,a=(1-k)*Math.min(1,q.t*7)*.5*(1-dk*.6),h=q.s*26*Math.min(1,q.t*3.4),x=q.X-sx;for(let i=0;i<4;i++){const y=SURF-4-h*(i+1)/4,R=q.s*(3+i*2.1)*(1+k*1.3),g=c.createRadialGradient(x-k*q.s*14,y,0,x-k*q.s*14,y,R);g.addColorStop(0,`rgba(236,242,244,${a})`);g.addColorStop(1,'rgba(236,242,244,0)');c.fillStyle=g;c.fillRect(x-k*q.s*14-R,y-R,R*2,R*2);}}
   if(!s.big)return;
-  for(const b of s.big)for(const m of b.pod){if(m.y==null)continue;const x=b.X+m.dx*b.dir-sx;if(x<vx0-m.L||x>vx1+m.L)continue;
-    c.save();c.translate(x,m.y);c.scale(b.dir,1);if(b.k==='seal'){if(m.A)drawSeal(c,m.L,dk,0,{A:m.A,beat:m.beat,e:m.e,fl:m.fl,look:m.look});c.restore();continue;}c.rotate(m.rot);(b.k==='dolph'?drawDolphin:drawMinke)(c,m.L,dk,m.beat,{arch:m.ar});c.restore();}}
+  for(const b of s.big)for(const m of b.pod){if(m.y==null||b.k==='minke')continue;const x=b.X+m.dx*b.dir-sx;if(x<vx0-m.L||x>vx1+m.L)continue;
+    c.save();c.translate(x,m.y);c.scale(b.dir,1);if(b.k==='seal'){if(m.A)drawSeal(c,m.L,dk,0,{A:m.A,beat:m.beat,e:m.e,fl:m.fl,look:m.look});c.restore();continue;}c.rotate(m.rot);drawDolphin(c,m.L,dk,m.beat,{arch:m.ar,wave:true,e:m.e});c.restore();}}
 // ---- Seals, dolphins, whales: lit sprites ----
 // Each animal is a top and a bottom profile (x from tail -.5 to snout .5, y as a fraction of length) plus its fins and
 // markings. The body is drawn once per size with per-pixel lighting like the fish, then drawn in vertical strips each
@@ -3477,7 +3493,7 @@ MAM.seal={y1:.17,fade:[-.375,-.418],top:[[-.42,-.02],[-.36,-.041],[-.27,-.068],[
 // drawn live at the end of it. ph: the beat, amp: its size. o.arch: back rounded (+) as when rolling over at the surface.
 const mamSizeOf=q=>[32,64,112,176,256,340,480,640].find(v=>v>=q*.92)||640,mamSize=(c,L)=>{const m=c.getTransform();return mamSizeOf(L*Math.hypot(m.a,m.b));};
 function drawMam(c,k,L,dk,ph,amp,o={}){if(k==='seal'){c.save();c.translate(L*.09,0);drawSeal(c,L*.93,dk,ph,o);c.restore();return;}const A=MAM[k],Lp=mamSize(c,L),S=mamSprite(k,Lp),n=Math.max(12,Math.min(56,Math.round(L/3))),w=S.Wd/n,ar=o.arch||0;
-  const off=x=>{const q=Math.max(0,(.12-x)/.62),h=Math.max(0,(x-.12)/.38);return amp*(Math.sin(ph-1.15*q)*q*q+.1*Math.sin(ph+.7)*h)+ar*(x-.05)*(x-.05);},P=pass=>{
+  if(o.wave)amp=.1*(.3+.7*(o.e==null?1:o.e));const off=o.wave?x=>{const q=Math.max(0,(.12-x)/.62),h=Math.max(0,(x-.12)/.38);return amp*(Math.sin(ph-2*q)*(.22*q+.78*q*q)-.2*Math.sin(ph-.2)*h*h)+ar*(x-.05)*(x-.05);}:x=>{const q=Math.max(0,(.12-x)/.62),h=Math.max(0,(x-.12)/.38);return amp*(Math.sin(ph-1.15*q)*q*q+.1*Math.sin(ph+.7)*h)+ar*(x-.05)*(x-.05);},P=pass=>{
     if(A.flk){const F=A.flk,x0=F.x,y0=off(x0),pit=clamp((off(x0+.05)-off(x0-.04))/.09+amp*2.6*Math.cos(ph-1.5),-.8,.8),sf=.4,px=(X,Y)=>[x0+X+Y*.16,y0+X*pit+Y*sf];
       const lobe=g=>{const s=F.span,h=F.ch,Q=[[.05,0],[.0,.012],[-.03,.03],[-h*.62,s*.62],[-h*1.12,s],[-h*1.16,s*.9],[-h*1.0,s*.62],[-h*.98,s*.3],[-h*.86,.004]].map(([X,Y])=>px(X,Y*g));if(pass){mamBlob(c,Q,'#0a1418');return;}
         const a=px(0,0),b=px(-h,s*g*.8),G2=c.createLinearGradient(a[0],a[1],b[0],b[1]+.001);G2.addColorStop(0,F.b);G2.addColorStop(.6,g>0?F.a:F.b);G2.addColorStop(1,F.b);mamBlob(c,Q,G2);if(g>0)mamLine(c,[Q[2],Q[3],Q[4]],.003,'rgba(190,204,212,.3)');};
@@ -4283,9 +4299,9 @@ function onFall(){const L=G.lure,lu=LURES[S.lure];if(L.state!=='water'||G.input.
 // of the nose; these don't (a bonefish's is tucked under its snout, a dogfish's well back).
 const HOOKAT={painted:[.445,.062],musk:[.45,.075],snapper:[.525,.068],gatorsnap:[.545,.075],softshell:[.52,.062],yellowspot:[.47,.075],carp:[.49,.02],sucker:[.48,.055],brownbull:[.495,.02],drum:[.485,.03],piranha:[.495,.035],arowana:[.5,-.035],pacu:[.495,.022],redtail:[.49,.035],arapaima:[.5,-.015],bluecat:[.48,.03],whitefish:[.49,.015],chinook:[.5,-.015],coho:[.5,-.015],sockeye:[.495,.02],kenaiking:[.49,.02],redfish:[.49,.015],mackerel:[.5,-.015],pompano:[.495,.02],hardhead:[.48,.02],ulua:[.497,.04],kaugiant:[.497,.04],omilu:[.498,.039],oio:[.48,.042],moi:[.48,.035],kumu:[.495,.032],roi:[.5,.03],shad:[.485,.03],butterflyfish:[.5,-.05],distichodus:[.485,.037],africanpike:[.498,-.033],blackbass:[.495,.043],atlmackerel:[.498,-.017],cod:[.49,.015],dogfish:[.42,.036],bluefin:[.498,-.03],sprat:[.497,-.022],bluegill:[.495,-.012]},NOSE=[.5,0];
 const hookAt=f=>HOOKAT[f.sp.id]||NOSE;
-function mouthOf(f){const [u,v]=hookAt(f),p=f.pitch||0,c=Math.cos(p),n=Math.sin(p);return[f.x+f.face*(u*c-v*n)*f.L,f.y+(u*n+v*c)*f.L];}
+function mouthOf(f){if(f.bd&&f.bd.act&&f.bd.P)return[f.x+f.bd.mx*f.L,f.y+f.bd.my*f.L];const [u,v]=hookAt(f),p=f.pitch||0,c=Math.cos(p),n=Math.sin(p);return[f.x+f.face*(u*c-v*n)*f.L,f.y+(u*n+v*c)*f.L];}
 // In a fight the fish is drawn tilted, turned and rolled, and the hook goes with it.
-function hookInFight(f,F){const L=G.lure,[u,v]=hookAt(f),ra=f.rotVis||0,c=Math.cos(ra),n=Math.sin(ra);let k=1-(F&&F.sideK||0);if(F&&F.roll){const q=Math.cos(F.roll);k*=Math.sign(q||1)*(.55+.45*Math.abs(q));}
+function hookInFight(f,F){const L=G.lure;if(f.bd&&f.bd.act&&f.bd.P){L.x=f.x+f.bd.mx*f.L;L.y=f.y+f.bd.my*f.L;return;}const [u,v]=hookAt(f),ra=f.rotVis||0,c=Math.cos(ra),n=Math.sin(ra);let k=1-(F&&F.sideK||0);if(F&&F.roll){const q=Math.cos(F.roll);k*=Math.sign(q||1)*(.55+.45*Math.abs(q));}
   const x=(f.fvW??f.face)*f.L*u,y=f.L*v*k;L.x=f.x+x*c-y*n;L.y=f.y+x*n+y*c;}
 function updateLure(dt){G.lure.ox=G.lure.x;G.lure.oy=G.lure.y;
   const L=G.lure,lu=LURES[S.lure];G.bobJig=Math.max(0,(G.bobJig||0)-dt);
@@ -4634,8 +4650,7 @@ function timFt(F){return F.tim?timDist(F.f,F.tim)/pxPerFt():99;}
 // The bolt plays out about 1.7x slower than real life so it can be followed; distances and outcomes are the same.
 const BOLT_SLOW=1.7;
 function boltPull(F){const f=F.f;return fishLb(f)*(f.sp.bolt||2)/lineTest()*(.55+.45*F.stamina);}
-function boltWhy(F){const f=F.f;return `${fWt(fishLb(f)/2.2046)} ${f.sp.name}, hooked ${F.tim0<1?'right on':Math.round(F.tim0)+' ft from'} the timber`;}
-function cutOff(){const F=G.fight;snap(`${boltWhy(F)}. It out-pulled your ${dragName().toLowerCase()} drag and reached the wood. ${dragSet()>=.9?'Too strong to stop that close: work your lure farther off the snags for big ones':'Tighten the drag, crank while it\u2019s held, or hook them farther from the snags'}`,'Into the timber!');}
+function cutOff(){const F=G.fight;snap('','Snagged!',true);}
 // Buried in a weed bed: the fish can't run and you can't reel it in. Steady pressure tears it loose; leave the line
 // slack too long and it wraps you.
 function weedStep(F,dt){const f=F.f,reeling=G.input.reel,w=F.weed;f.wig+=dt*3;
@@ -4656,7 +4671,7 @@ function boltStep(F,dt){const f=F.f,sp=f.sp,T=F.tim,DL=dragLimit(),rod=curRod();
   const tg=F.slip?DL+dragRough()*(Math.random()*1.6-.5):pull;
   F.tension+=(tg-F.tension)*Math.min(1,dt*6);F.tension=clamp(F.tension,0,1.05);
   if(F.slip){G.dragT=(G.dragT||0)-dt;if(G.dragT<=0){SFX.drag();G.dragT=.075;}}
-  if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap(`${boltWhy(F)}. It pulled harder than ${lineTest()} lb line can hold with the drag ${dragName().toLowerCase()}. Ease the drag a notch when the tension goes red`,'Line snapped!');return;}}else F.over=Math.max(0,F.over-dt*2);
+  if(F.tension>=1){F.over+=dt;if(F.over>rod.grace+mods().snapGrace){snap('','Line broke!',true);return;}}else F.over=Math.max(0,F.over-dt*2);
   const vmax=sp.speed*1.3*(.6+.4*F.stamina)/BOLT_SLOW,v=vmax*(F.slip?clamp((pull-DL)/pull*1.6,.15,1):.08);
   const tx=clamp(f.x,T.x0,T.x1),ty=T.y,dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy);
   if(d<4+f.L*.15){cutOff();return;}
@@ -4858,9 +4873,9 @@ function setDrag(v){S.drag=Math.round(clamp(v,0,1)*10)/10;updateDragUI();save();
 function updateDragUI(){const d=dragSet();const f=$('#dragFill');if(f)f.style.width=(d*100)+'%';const l=$('#dragLbl');if(l)l.textContent='Drag \u00b7 '+dragName(d);const m=$('#dragMark');if(m)m.style.left=Math.min(99,dragLimit()*100)+'%';}
 function fishLb(f){return SHAPES[f.sp.shape].k*Math.pow(f.len,3)*2.2046;}
 function heftOf(f){const R=fishLb(f)/(lineTest()*2.5)*(mods().fightPull<1?.75:1);return{R,m:1+.36*Math.max(0,R-.7)+.3*Math.pow(Math.max(0,R-3.2),1.5)};}
-function snap(why,title){chatter('snap',.7);
+function snap(why,title,plain){chatter('snap',.7);
   const F=G.fight,f=F.f;SFX.snap();vib(120);S.stats.snapped++;
-  const adv=why||((F.heftR||0)>2.5?`Way too much fish for ${lineTest()} lb line`:(F.heftR||0)>1.2?`Heavy fish for ${lineTest()} lb line, let it run`:'');
+  const adv=plain?'':why||((F.heftR||0)>2.5?`Way too much fish for ${lineTest()} lb line`:(F.heftR||0)>1.2?`Heavy fish for ${lineTest()} lb line, let it run`:'');
   ev('lost',fishEv(f,{why:'Line snapped',fs:Math.round(F.t||0),heft:+(F.heftR||0).toFixed(2)}));const sub=breakOff('snap');f.state='wander';flee(f,12);G.sess.lost++;endFight();toast(title||(why?'Line twist! It snapped':'Line snapped!'),adv?adv+'. '+sub:sub);save();updateHUD(true);
 }
 function lostFish(msg,sub){G.sess.lost++;if(G.fight)ev('lost',fishEv(G.fight.f,{why:msg,fs:Math.round(G.fight.t||0)}));chatter('lost',.55);if(S.lure!=='worm'&&isBait())useBait();const f=G.fight.f;f.state='wander';flee(f,10);SFX.lose();endFight();toast(msg,sub);}
@@ -4996,8 +5011,11 @@ function render(){
   // fish: in the flooded forest some fish pass behind the trunks, so they're drawn before the trunks and the rest after
   const vis=visMul();const L=G.lure,lbls=[];
   const murk=rgbStr(mix(LOC().water?LOC().water[1]||LOC().water[0]:'#2f5a5a','#06100e',.35+dk*.5));
-  const dF=f=>{if(f.x<vx0-60||f.x>vx1+60)return;FISH_FLAT=true;const fz=f.state==='fight'?0:(f.fz!=null?f.fz:1-f.alpha);let a=(.25+.75*vis);const depth=(f.y-SURF)/(GROUND-SURF);a*=1-depth*.35;if(f.sp.bury&&f.state==='wander'&&!isActive(f.sp))a*=.3;if(f.state==='fight')a=Math.max(a,.85);
-    const fw=faceVis(f),FF=f.state==='fight'&&G.fight&&G.fight.f===f?G.fight:null,eelF=FF&&f.sp.shape==='eel';
+  const fA=f=>{let a=(.25+.75*vis);a*=1-(f.y-SURF)/(GROUND-SURF)*.35;if(f.sp.bury&&f.state==='wander'&&!isActive(f.sp))a*=.3;if(f.state==='fight')a=Math.max(a,.85);return a;};
+  BEND.frame(fA,murk,vx0,vx1);
+  const dF=f=>{if(f.x<vx0-60||f.x>vx1+60)return;FISH_FLAT=true;const fz=f.state==='fight'?0:(f.fz!=null?f.fz:1-f.alpha),a=fA(f),depth=(f.y-SURF)/(GROUND-SURF),FF=f.state==='fight'&&G.fight&&G.fight.f===f?G.fight:null,bq=BEND.cell(f);
+    if(bq){BEND.blit(c,f,bq,FF,dk,depth);FISH_FLAT=false;if(fz>.35)return;}else{
+    const fw=faceVis(f),eelF=FF&&f.sp.shape==='eel',wig=f.bd?f.bd.wig:f.wig;
     const rot=FF&&FF.phase==='air'?FF.airAng*f.face:FF?(eelF?FF.dir*.05+(FF.pitchE||0):FF.dir*.12+Math.sin(G.t*20)*.04*(FF.thrash>0?2:1))+fw.arc:(f.pitch||0)*f.face+fw.arc;
     f.rotVis=rot;c.save();c.translate(f.x,f.y);c.rotate(rot);
     // a hooked eel rolls over along its length: its round body stays about as deep, but the dark back and pale belly
@@ -5006,17 +5024,17 @@ function render(){
     if(eelF&&FF.roll){const k=Math.cos(FF.roll);c.scale(1,Math.sign(k||1)*(.62+.38*Math.abs(k)));}
     else if(FF&&FF.roll){const k=Math.cos(FF.roll);c.scale(1,Math.sign(k||1)*(.55+.45*Math.abs(k)));}// a catfish rolling over: back and belly swap through each turn
     EEL_AMP=eelF?FF.writhe||.07:.05;
-    if(fz>.01){const Ls=f.L*(1-.5*fz);drawFish(c,f.sp,Ls,fw.w,f.wig,a*(1-fz),false);drawFish(c,f.sp,Ls,fw.w,f.wig,a*.8*fz*(1-fz*fz),murk);}else drawFish(c,f.sp,f.L,fw.w,f.wig,a,false);
-    if(FF&&!eelF&&FF.roll&&fz<=.01){const sr=Math.sin(FF.roll);if(sr>0){c.save();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,f.wig,a*sr*.75*(1-depth*.5),false);c.restore();}else drawFish(c,f.sp,f.L,fw.w,f.wig,a*-sr*.5,'#0c1418');}// its white belly turns to you, then its dark back
+    if(fz>.01){const Ls=f.L*(1-.5*fz);drawFish(c,f.sp,Ls,fw.w,wig,a*(1-fz),false);drawFish(c,f.sp,Ls,fw.w,wig,a*.8*fz*(1-fz*fz),murk);}else drawFish(c,f.sp,f.L,fw.w,wig,a,false);
+    if(FF&&!eelF&&FF.roll&&fz<=.01){const sr=Math.sin(FF.roll);if(sr>0){c.save();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,wig,a*sr*.75*(1-depth*.5),false);c.restore();}else drawFish(c,f.sp,f.L,fw.w,wig,a*-sr*.5,'#0c1418');}// its white belly turns to you, then its dark back
     if(FF&&!eelF&&fz<=.01){const fl=((FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.5:0)+(FF.sideK||0)*.3)*(1-dk*.7)*(1-depth*.6);
-      if(fl>.02){c.save();c.beginPath();c.rect(-f.L,f.L*.02,f.L*2,f.L);c.clip();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,f.wig,a*fl*1.4,false);c.restore();}}
+      if(fl>.02){c.save();c.beginPath();c.rect(-f.L,f.L*.02,f.L*2,f.L);c.clip();c.globalCompositeOperation='lighter';drawFish(c,f.sp,f.L,fw.w,wig,a*fl*1.4,false);c.restore();}}
     // pulled out of a weed bed, it trails a few strands for a while
     if(FF&&FF.salad>0&&fz<=.01){const k=Math.min(1,FF.salad/2),hx=fw.w*f.L*.42;c.strokeStyle=`rgba(90,130,60,${.85*k})`;c.lineWidth=1.2;c.lineCap='round';
-      for(let i=0;i<3;i++){const y0=-f.L*.04+i*f.L*.04,sw=Math.sin(G.t*6+i)*3;c.beginPath();c.moveTo(hx,y0);c.quadraticCurveTo(hx-fw.w*f.L*.3,y0+6+sw,hx-fw.w*f.L*(.55+i*.1),y0+10+sw*1.5);c.stroke();}}FISH_FLAT=false;c.restore();if(fz>.35)return;
+      for(let i=0;i<3;i++){const y0=-f.L*.04+i*f.L*.04,sw=Math.sin(G.t*6+i)*3;c.beginPath();c.moveTo(hx,y0);c.quadraticCurveTo(hx-fw.w*f.L*.3,y0+6+sw,hx-fw.w*f.L*(.55+i*.1),y0+10+sw*1.5);c.stroke();}}FISH_FLAT=false;c.restore();if(fz>.35)return;}
     if(gearOn('finder')&&S.log[f.sp.id]&&f.state!=='fight'&&G.mode==='play'&&(!f.school||schoolLead(f)===f)&&!(f.bed&&G.fish.some(o=>o!==f&&o.bed&&o.sp===f.sp&&Math.abs(o.bed.x-f.bed.x)<60&&o.bed.x<f.bed.x))){const cnt=f.bed?G.fish.filter(o=>o.bed&&o.sp===f.sp&&Math.abs(o.bed.x-f.bed.x)<130).length:f.school?f.school.m.filter(m=>!m.dead&&m.state!=='leave').length:1;c.font='600 8px "IBM Plex Mono",monospace';c.textAlign='center';const lt=`${f.sp.name}${cnt>1?' ×'+cnt:''} · ${fDist(depthM(f.y),imp()?0:1)}${f.bed?' · guarding nest':isActive(f.sp)?'':' · resting'}`,ly=f.y-f.L*SHAPES[f.sp.shape].h*.5-5,lw=c.measureText(lt).width+6,lx=clamp(f.x,cam+lw/2+2,cam+W-lw/2-2);if(!lbls.some(r=>Math.abs(r[0]-lx)<(r[2]+lw)/2&&Math.abs(r[1]-ly)<10)){lbls.push([lx,ly,lw]);c.fillStyle='rgba(225,234,210,.75)';c.fillText(lt,lx,ly);}}};
   const back=LOC().stumps?G.fish.filter(f=>f.state!=='fight'&&L.fish!==f&&(f.back??(f.back=Math.random()<.45))):[];
   for(const f of back)dF(f);
-  if(LOC().ocean){drawBaitClouds(c,dk);drawJellies(c,dk,vx0,vx1);drawBig(c,dk,vx0,vx1);} // bait schools, jellies and passing seals and whales behind the fish you can catch
+  if(LOC().ocean){drawBig(c,dk,vx0,vx1,true);drawBaitClouds(c,dk);drawJellies(c,dk,vx0,vx1);drawBig(c,dk,vx0,vx1);} // bait schools, jellies and passing seals and whales behind the fish you can catch
   if(cboulders.length)drawBoulders(c,dk,vx0,vx1);
   if(LOC().kau)drawKauLife(c,dk,vx0,vx1);
   drawMinnows(c,dk,vx0,vx1);drawFrogs(c,dk,vx0,vx1,true);
@@ -7523,7 +7541,7 @@ function bodySprite(D,Lp){
 
 // Everything but the tail is drawn once per size and cached; the tail is drawn live so it can sway.
 const CACHE=new Map(),LADDER=[8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024];R.built=0;R.scene=false;R.fine=false;R.frameReset=()=>{R.built=0;R.scene=true;};R.frameEnd=()=>{R.scene=false;};
-function plateFree(P){cvFree(P.cv);for(const T of [P.tails,P.tailsC])for(const t of T||[])if(t)cvFree(t.cv);}
+function plateFree(P){cvFree(P.cv);if(P.full){cvFree(P.full.cv);if(typeof BEND!=='undefined')BEND.drop(P.full);P.full=null;}for(const T of [P.tails,P.tailsC])for(const t of T||[])if(t)cvFree(t.cv);}
 // The outline is asked for at every pixel of the skin, so read it from tables: about half the time to draw a fish.
 const TABLED=new WeakSet();
 function tabled(D){if(TABLED.has(D))return;TABLED.add(D);
@@ -7583,6 +7601,7 @@ R.warm=(id,px)=>{const D=R.S[id];if(!D||R.noCache)return false;const need=Math.m
   if(id==='eel'){const Lp=R.flatSize(Math.min(1200,Math.max(16,px))),P=CACHE.get(id+':'+Lp);if(P&&P.flat)return false;return!!R.flat(id,Lp);}
   const Lp=LADDER.find(v=>v>=need)||LADDER[LADDER.length-1],key=D.id+':'+Lp;if(!CACHE.has(key)){plate(D,Lp);return true;}
   const P=plate(D,Lp),T=P.tails||(P.tails=[]);for(let i=0;i<9;i++)if(!T[i]){T[i]=tailSprite(D,Lp,(i-4)/4*.02);cvTake(T[i].cv);return true;}
+  if(typeof BEND!=='undefined'&&BEND.kind(id)&&BEND.ok&&!P.full){BEND.warm();return!!R.full(id,Lp);}
   return false;};
 function tailSprite(D,Lp,sway){const F=D.fins(sway).tail,pad=.012+2/Lp,xs=F.o.map(p=>p[0]),ys=F.o.map(p=>p[1]);
   const X0=Math.min(...xs)-pad,Y0=Math.min(...ys)-pad,W=Math.ceil(Lp*(Math.max(...xs)+pad-X0)),H=Math.ceil(Lp*(Math.max(...ys)+pad-Y0)),ox=-X0*Lp,oy=-Y0*Lp;
@@ -19844,6 +19863,14 @@ R.S.eel.gillAt=()=>.374;
 R.flat=(id,Lp)=>{const D=R.S[id],P=plate(D,Lp);if(!P)return null;if(P.flat)return P.flat;const pad=.02,X=-.5-pad,Y=-.075,cv=document.createElement('canvas');cv.width=Math.ceil(Lp*(1+pad*2));cv.height=Math.ceil(Lp*.15);const c=cv.getContext('2d');
   c.setTransform(Lp,0,0,Lp,-X*Lp,-Y*Lp);drawFin(c,D.fins(0).tail,D.finStyle.tail);c.setTransform(1,0,0,1,0,0);c.drawImage(P.cv,-X*Lp-P.ox,-Y*Lp-P.oy);(P.tails||(P.tails=[])).push(P.flat={cv:cvTake(cv),ox:-X*Lp,oy:-Y*Lp,Lp});return P.flat;};
 R.flatSize=v=>LADDER.find(q=>q>=v)||LADDER[LADDER.length-1];
+// The whole fish in one picture with its tail straight: what a bending fish (BEND) is painted with. The body picture is
+// laid in at a whole number of pixels from where it was made, so it stays as sharp as it was.
+R.full=(id,Lp)=>{const D=R.S[id];if(!D||R.noCache)return null;const busy=R.scene&&R.built>10;if(busy&&!CACHE.has(D.id+':'+Lp))return null;const P=plate(D,Lp);if(!P)return null;if(P.full)return P.full;if(busy)return null;
+  const t0=performance.now(),F=D.fins(0).tail,pad=.012+2/Lp,xs=F.o.map(p=>p[0]),ys=F.o.map(p=>p[1]);
+  const ox=P.ox+Math.max(0,Math.ceil(-(Math.min(...xs)-pad)*Lp-P.ox)),oy=P.oy+Math.max(0,Math.ceil(-(Math.min(...ys)-pad)*Lp-P.oy));
+  const cv=document.createElement('canvas');cv.width=Math.ceil(Math.max(P.cv.width+ox-P.ox,ox+(Math.max(...xs)+pad)*Lp));cv.height=Math.ceil(Math.max(P.cv.height+oy-P.oy,oy+(Math.max(...ys)+pad)*Lp));
+  const c=cv.getContext('2d');c.setTransform(Lp,0,0,Lp,ox,oy);drawFin(c,F,D.finStyle.tail);c.setTransform(1,0,0,1,0,0);c.drawImage(P.cv,Math.round(ox-P.ox),Math.round(oy-P.oy));
+  P.full={cv:cvTake(cv),ox,oy,Lp,tex:null,gen:-1};R.built+=performance.now()-t0;return P.full;};
 
 // ---------- Boyoma Falls (Congo River) ----------
 // Tigerfish teeth: long, sharp, interlocking cones that show outside the closed mouth.
@@ -21561,6 +21588,192 @@ function drawAfro(c,sp,L,wig,sil,silCol){const A=AF[sp.id],sc=v=>v*L,T=A.top.map
     if(e.ring){c.strokeStyle='#ffd23a';c.lineWidth=Math.max(.5,er*.25);c.beginPath();c.arc(ex,ey,er*.82,0,TAU);c.stroke();}
     c.fillStyle='#070908';c.beginPath();c.arc(ex+er*.06,ey,er*(e.ring?.55:.6),0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.arc(ex+er*.28,ey-er*.3,Math.max(.3,er*.24),0,TAU);c.fill();}
   pect(true);pelvic();}
+// ---------- Bending fish ----------
+// A fish swimming along is two flat pictures (body and tail). One that is turning, bolting, after the lure or on the line
+// is drawn instead with its whole painting wrapped round a rounded body that bends along a spine. Seen from the side a
+// fish bends toward and away from you, so the spine carries a yaw at every point (0 faces right, pi faces left, in
+// between it points at you or away) and a pitch. The body behind the head follows where the head pointed a moment
+// before, and the tail beat rides on top as a sideways wave that grows toward the tail.
+// Bent fish are drawn by the phone's graphics chip into one small hidden canvas, a cell each, once a frame, and copied
+// from there like any other picture. Frames with no bent fish do none of this. If the phone can't do it (no WebGL, or
+// the context is lost) every fish goes back to the flat pictures.
+const BEND=(()=>{
+  const N=30,ROW=8,RING=(ROW+1)*2+4,NV=(N+1)*RING,K=1.2,HALF=.75,PERSP=.28,BELLY=-1;
+  // The fish that bend, by how they are built.
+  //  piv    the point, as a share of the length back from the snout, that the body swings about
+  //  fat    how thick the body is for its depth, at the shoulders and near the tail (a sunfish is a plate on edge, a
+  //         perch is nearly round, a catfish's head is wider than it is deep)
+  //  turn   how long a turn takes next to a bass
+  //  stiff  how far behind the head the tail follows, next to a bass (a bass folds nearly double in a turn, a deep
+  //         stiff sunfish swings round more in one piece, an armoured gar hardly gives)
+  //  shk    how far it swings its head when it shakes on the line
+  //  air    out of the water: how hard it curls, and how many times a second it snaps from one side to the other
+  //         (a bass throws slow heavy curls, a trout wriggles fast, a mackerel goes up stiff as an arrow)
+  //  tw     tuna and jacks hold the body rigid and drive with the tail alone: the beat starts this far back
+  //  dig    the share of its moves between runs that are nosing down and digging; the rest are head shakes
+  // Each fish also gets its own measurements (where its tail fin begins, how far whiskers reach) off its drawing.
+  const BUILD={
+    bass:  {piv:.32,fat:[.62,.4],turn:1,stiff:1,shk:1,air:[2.35,1.75]},
+    pan:   {piv:.37,fat:[.36,.24],turn:.85,stiff:.4,shk:.6,air:[1.5,2.4]},
+    bream: {piv:.35,fat:[.48,.32],turn:.92,stiff:.65,shk:.8,air:[1.7,2.2]},
+    perch: {piv:.32,fat:[.56,.38],turn:1,stiff:.9,shk:.85,air:[1.9,2]},
+    carp:  {piv:.34,fat:[.62,.42],turn:1.05,stiff:.8,shk:.75,air:[1.6,1.8],dig:.5},
+    trout: {piv:.33,fat:[.6,.42],turn:.95,stiff:1.1,shk:.9,air:[1.8,2.6]},
+    tarpon:{piv:.33,fat:[.5,.36],turn:1.1,stiff:1,shk:1,air:[2.5,1.5]},
+    ribbon:{piv:.3,fat:[.4,.3],turn:1,stiff:1.3,shk:.9,air:[2.4,1.8]},
+    pike:  {piv:.3,fat:[.7,.5],turn:1.1,stiff:1.15,shk:.9,air:[2,1.5]},
+    gar:   {piv:.3,fat:[.75,.55],turn:1.15,stiff:.8,shk:.7,air:[1.5,1.4]},
+    cat:   {piv:.3,fat:[1.12,.4],turn:1.15,stiff:1.2,shk:.8,air:[1.5,1.5],dig:.55},
+    tuna:  {piv:.3,fat:[.75,.5],turn:1.1,stiff:.55,shk:.55,air:[.7,3.2],tw:.5},
+    jack:  {piv:.34,fat:[.42,.3],turn:.95,stiff:.5,shk:.6,air:[.8,3],tw:.45}},KIND={};
+  for(const [b,ids] of [['bass','bass smallmouth spotted whitebass peacock'],
+    ['pan','bluegill pumpkinseed rockbass warmouth redear crappie flier piranha pacu oscar sheepshead redbreast distichodus blackbass pinfish'],
+    ['bream','aholehole menpachi taape shad kumu roi sprat nembwe nileperch drum butterflyfish'],
+    ['perch','perch walleye seatrout redfish cod moi'],['carp','carp'],
+    ['trout','trout brook brown cutthroat golden laketrout dolly mackinaw chinook sockeye coho pink kenaiking grayling whitefish fallfish chub sucker undercut mullet oio herring tigerfish goliath'],
+    ['tarpon','tarpon'],['ribbon','arowana'],['pike','pickerel pike tigermuskie africanpike bowfin arapaima dogfish'],['gar','spottedgar alligatorgar'],
+    ['cat','catfish flathead redtail bluecat hardhead brownbull blackbull vundu'],['tuna','bluefin mackerel atlmackerel'],['jack','ulua kaugiant omilu pompano']])
+    for(const id of ids.split(' '))KIND[id]=Object.assign({id,dig:.3,tw:0,wrist:null,xh:.5,span:1,y0:0,y1:0},BUILD[b]);
+  // read off the drawing, once: wrist is where the body ends and the tail fin begins; xh is the front of the picture
+  // (the snout, or the tips of a catfish's whiskers ahead of it); y0 and y1 are how far fins and whiskers reach up and down
+  function geom(kd){if(kd.wrist!=null)return kd;const D=REAL.S[kd.id],F=D.fins(0);kd.wrist=Math.max(...F.tail.o.map(p=>p[0]))+.024;kd.xh=Math.max(.5,D.reach||.5);kd.span=kd.xh+.5;
+    let y0=D.reachY?D.reachY[0]:0,y1=D.reachY?D.reachY[1]:0;for(const k of['tail',...D.backFins,...(D.frontFins.pre||[]),...(D.frontFins.post||[])])for(const p of F[k].o){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}kd.y0=y0-.012;kd.y1=y1+.012;return kd;}
+  const SIZES=[[512,256],[1024,512],[1024,1024]];
+  let gc=null,gl=null,dead=false,lost=false,gen=0,U=null,dynBuf=null,nIdx=0,cls=0,smallT=0,fid=0,off=false;
+  const opt={force:false};
+  const dyn=new Float32Array(NV*4),MESH=new Map(),stat={n:0,ms:0,px:0};
+  const ss=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);},env=u=>.012-.05*u+.145*u*u;
+  const VS='attribute vec4 p;attribute vec2 t;uniform vec4 m;varying vec3 v;void main(){v=vec3(m.x+t.x*m.y,m.z+t.y*m.w,p.w);gl_Position=vec4(p.xyz,1.);}';
+  // drawn twice: the solid parts first, filling in depth so the near side hides the far side, then the soft edges
+  const FS='precision mediump float;varying vec3 v;uniform sampler2D s;uniform float cut;uniform vec4 tint;void main(){vec4 c=texture2D(s,v.xy);if(cut>0.?c.a<.6:(c.a>=.6||c.a<.06))discard;vec3 k=mix(c.rgb,vec3(.045,.13,.15)*c.a,v.z);gl_FragColor=vec4(mix(k,tint.rgb*c.a,tint.a),c.a);}';
+  function setup(){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error('bend shader');return o;},p=gl.createProgram();
+    gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,'t');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('bend link');gl.useProgram(p);
+    const I=[],quad=(a,b,c,d)=>I.push(a,b,c,b,d,c);for(let i=0;i<N;i++){const a=i*RING,b=a+RING;for(let k=0;k<2;k++)for(let j=0;j<ROW;j++){const o=k*(ROW+1)+j;quad(a+o,a+o+1,b+o,b+o+1);}const o=(ROW+1)*2;quad(a+o,a+o+1,b+o,b+o+1);quad(a+o+2,a+o+3,b+o+2,b+o+3);}
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);nIdx=I.length;dynBuf=gl.createBuffer();
+    gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.clearColor(0,0,0,0);
+    gen++;U={m:gl.getUniformLocation(p,'m'),cut:gl.getUniformLocation(p,'cut'),tint:gl.getUniformLocation(p,'tint')};}
+  function init(){if(dead)return false;if(gl)return!!U;
+    try{gc=document.createElement('canvas');gc.width=SIZES[0][0];gc.height=SIZES[0][1];const o={alpha:true,premultipliedAlpha:true,antialias:true,depth:true,preserveDrawingBuffer:true,powerPreference:'low-power'};
+      gl=gc.getContext('webgl2',o)||gc.getContext('webgl',o);if(!gl){dead=true;return false;}
+      gc.addEventListener('webglcontextlost',e=>{e.preventDefault();U=null;lost=true;});gc.addEventListener('webglcontextrestored',()=>{try{setup();lost=false;}catch(e){dead=true;}});
+      setup();return true;}catch(e){dead=true;U=null;return false;}}
+  // One ring of points for each of N+1 places along the spine: both flanks as half-ovals between the back and the belly,
+  // then two flat strips above and below that carry the fins. Kept as [u, y, out, centre] with the picture's own [x, y].
+  function mesh(id){let m=MESH.get(id);if(m&&m.gen===gen)return m;const D=REAL.S[id],kd=geom(KIND[id]);
+    const edge=(E,x)=>{for(let i=1;i<E.length;i++)if(E[i][0]<=x){const a=E[i-1],b=E[i];return lerp(a[1],b[1],clamp((a[0]-x)/((a[0]-b[0])||1),0,1));}return E[E.length-1][1];};
+    const wr=kd.wrist,pt=edge(D.TOP,wr),pb=edge(D.BOT,wr),y0=kd.y0,y1=kd.y1;
+    const S=m?m.S:new Float32Array(NV*4),T=new Float32Array(NV*2);let n=0;
+    for(let i=0;i<=N;i++){const u=i/N,x=kd.xh-u*kd.span;let t,b,w=1;if(x>wr){t=edge(D.TOP,x);b=edge(D.BOT,x);}else{const k=ss((wr-x)/.1);t=lerp(pt,(pt+pb)/2-.004,k);b=lerp(pb,(pt+pb)/2+.004,k);w=1-k;}
+      const hw=Math.max(.0005,(b-t)/2*lerp(kd.fat[0],kd.fat[1],ss((.15-x)/.4))*w*(x>.5?ss((kd.xh-x)/(kd.xh-.5)):1)),c0=(t+b)/2,put=(v,z,tv)=>{S[n*4]=u;S[n*4+1]=v;S[n*4+2]=z;S[n*4+3]=c0;T[n*2]=x;T[n*2+1]=tv;n++;};
+      for(const sd of[1,-1])for(let j=0;j<=ROW;j++){const a=j/ROW*Math.PI,v=lerp(t,b,(1-Math.cos(a))/2);put(v,sd*hw*Math.sin(a),lerp(c0,v,.965));}
+      put(y0,0,y0);put(t,0,t);put(b,0,b);put(y1,0,y1);}
+    const tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,T,gl.STATIC_DRAW);m={S,tb,gen};MESH.set(id,m);return m;}
+  // Where each place along the spine is, as [x, y, toward you, yaw, pitch] in fish lengths from the pivot.
+  function pose(B,kd){const sg=kd.span/N,P=B.P||(B.P=new Float32Array((N+1)*5)),k=TAU*.95,h=B.h,cr=Math.cos(B.roll),sr=Math.sin(B.roll);let X=0,Y=0,Z=0,py=0,pp=0,j=h.length-3;
+    for(let i=0;i<=N;i++){const u=i/N,T=B.t-B.lag*K*Math.max(0,u-.08);while(j>0&&h[j]>T)j-=3;   // lags grow toward the tail, so the search only moves back
+      let hy=h[j+1],hp=h[j+2];if(j+3<h.length&&T>h[j]){const q=clamp((T-h[j])/((h[j+3]-h[j])||1),0,1);hy=lerp(hy,h[j+4],q);hp=lerp(hp,h[j+5],q);}
+      const a=B.ph-k*u,sl=B.A*K*((-.05+.29*u)*Math.sin(a)-env(u)*k*Math.cos(a))*(kd.tw?ss((u-kd.tw)/.3):1),cu=B.curl*K*(.46-u)*(u>.75?1+(u-.75)*1.2:1),yaw=hy+Math.atan(sl)+cu*cr,pit=hp-cu*sr;
+      if(i){const ym=(yaw+py)/2,pm=(pit+pp)/2,cp=Math.cos(pm);X-=Math.cos(ym)*cp*sg;Y+=Math.sin(pm)*sg;Z-=Math.sin(ym)*cp*sg;}
+      const o=i*5;P[o]=X;P[o+1]=Y;P[o+2]=Z;P[o+3]=yaw;P[o+4]=pit;py=yaw;pp=pit;}
+    const ip=(kd.xh-.5+kd.piv)/kd.span*N,i0=Math.min(N-1,Math.floor(ip)),fr=ip-i0,ox=lerp(P[i0*5],P[i0*5+5],fr),oy=lerp(P[i0*5+1],P[i0*5+6],fr),oz=lerp(P[i0*5+2],P[i0*5+7],fr);
+    for(let i=0;i<=N;i++){P[i*5]-=ox;P[i*5+1]-=oy;P[i*5+2]-=oz;}return P;}
+  function fill(B,m,fx,fy){const P=B.P,S=m.S,cr=Math.cos(B.roll),sr=Math.sin(B.roll);let n=0;
+    for(let i=0;i<=N;i++){const o=i*5,X0=P[o],Y0=P[o+1],Z0=P[o+2],cy=Math.cos(P[o+3]),sy=Math.sin(P[o+3]),cp=Math.cos(P[o+4]),sp=Math.sin(P[o+4]),shade=clamp(Math.abs(sy)*.42-.1,0,.34);
+      for(let r=0;r<RING;r++,n++){const c0=S[n*4+3],dv=S[n*4+1]-c0,w=S[n*4+2],a=w*cr-dv*sr,b=c0+w*sr+dv*cr,Z=Z0+a*cy+b*sp*sy,g=1+Z*PERSP;
+        dyn[n*4]=(X0-a*sy+b*sp*cy)*g*fx;dyn[n*4+1]=-(Y0+b*cp)*g*fy;dyn[n*4+2]=-Z*.8;dyn[n*4+3]=shade;}}}
+  // ---- what the fish is doing, once a tick ----
+  function step(f,dt){let kd=KIND[f.sp.id];if(!kd)return;const cam=G.cam||0;
+    if(off||dead||lost||f.dead||REAL.noCache||f.x<cam-90||f.x>cam+W+90){f.bd=null;return;}
+    geom(kd);let B=f.bd;if(!B)B=f.bd={want:f.face,base:f.face>0?0:Math.PI,turn:null,ph:Math.random()*TAU,A:.3,kick:Math.random()*.8,glide:0,curl:0,roll:0,pit:-(f.pitch||0),h:[],t:0,act:false,quiet:9,lag:.31,wig:0,mx:0,my:0,pvx:0,pvy:0,P:null,cell:null,air:null,tall:false};
+    const F=f.state==='fight'&&G.fight&&G.fight.f===f?G.fight:null,Lu=G.lure,st=f.state,rel=Math.hypot(f.vx,f.vy)/(f.sp.speed||60);
+    const zk=clamp(Math.pow(45/(f.len||45),.35),.9,1.4);let At=.1,hz=1,lag=.31,T=.5,shake=0,pitT=-(f.pitch||0),away=0,curlT=0,rollT=0,up=7,down=3.2,hot=false;
+    if(F){hot=true;lag=.23;T=.34;up=down=9;const ph=F.phase,run=ph==='run'||ph==='bolt';
+      if(ph==='air'){lag=.2;T=.22;pitT=-(F.airAng||0);const qq=clamp(F.airT/F.airDur,0,1),key=F.airX0+F.airDur;let J=B.air;if(!J||J.k!==key)J=B.air={k:key,s:Math.random()<.5?1:-1,r:Math.random()<.35?-.6:.8};
+        // out of the water nothing pushes back: the whole body throws itself into a curl, head and tail to the same side,
+        // holds a moment, then snaps through to the other side; it rolls partly onto its side so the arch shows
+        At=qq<.12||qq>.95?1:.18;hz=2.6;const w=Math.sin((qq*F.airDur*1.3-.05)*TAU*kd.air[1]);
+        curlT=Math.sign(w)*Math.pow(Math.abs(w),.65)*J.s*kd.air[0]*ss(qq/.16)*(1-ss((qq-.86)/.16));rollT=J.r*Math.sin(Math.PI*Math.min(1,qq*1.02))*(Math.cos(B.base)<0?-1:1);}
+      else{pitT=-(F.dir||0)*.12*f.face-(F.yawK||0)*.5;
+        At=run?1.35:ph==='surge'?1.4:ph==='tell'?.35:ph==='weed'?.25:F.stamina<.25?.32:.55;hz=run?4.2:ph==='surge'?5:ph==='weed'?1:F.stamina<.25?1.3:2;
+        // between runs a hooked fish never just hangs there: it leans on the line with a steady beat, weaving a little, and
+        // every second or so either swings its head in a couple of slow heavy shakes or noses down and digs. From the side
+        // a swing of the head is mostly toward you and away, so it has to be a big one, and the fish rolls with it, which
+        // turns the bend of its body up and down where it can be seen. All of it fades as it tires.
+        if(ph==='rest'||ph==='sulk'){const sk=ph==='sulk'?.7:1,sv=clamp((F.stamina-.15)/.7,0,1)*sk;At=.4+.55*sv;hz=1.4+1.4*sv;let R=B.rest;if(!R||R.k!==F)R=B.rest={k:F,w:rand(.15,.5),t:0,T:0,dig:false,s:1,fq:2};
+          if(R.T>0){R.t+=dt;const q=R.t/R.T;if(q>=1){R.T=0;R.w=rand(.45,1)*(1.6-.9*sv);}
+            else if(R.dig){pitT-=.34*Math.sin(Math.PI*q)*(.4+.6*sv);At=Math.max(At,1.05);hz+=.8;}
+            else{const e=Math.sin(Math.PI*q)*(.35+.65*sv);shake=R.s*kd.shk*e*Math.sin(TAU*R.fq*R.t);rollT=R.s*.45*e*Math.sin(TAU*R.fq*R.t-.9)*(Math.cos(B.base)<0?-1:1);}}
+          else if((R.w-=dt)<=0){R.t=0;R.dig=Math.random()<(ph==='sulk'?Math.max(.6,kd.dig):kd.dig);R.s=Math.random()<.5?1:-1;R.fq=2*zk;R.T=R.dig?rand(.6,.95):(Math.random()<.5?1.5:2)/R.fq;}
+          shake+=.3*(.3+.7*sv)*Math.sin(F.t*TAU*.4+R.s);}
+        if(F.shakeT>0)shake=.62*Math.sin(F.t*TAU*4.2)*Math.min(1,F.shakeT*9,(.55-F.shakeT)*9+.25);
+        else if(F.thrash>0){At=Math.max(At,1.2);hz=Math.max(hz,3.4);shake=.3*Math.sin(F.t*TAU*4.2)*Math.min(1,F.thrash*6);}
+        const rq=(F.sideK||0)+(F.flashT>0?Math.sin(Math.PI*(1-F.flashT/.45))*.3:0);if(rq>.01)rollT=Math.acos(1-Math.min(.75,rq))*BELLY;
+        if(F.roll&&f.sp.shape!=='eel')rollT=F.roll;
+        if(F.yawK>.005)away=Math.acos(1-Math.min(.6,F.yawK));}}
+    else if(st==='flee'){hot=true;At=1.4;hz=4.8;lag=.2;T=.17;up=14;}
+    else if(st==='bite'||st==='approach'&&f.strike){hot=true;At=1.1;hz=3.6;T=.3;}
+    else{if(Lu.fish===f||st==='follow'||st==='approach'||st==='nibble'){hot=true;T=.4;}else if(st==='hunt'||st==='guard'&&f.chase||rel>.75){hot=true;T=.3;}
+      // a few beats of the tail, then a glide; a fish holding still only sculls
+      if(rel<.06){B.kick=.5;B.glide=0;At=.1;hz=.7;}
+      else if(B.kick>0){B.kick-=dt;At=clamp(.45+1.1*rel,.5,1.25);hz=1.6+3*rel;if(B.kick<=0)B.glide=rand(.5,1.4)*clamp(1.15-rel*1.9,0,1);}
+      else{B.glide-=dt;if(B.glide<=0)B.kick=rand(.6,1.3);}}
+    // told to face the other way: the head comes round first, toward you or away, and the body follows
+    if(f.face!==B.want){B.want=f.face;const b=B.base,tg=f.face>0?0:Math.PI,s=B.turn?-(Math.sign(B.turn.to-B.turn.from)||1):Math.random()<.5?1:-1;
+      let to=tg+Math.round((b-tg)/TAU)*TAU;if(s>0&&to<b-1e-6)to+=TAU;if(s<0&&to>b+1e-6)to-=TAU;B.turn=Math.abs(to-b)<1e-6?null:{t:0,T:T*kd.turn*clamp(Math.abs(to-b)/Math.PI,.3,1),from:b,to};}
+    if(B.turn&&!F&&st!=='flee'){At=.35;hz=1.5;up=down=6;B.kick=.55;B.glide=0;}
+    hz*=zk;lag*=kd.stiff;B.lag=lag;B.tall=!!F;
+        if(B.turn||shake||away||Math.abs(curlT)>.01||Math.abs(rollT)>.01)hot=true;
+    if(hot){B.quiet=0;if(!B.h.length){B.h.push(B.t-2,B.base,B.pit,B.t,B.base,B.pit);B.act=true;}}
+    const n=Math.max(1,Math.ceil(dt*90)),hs=dt/n;
+    for(let i=0;i<n;i++){B.t+=hs;if(B.turn){const q=B.turn;q.t+=hs;B.base=lerp(q.from,q.to,ss(q.t/q.T));if(q.t>=q.T){B.base=q.to;B.turn=null;}}
+      B.ph+=hs*TAU*hz;B.A+=(At-B.A)*Math.min(1,hs*(At>B.A?up:down));B.pit+=(pitT-B.pit)*Math.min(1,hs*10);
+      B.curl+=(curlT-B.curl)*Math.min(1,hs*26);if(rollT-B.roll>Math.PI)B.roll+=TAU;else if(B.roll-rollT>Math.PI)B.roll-=TAU;B.roll+=(rollT-B.roll)*Math.min(1,hs*14);
+      if(B.act)B.h.push(B.t,B.base-away*Math.cos(B.base)+shake,B.pit);}
+    if(B.h.length>720)B.h.splice(0,B.h.length-540);
+    if(B.ph>1e4)B.ph-=TAU*1500;
+    B.wig=Math.asin(clamp(Math.sin(B.ph)*Math.min(1,B.A),-1,1));
+    if(B.act&&!hot){B.quiet+=dt;if(B.quiet>lag*K*.92+.05&&Math.abs(B.curl)<.02&&Math.abs(B.roll)<.02){B.act=false;B.h.length=0;B.cell=null;B.curl=B.roll=0;B.base=f.face>0?0:Math.PI;}}
+    if(B.act){f.fv=f.face;f.fvW=Math.cos(B.base);const P=pose(B,kd),[hu,hv]=hookAt(f),d=.5-kd.piv,cp=Math.cos(B.pit);
+      B.pvx=Math.cos(B.base)*cp*d;B.pvy=-Math.sin(B.pit)*d;
+      const i=Math.round(clamp((kd.xh-hu)/kd.span,0,1)*N)*5,g=1+P[i+2]*PERSP;B.mx=B.pvx+(P[i]+hv*Math.sin(P[i+4])*Math.cos(P[i+3]))*g;B.my=B.pvy+(P[i+1]+hv*Math.cos(P[i+4]))*g;}}
+  // ---- drawing: every bent fish in view into its own cell, once, before the scene's fish are drawn ----
+  function pack(J,w,h){let x=0,y=0,rh=0,n=0;for(const j of J){if(x+j.w>w){x=0;y+=rh;rh=0;}if(j.w>w||y+j.h>h){j.x=-1;continue;}j.x=x;j.y=y;x+=j.w;rh=Math.max(rh,j.h);n++;}return n;}
+  function frame(fA,murk,vx0,vx1){fid++;stat.n=0;stat.ms=0;if(off||dead)return;let J=null;const k=DPR*SC;
+    for(const f of G.fish){const B=f.bd;if(!B||!B.act||!B.P||f.x<vx0-60||f.x>vx1+60)continue;const fz=f.state==='fight'?0:(f.fz!=null?f.fz:1-f.alpha);if(fz>.97)continue;
+      const L=f.L*(fz>.01?1-.5*fz:1),hk=B.tall?1.5:1.1;(J||(J=[])).push({f,B,L,fz,hk,w:Math.ceil(2*HALF*L*k)+2,h:Math.ceil(hk*L*k)+2,x:-1,y:0});}
+    if(!J)return;const t0=performance.now();if(!init())return;
+    J.sort((a,b)=>b.h-a.h);let need=0;while(need<SIZES.length-1&&pack(J,SIZES[need][0],SIZES[need][1])<J.length)need++;
+    // the hidden canvas is only as big as this frame's fish need; it grows at once and shrinks after a few seconds
+    if(need>cls){cls=need;smallT=0;}else if(need<cls){if(++smallT>120){cls=need;smallT=0;}}else smallT=0;
+    if(gc.width!==SIZES[cls][0]||gc.height!==SIZES[cls][1]){gc.width=SIZES[cls][0];gc.height=SIZES[cls][1];}
+    pack(J,gc.width,gc.height);const mk=(String(murk).match(/[\d.]+/g)||[0,0,0]).map(Number);
+    gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,gc.width,gc.height);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);
+    for(const j of J){if(j.x<0)continue;const {f,B}=j,full=REAL.full(f.sp.id,REAL.flatSize(Math.max(8,j.L*k)));if(!full)continue;const m=mesh(f.sp.id);
+      if(full.tex&&full.gen===gen)gl.bindTexture(gl.TEXTURE_2D,full.tex);
+      else{full.tex=gl.createTexture();full.gen=gen;gl.bindTexture(gl.TEXTURE_2D,full.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,full.cv);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+      const vw=j.w-2,vh=j.h-2,gy=gc.height-j.y-j.h;fill(B,m,2*j.L*k/vw,2*j.L*k/vh);
+      gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.bufferData(gl.ARRAY_BUFFER,dyn,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.tb);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);
+      gl.viewport(j.x+1,gy+1,vw,vh);gl.scissor(j.x,gy,j.w,j.h);gl.uniform4f(U.m,full.ox/full.cv.width,full.Lp/full.cv.width,full.oy/full.cv.height,full.Lp/full.cv.height);
+      // fading into the murk: the fish and its dark shape used to be two pictures, one over the other; here it is one, tinted
+      const a=fA(f),an=a*(j.fz>.01?1-j.fz:1),as=j.fz>.01?a*.8*j.fz*(1-j.fz*j.fz):0,al=1-(1-an)*(1-as);gl.uniform4f(U.tint,mk[0]/255,mk[1]/255,mk[2]/255,al>0?clamp(1-an*(1-as)/al,0,1):0);
+      gl.uniform1f(U.cut,1);gl.depthMask(true);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);gl.uniform1f(U.cut,0);gl.depthMask(false);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);
+      B.cell={x:j.x+1,y:j.y+1,w:vw,h:vh,L:j.L,al,fid};stat.n++;}
+    stat.px=gc.width*gc.height;stat.ms=performance.now()-t0;}
+  const cell=f=>{const B=f.bd;return B&&B.cell&&B.cell.fid===fid&&U?B.cell:null;};
+  // the copy into the scene, where the flat pictures would have gone
+  function blit(c,f,q,FF,dk,depth){const B=f.bd,k=DPR*SC,ww=q.w/k,wh=q.h/k,x=f.x+B.pvx*q.L-ww/2,y=f.y+B.pvy*q.L-wh/2,t0=performance.now();
+    c.save();c.globalAlpha=q.al;c.drawImage(gc,q.x,q.y,q.w,q.h,x,y,ww,wh);
+    if(FF){// its pale side catches the light as it rolls
+      const fl=((FF.flashT>0?Math.sin(Math.PI*(1-FF.flashT/.45))*.5:0)+(FF.sideK||0)*.3)*(1-dk*.7)*(1-depth*.6);
+      if(fl>.02){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,q.al*fl*.6);c.drawImage(gc,q.x,q.y,q.w,q.h,x,y,ww,wh);c.globalCompositeOperation='source-over';}
+      // pulled out of a weed bed, it trails a few strands for a while
+      if(FF.salad>0){const s=Math.min(1,FF.salad/2),w=Math.cos(B.base),hx=f.x+B.mx*f.L*.86,hy=f.y+B.my*f.L;c.globalAlpha=1;c.strokeStyle=`rgba(90,130,60,${.85*s})`;c.lineWidth=1.2;c.lineCap='round';
+        for(let i=0;i<3;i++){const y0=hy-f.L*.04+i*f.L*.04,sw=Math.sin(G.t*6+i)*3;c.beginPath();c.moveTo(hx,y0);c.quadraticCurveTo(hx-w*f.L*.3,y0+6+sw,hx-w*f.L*(.55+i*.1),y0+10+sw*1.5);c.stroke();}}}
+    c.restore();stat.ms+=performance.now()-t0;}
+  return{step,frame,cell,blit,stat,kind:id=>!!KIND[id],warm:()=>{init();},drop:full=>{try{if(gl&&full.tex&&full.gen===gen)gl.deleteTexture(full.tex);}catch(e){}full.tex=null;},
+    get off(){return off;},set off(v){off=!!v;if(off)for(const f of G.fish)f.bd=null;},get ok(){return!dead&&!off&&!lost;}};
+})();
 // How wide the fish is drawn: it eases from one side to the other instead of flipping, narrowing through the turn as
 // if seen head-on, with a small arc; a hooked fish can also angle away (a diving run) or shake its head at the top.
 const WEED_DIVERS=new Set(['bass','pike','pickerel','bowfin','peacock','tigermuskie']);
@@ -21748,21 +21961,48 @@ function drawEel(c,sp,L,wig,alpha,sil,col,belly){
 function updateCritters(dt){const Lc=LOC();if(G.mode!=='play'&&G.mode!=='menu')return;updateCray(dt);updateMinnows(dt);updateSculpins(dt);updateFrogs(dt);
   if(Lc.cypress){const A=G.gator;if(A){A.t+=dt;if(A.t<A.life){A.x+=A.dir*A.v*dt;if(A.x<DOCKX+110)A.dir=1;if(A.x>WX-40)A.dir=-1;A.sub=Math.max(0,A.sub-dt*.4);A.fc=(A.fc??A.dir)+clamp(A.dir-(A.fc??A.dir),-dt*.9,dt*.9);}else{A.sub+=dt*.35;if(A.sub>=1.2){G.gator=null;G.gatorT=rand(40,110);}}}
     else{G.gatorT=(G.gatorT??rand(8,25))-dt;if(G.gatorT<=0){const x=rand(DOCKX+160,WX-80);G.gator={x,dir:Math.random()<.5?-1:1,v:rand(3,6),t:0,life:rand(30,70),sub:1};}}}else G.gator=null;
-  if(Lc.salt){const D=G.dolph;if(D){D.t+=dt;D.x+=D.dir*(18+7*Math.sin(D.t*TAU/3.6-1.2))*dt;if(D.t>D.n*3.6+1.8)G.dolph=null;}else{G.dolphT=(G.dolphT??rand(10,30))-dt;if(G.dolphT<=0){G.dolphT=rand(45,100);const dir=Math.random()<.5?-1:1;G.dolph={x:dir>0?rand(TW*.5,TW):rand(TW*1.1,WX-80),dir,t:0,n:2+Math.floor(Math.random()*3),pod:Math.random()<.6?2:1};}}
+  if(Lc.salt){if(G.dolph){pierDolphins(dt);}else{G.dolphT=(G.dolphT??rand(10,30))-dt;if(G.dolphT<=0){G.dolphT=rand(45,100);
+      // one, or a pair with the second a length or two behind and a little deeper; each turns back at its own spot
+      const L=clamp(pxPerFt()*8.5,44,84),n=Math.random()<.6?2:1,xt=rand(DOCKX+190,Math.max(DOCKX+200,Math.min(470,WX-200)));
+      G.dolph={pod:Array.from({length:n},(_,k)=>({x:WX+L*.7+k*L*rand(1.3,1.9),dir:-1,xt:xt+k*rand(20,60),L:L*(k?.92:1),dy:k?rand(12,24):0,ph:Math.random()*TAU,up:rand(.4,1.6)+k*rand(1.2,2),v:60,st:'in',q:0}))};}}
     const Z=sea();if(!G.jelly)G.jelly=Array.from({length:3},(_,i)=>({x:rand(DOCKX+80,WX-40),y:rand(.25,.6),ph:Math.random()*6,v:rand(1.5,3.5)*(Math.random()<.5?-1:1)}));
     for(const j of G.jelly){j.x+=j.v*dt*.4;if(j.x<DOCKX+60||j.x>WX-30)j.v*=-1;}}else{G.dolph=null;G.jelly=null;}}
+// Each one cruises a little under half a length down, comes up to breathe in an arc every few seconds, and where it has come far enough in
+// it dips, turns round in about a second and a half (slowing to nothing as it comes end-on) and heads back out to sea.
+function pierDolphins(dt){const D=G.dolph;let left=0;
+  for(const m of D.pod){const L=m.L;if(m.y==null){m.y=SURF+L*.42+m.dy;m.rot=0;m.ar=0;m.e=.6;m.beat=m.ph;m.yaw=0;m.t=0;}
+    m.t+=dt;m.up-=dt;if(m.bl!=null)m.bl+=dt;const y0=m.y;let dip=0,sp=1;
+    // the second turns when the first does, so the pair stays a pair
+    if(m.st==='in'&&!m.a&&(m.x<=m.xt||m!==D.pod[0]&&D.pod[0].st!=='in')){m.st='turn';m.q=0;}
+    if(m.st==='turn'){m.q+=dt/1.5;const q=Math.min(1,m.q);m.yaw=Math.PI*q*q*(3-2*q);sp=Math.max(.06,Math.abs(Math.cos(m.yaw)));dip=L*.2*Math.sin(Math.PI*q);if(q>=1){m.st='out';m.dir=1;m.yaw=0;m.up=Math.min(m.up,rand(.5,1.2));}}
+    const fwd=m.dir*Math.cos(m.yaw),v=m.v*sp;m.x+=Math.sign(fwd||1)*v*dt;
+    const cruise=SURF+L*.42+m.dy+dip+Math.sin(m.t*1.1+m.ph)*5,nearTurn=m.st==='in'&&m.x-m.xt<m.v*2.4,lureBy=G.lure.state==='water'&&Math.abs(G.lure.x-m.x)<40;
+    if(!m.a&&m.up<=0&&m.st!=='turn'&&!nearTurn&&!lureBy&&m.x<WX+L*.2){const pk=SURF+L*.055,dep=Math.max(8,m.y-pk);m.a={t:0,h:Math.max(1.7,dep/22),y0:m.y,pk,blew:false};}
+    if(m.a){const a=m.a;a.t+=dt;const u=a.t/a.h,q=.5-.5*Math.cos(Math.PI*clamp(u,0,2));m.y=lerp(u<1?a.y0:cruise,a.pk,q);
+      if(!a.blew&&u>.86){a.blew=true;m.bl=0;m.bd=m.dir;m.bx=m.x+m.dir*L*.3;if(m.x>G.cam-40&&m.x<G.cam+W+40)ripple(m.x+m.dir*L*.3,.45);}
+      if(u>=2){m.a=null;m.up=rand(3.2,5.5);}}
+    else{const g=clamp((cruise-m.y)*1.2,-60,60);m.cy=(m.cy||0)+(g-(m.cy||0))*Math.min(1,dt*3);m.y+=m.cy*dt;}
+    const vy=dt>0?(m.y-y0)/dt:0,tr=m.st==='turn'?.2*Math.sin(Math.PI*Math.min(1,m.q)):clamp(Math.atan2(vy,Math.max(30,v))*.95,-.6,.6),r0=m.rot;m.rot+=(tr-m.rot)*Math.min(1,dt*7);
+    if(dt>0){const kc=(m.rot-r0)/dt*L/Math.max(30,v);m.ar+=(clamp(.17*kc,-.2,.5)-m.ar)*Math.min(1,dt*6);}
+    const eT=m.st==='turn'?.15:vy<-8?1:m.a?.2:.5+.3*Math.sin(m.t*.8+m.ph);m.e+=(eT-m.e)*Math.min(1,dt*3);m.beat+=dt*lerp(4.2,8.5,m.e);
+    if(!(m.st==='out'&&m.x>WX+L*.8))left++;}
+  if(!left)G.dolph=null;}
 function drawCritters(c,dk,vx0,vx1){const Lc=LOC();
   const A=G.gator;if(A&&A.x>vx0-70&&A.x<vx1+70){const sub=clamp(A.sub,0,1.2),t=G.t,k=.92,f=A.fc??A.dir,y=SURF+2.2+Math.sin(t*.8)*.3+sub*sub*26,al=clamp((1.15-sub)*2.2,0,1),X=q=>rgbStr(mix(q,'#0a0c08',dk*.8)),U=q=>rgbStr(mix(tintHex(q,'#4a5634',.2),'#0a0c08',dk*.8));
     const one=(T,a)=>{c.save();c.globalAlpha=al*a;c.translate(A.x,y);c.rotate(sub*.12*(f<0?1:-1)*-1);c.scale((f<0?-k:k)*Math.max(.3,Math.abs(f)),k);gatorDraw(c,{swim:1,ph:t*1.7,shine:dk>.5},T,false);c.restore();};
     // what is under the surface takes the colour of the water; the eyes, snout and back stay clear of it
     c.save();c.beginPath();c.rect(A.x-80,SURF+.3,160,70);c.clip();one(U,.93);c.restore();c.save();c.beginPath();c.rect(A.x-80,SURF-20,160,20.3);c.clip();one(X,1);c.restore();
     if(sub<.35){c.strokeStyle=`rgba(230,240,220,${(1-sub/.35)*.42*(1-dk*.6)})`;c.lineWidth=.6;c.beginPath();for(let q=0;q<4;q++){const u=(t*.35+q/4)%1,x0=A.x+(f<0?-1:1)*(46-u*70);c.moveTo(x0,SURF+.5+u);c.lineTo(x0-(f<0?-1:1)*(5+u*7),SURF+.7+u*1.3);}c.stroke();}}
-  const D=G.dolph;if(D){const L=clamp(pxPerFt()*8.5,44,84),life=D.n*3.6+1.8;for(let p=0;p<D.pod;p++){const tt=D.t-p*.7,w=tt*TAU/3.6,x=D.x-D.dir*p*L*.72,up=.5-.5*Math.cos(w);if(tt<0||x<vx0-L||x>vx1+L)continue;
-      const lift=smooth(.35,1,up),y=lerp(SURF+L*.5,SURF+L*.055,lift),rot=-Math.sin(w)*.34*D.dir*(.3+.7*lift),al=clamp(Math.min(tt/.9,(life-D.t)/.9),0,1);if(al<=0)continue;
-      c.save();c.globalAlpha=al;c.translate(x,Math.min(y,bottomAt(x)-L*.14));c.rotate(rot);c.scale(D.dir,1);drawMam(c,'bottle',L*(p?.92:1),dk,tt*4.6,.05,{arch:lift*.05});c.restore();
+  const D=G.dolph;if(D)for(const m of D.pod){if(m.y==null)continue;const L=m.L,x=m.x;if(x<vx0-L||x>vx1+L)continue;const y=Math.min(m.y,bottomAt(clamp(x,0,WX))-L*.14),face=m.dir*Math.cos(m.yaw||0),af=Math.abs(face);
+      // turning round it comes end-on for a moment: a rounder shape behind the narrowing side view, banked into the turn
+      if(af<.6){const k=1-af/.6,T=h=>rgbStr(mix(h,'#0a1418',dk*.7));c.save();c.translate(x,y);c.rotate(m.rot*.5+.3*Math.sin((m.yaw||0))*m.dir);c.globalAlpha=Math.min(1,k*1.6);
+        c.fillStyle=T('#4b555d');c.beginPath();c.moveTo(-L*.02,-L*.085);c.lineTo(L*.008,-L*.19);c.lineTo(L*.03,-L*.08);c.closePath();c.fill();
+        for(const g of[-1,1]){c.beginPath();c.moveTo(g*L*.06,L*.03);c.lineTo(g*L*.16,L*.1);c.lineTo(g*L*.075,L*.065);c.closePath();c.fill();}
+        const gr=c.createLinearGradient(0,-L*.1,0,L*.1);gr.addColorStop(0,T('#434c54'));gr.addColorStop(.5,T('#77818a'));gr.addColorStop(1,T('#c3c9cc'));c.fillStyle=gr;c.beginPath();c.ellipse(0,0,L*lerp(.05,.088,k),L*.098,0,0,TAU);c.fill();c.restore();}
+      c.save();c.translate(x,y);c.scale(Math.sign(face||1)*Math.max(.1,af),1);c.rotate(m.rot);if(af<.6)c.globalAlpha=clamp(af/.35,0,1);drawMam(c,'bottle',L,dk,m.beat,.05,{arch:m.ar,wave:true,e:m.e});c.restore();
       // a ring where the back breaks the surface, and the breath
-      const br=smooth(.8,.96,up);if(br>.05){c.strokeStyle=`rgba(255,255,255,${.6*br*(1-dk*.6)})`;c.lineWidth=.9;c.lineCap='round';c.beginPath();for(const [u,l] of[[.36,.12],[-.2,.16]]){const x0=x+D.dir*L*u;c.moveTo(x0,SURF+.5);c.lineTo(x0+Math.sign(u)*D.dir*L*l,SURF+.8);}c.stroke();}
-      const q=((w/TAU)%1-.5)*3.6;if(q>-.12&&q<.9){const u=(q+.12)/1.02;for(let i=0;i<5;i++){c.fillStyle=`rgba(240,248,250,${.34*(1-u)*(1-dk*.6)})`;c.beginPath();c.arc(x+D.dir*L*.3-D.dir*u*9+(i-2)*u*1.3,SURF-3-u*(7+i*3.4),1+u*(1.6+i*.5),0,TAU);c.fill();}}}}
+      const br=smooth(.8,.96,1-clamp((m.y-(SURF+L*.055))/(L*.45),0,1));if(br>.05){c.strokeStyle=`rgba(255,255,255,${.6*br*(1-dk*.6)})`;c.lineWidth=.9;c.lineCap='round';c.beginPath();for(const [u,l] of[[.36,.12],[-.2,.16]]){const x0=x+m.dir*L*u;c.moveTo(x0,SURF+.5);c.lineTo(x0+Math.sign(u)*m.dir*L*l,SURF+.8);}c.stroke();}
+      if(m.bl!=null&&m.bl<1.02){const u=m.bl/1.02,bx=m.bx;for(let i=0;i<5;i++){c.fillStyle=`rgba(240,248,250,${.34*(1-u)*(1-dk*.6)})`;c.beginPath();c.arc(bx-m.bd*u*9+(i-2)*u*1.3,SURF-3-u*(7+i*3.4),1+u*(1.6+i*.5),0,TAU);c.fill();}}}
   if(G.jelly){const Z=sea();if(Z.temp>.55){const a=clamp((Z.temp-.55)/.2,0,1)*(.5-dk*.25);for(const j of G.jelly){if(j.x<vx0-20||j.x>vx1+20)continue;const y=lerp(SURF+20,bottomAt(j.x)-20,j.y)+Math.sin(G.t*.5+j.ph)*6,pu=1+.12*Math.sin(G.t*2.2+j.ph);
       c.save();c.translate(j.x,y);c.rotate(Math.sin(G.t*.3+j.ph)*.12);c.scale(.75,.75);jellyDraw(c,pu,G.t+j.ph,false,Math.min(1,a*1.9),dk);c.restore();}}}
   if(Lc.cypress){const Z=sea(),dkk=darkness();if(Z.temp>.6&&dkk>.35){const a=clamp((Z.temp-.6)/.2,0,1)*Math.min(1,(dkk-.35)/.3);for(let i=0;i<26;i++){const x=vx0+((i*97.3+Math.sin(G.t*.3+i)*20)%(vx1-vx0)),y=SURF-6-((i*37)%40)-Math.sin(G.t*.5+i*1.7)*5,on=Math.sin(G.t*(1.3+i%4*.3)+i*2.1);
@@ -21904,6 +22144,7 @@ function update(dt){bankTurkeyTick(dt);bearTick(dt);fallsTick(dt);lipBearTick(dt
   fishSocial(dt);for(const f of G.fish)updateFish(f,dt);penNet(dt);
   G.fish=G.fish.filter(f=>!f.dead);
   if(G.fight)updateFight(dt);
+  for(const f of G.fish)BEND.step(f,dt);{const F=G.fight;if(F&&G.lure.state==='hooked'&&F.f.bd&&F.f.bd.act)hookInFight(F.f,F);}
   G.hudT-=dt;if(G.hudT<=0){updateHUD();G.hudT=.2;}
   updateHint();
 }
@@ -21915,7 +22156,7 @@ function updateCamY(dt){let ty=0;if(G.mode==='play'){const L=G.lure,yy=G.fight?G
 function camMin(){return LOC().ocean?-Math.round(Math.min(90,W*.22)):0;}
 function updateCam(dt){updateCamY(dt);if(G.pan!=null){if(!canPan())G.pan=null;else{if(!panS){G.panHold=(G.panHold??3)-dt;if(G.panHold<=0){G.pan=null;G.slowBack=true;}}if(G.pan!=null){G.cam=G.pan;return;}}}const L=G.lure;let t=0;if(G.mode==='play'){const fx=G.fight?G.fight.f.x:(L.state==='water'||L.state==='flying')?L.x:0;// At sea the water has no far edge, so the view follows a hooked fish however far it runs.
     t=clamp(fx-W*.62,camMin(),G.sea&&G.fight?1e6:WX-W);}else t=camMin();const rate=G.slowBack&&!G.fight&&L.state==='ready'?1.1:3;G.cam=(G.cam||0)+(t-(G.cam||0))*Math.min(1,dt*rate);if(Math.abs(t-G.cam)<2||L.state!=='ready')G.slowBack=false;}
-function demoUpdate(dt){try{updateCray(dt);updateMinnows(dt);updateSculpins(dt);updateFrogs(dt);}catch(e){}fishSocial(dt);for(const f of G.fish)updateFish(f,dt);G.fish=G.fish.filter(f=>!f.dead);G.spawnT-=dt;if(G.spawnT<=0){spawnTick(false);G.spawnT=8;}}
+function demoUpdate(dt){try{updateCray(dt);updateMinnows(dt);updateSculpins(dt);updateFrogs(dt);}catch(e){}fishSocial(dt);for(const f of G.fish){updateFish(f,dt);BEND.step(f,dt);}G.fish=G.fish.filter(f=>!f.dead);G.spawnT-=dt;if(G.spawnT<=0){spawnTick(false);G.spawnT=8;}}
 let last=performance.now();
 // Frame pacing. Full speed (every screen refresh) whenever something needs it: casting, a fish coming to the bait or
 // fighting, reeling, a thrown net, and for a moment after a touch on the fishing scene (touches on menus don't count). Otherwise the scene is redrawn less often, which
@@ -27138,6 +27379,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.62", "Fish that bend", ["Fish bend when they turn, bolt, strike and fight, each kind in its own way","Hooked fish shake their heads and dig between runs","Jumps differ by fish: slow curls from a bass, a fast wriggle from a trout","Dolphins swim and breathe like dolphins, and no longer fade in at the pier","The minke whale passes further off","Shorter messages when a black bass breaks you off"]],
   ["v1.61", "Old Mossback", ["Shopkeepers talk about the legend in their water, starting with Old Mossback at the pond","The game tells you when a new place opens, and counts the legends you land","Tournaments open at level 10 from January 4, and everyone in one casts and sets hooks the same","North Lake needs 250 respect instead of 1,000","The bluefin counts as a legend and earns respect","Fixed a bright strip across greyed-out buttons on iPhone"]],
   ["v1.60", "Tournament clock", ["Tournaments run on US Eastern time for everyone, starting with Deep Lake Trout","Changing your phone's clock no longer changes the fish, weather or time of day in a tournament"]],
   ["v1.59", "Faster start", ["Opens right away from the copy on your phone, with or without a signal", "New versions load on the loading screen", "Fonts are built into the game"]],
