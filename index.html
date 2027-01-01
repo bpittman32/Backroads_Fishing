@@ -809,7 +809,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.64a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.65a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -1555,7 +1555,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.64a';
+const VERSION='v1.65a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -28685,7 +28685,7 @@ const CLERK_LEGEND={creek:'There’s a big brown under that far bank. Only comes
   pier:'Tarpon roll past at dusk. Hooking one’s the easy part.',
   congo:['Le mbenga attend dans l’eau calme, derrière les rapides. Attention aux dents!','The mbenga waits in the calm water behind the rapids. Mind the teeth!'],
   kau:'Get one old ulua off da point, dark nights. Guys wait years fo’ one like dat.',
-  uur:'There\u2019s an old female lies at the head of the pool, where the run drops in, thirty years old if she\u2019s a day. The herders call her the river\u2019s daughter. First light or last.',
+  uur:'There\u2019s an old taimen in the deepest part of the pool. The herders call her the river\u2019s daughter. First light or last.',
   pei:'The captain will find you a bluefin. Holding on is your job.'};
 // The story, one line a visit, each said once, when you walk in. S.story keeps what's been said. A line only counts
 // once it has been up long enough to read, so tapping straight to a shelf doesn't lose it.
@@ -28714,7 +28714,9 @@ function andListL(a){a=[...new Set(a)].slice(0,3);const w=CLERK_AND[CLERK_LANG[S
 // A line from this shop's phrase book as [what they say, the English under it or null]. An entry gives a line, a
 // {t, en} pair (Cajun French with its English), or a list to pick from. Portuguese and French always carry the
 // English; a key the book doesn't have is said in plain English.
-function clerkT(key,...a){const lang=CLERK_LANG[S.loc]||'en',P=CLERK_P[lang]||CLERK_P.en,E=CLERK_P.en,norm=v=>v&&typeof v==='object'&&!Array.isArray(v)?[v.t,v.en||null]:[v,null];
+// hellos of their own for a shopkeeper who speaks English but isn't from here ("Sain baina uu" is hello in Mongolian)
+const CLERK_OWN={uur:{morn:'Sain baina uu! Tea\u2019s hot.',aft:'Sain baina uu. Come in, sit.',eve:'Evening. The taimen will be hunting soon.',late:'Still up? So are the burbot.'}};
+function clerkT(key,...a){const own=CLERK_OWN[S.loc]&&CLERK_OWN[S.loc][key];if(own)return[own,null];const lang=CLERK_LANG[S.loc]||'en',P=CLERK_P[lang]||CLERK_P.en,E=CLERK_P.en,norm=v=>v&&typeof v==='object'&&!Array.isArray(v)?[v.t,v.en||null]:[v,null];
   const side=w=>a.map(x=>x&&typeof x==='object'&&'e' in x?x[w]:x),f=typeof P[key]==='function'?P[key]:E[key],loc=f!==E[key];let v=f(...side(loc?'l':'e')),i=-1;if(Array.isArray(v)){i=Math.floor(Math.random()*v.length);v=v[i];}
   const r=norm(v);if((lang==='pt'||lang==='fr')&&loc&&!r[1]){let ev=E[key](...side('e'));if(Array.isArray(ev))ev=ev[Math.max(0,Math.min(i,ev.length-1))];r[1]=ev;}return r;}
 // a table entry (a rod or piece of gear) the same way
@@ -28781,7 +28783,7 @@ function drawShopFloor(){const box=$('#shopRoom'),cv=$('#shopCv'),hits=$('#shopH
     Object.assign(bt.style,{left:a*s+'px',top:b*s+'px',width:(c-a)*s+'px',height:(d-b)*s+'px'});bt.onclick=()=>{SFX.ui();shopView=k;$('#shop').scrollTop=0;renderShop();};hits.append(bt);}
   {const cx=sP(150,SFLOOR,.27)[0],bt=document.createElement('button');bt.className='shop-hit';bt.setAttribute('aria-label','Talk to the shopkeeper');Object.assign(bt.style,{left:(cx-16)*s+'px',top:350*s+'px',width:40*s+'px',height:108*s+'px'});
    bt.onclick=()=>{SHOPA.nod=.6;clerkSay(clerkLine('tap'));};hits.append(bt);}
-  $('#shopMk').textContent='Tap a shelf to look closer.'+(shopMk()>1?` Everything here is shipped in, so prices are ${Math.round((shopMk()-1)*100)}% higher.`:'');}
+  $('#shopMk').textContent='Tap a shelf to look closer.';}
 function renderStation(){SHOPA.stT=performance.now();const st=STATIONS[shopView],box=$('#stItems');box.parentNode.querySelectorAll(':scope > .legend-board').forEach(e=>e.remove());box.parentNode.querySelectorAll(':scope > .outfit-top').forEach(e=>e.remove());box.className='st-items';$('#stNote').textContent=st.note+(shopMk()>1&&shopView!=='photos'&&shopView!=='calendar'?` Prices include shipping (+${Math.round((shopMk()-1)*100)}%).`:'');$('#shopStation').className='shop-station st-'+shopView;box.innerHTML='';
   if(shopView==='photos'){renderPhotoWall(box);return;}if(shopView==='calendar'){renderTourCal(box);return;}
   if(shopView==='outfit'){const top=document.createElement('div');top.className='panel outfit-top';top.innerHTML='<span>Change what your angler wears from your wardrobe.</span>';const wb=document.createElement('button');wb.className='btn small';wb.type='button';wb.textContent='Wardrobe';wb.onclick=()=>{SFX.ui();openMaker(null);};top.append(wb);box.parentNode.insertBefore(top,box);}
@@ -30017,6 +30019,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.65", "Camp talk", ["The Uur shopkeeper has her own lines, and says plainly where the old taimen lies","Less text under the shops"]],
   ["v1.64", "The Uur River", ["New place at level 30 with 250 respect: the Uur River in Mongolia, home of the taimen","Seven new fish, and a new legend: the River\u2019s Daughter","Flies and lures only. The camp lends you a 9-weight, and its store sells a Mouse Fly","North Lake Banks has closed. Its leaderboards stay up until March 1, and a bluefin you landed still counts as a legend","Sound should come back after a notification or after leaving the game"]],
   ["v1.63", "Quieter fishing", ["The angler says what happened: lost fish, stolen bait, snags","Far fewer notifications while you fish","No marker over a hooked fish and no directions under the bars: read the fish","Explanations show the first time only","The tension bar flashes when the line is twisting","Bending fish are ready before you arrive"]],
   ["v1.62", "Fish that bend", ["Fish bend when they turn, bolt, strike and fight, each kind in its own way","Hooked fish shake their heads and dig between runs","Jumps differ by fish: slow curls from a bass, a fast wriggle from a trout","Dolphins swim and breathe like dolphins, and no longer fade in at the pier","The minke whale passes further off","Shorter messages when a black bass breaks you off"]],
