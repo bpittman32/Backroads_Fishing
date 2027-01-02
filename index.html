@@ -237,7 +237,9 @@ html.short .signhang{left:30%;width:min(36vw,260px)}
 .menu-btns .btn.big{grid-column:1/-1}
 .menu-btns #mBoard,.menu-btns #mTour{grid-column:1/-1;justify-self:stretch;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .menu-links .linkish{white-space:nowrap}
-.menu-links{grid-column:1/-1;display:flex;justify-content:center;gap:24px}
+.menu-links{grid-column:1/-1;display:flex;justify-content:center;gap:0 24px;flex-wrap:wrap}
+.menu-links:has(#mCredits:not([hidden])){gap:0;justify-content:space-evenly}
+.menu-links:has(#mCredits:not([hidden])) .linkish{padding:6px 5px;font-size:clamp(13px,4vw,16px)}
 .menu-btns .btn:not(.big):nth-last-child(2):nth-child(even){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
 .linkish{grid-column:1/-1;justify-self:center;padding:6px 12px;font-weight:700;color:var(--lichen);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .menu-stats{display:flex;justify-content:center;gap:6px 14px;font-size:13px;color:var(--lichen-dim);flex-wrap:wrap}
@@ -292,9 +294,9 @@ html.short .signhang{left:30%;width:min(36vw,260px)}
 .shop-room{display:flex;flex-direction:column;align-items:center}
 .shop-floor{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .shop-floor canvas{display:block}
-.shop-say{position:absolute;padding:6px 9px 7px;background:#f8f1de;color:#2a2016;border-radius:11px;font:600 12.5px/1.28 system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;transition:opacity .25s;opacity:1}
+.shop-say{position:absolute;padding:6px 9px 7px;background:#f8f1de;color:#2a2016;border-radius:11px;font:600 12.5px/1.28 system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;transition:opacity .25s;opacity:1}
 .shop-say::after{content:'';position:absolute;left:-6px;top:11px;border:6px solid transparent;border-left:0;border-right-color:#f8f1de}
-.shop-say.out{opacity:0}
+.shop-say.out{opacity:0;pointer-events:none}
 #credits{position:fixed;inset:0;z-index:70;background:#000;opacity:0;transition:opacity 1.4s ease;overflow:hidden;color:#efe6cf}
 #credits.on{opacity:1}
 .cr-roll{position:absolute;left:0;right:0;top:0;padding:0 28px;text-align:center;transform:translateY(var(--cr-from,100vh))}
@@ -809,7 +811,7 @@ kbd{font-family:var(--f-mono);font-size:12px;background:rgba(0,0,0,.35);border:1
 // Updates arrive on the loading screen. The page itself comes from the copy saved on the phone, so it opens at once; while
 // it loads, this asks the site for its version. If a newer one is out it's fetched, checked, saved and started, before the
 // menu ever shows. No answer, no signal or anything odd: the saved copy carries on and it's tried again next start.
-(()=>{const HERE='v1.66a',B=window.BOOT={hold:null,shown:false};
+(()=>{const HERE='v1.67a',B=window.BOOT={hold:null,shown:false};
   if(HERE[0]!=='v'||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller||!navigator.onLine)return;
   const get=(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);return fetch(u,{cache:'no-store',signal:a.signal}).then(r=>r.ok?r.text():Promise.reject()).finally(()=>clearTimeout(t));},num=v=>+v.replace(/[^\d.]/g,'').split('.').reduce((a,x)=>a*1e4+ +x,0);
   get('version.txt?'+Date.now(),6000).then(t=>{t=t.trim();if(!/^v\d+\.\d+[a-z]?$/.test(t)||num(t)<=num(HERE))return;
@@ -1555,7 +1557,7 @@ window.PLANTS={P,sprite,drawBent,lilyPad,victoria,fouling,riverweedOnRock};
 (()=>{
 'use strict';
 // Version: bump the number on every published update. a = alpha (still adding features), b = beta (features done, polishing), no letter = finished release.
-const VERSION='v1.66a';
+const VERSION='v1.67a';
 /* Snag & Brag (formerly Backroads Fishing, originally Mossback Pond) — map of this script
    DATA            species, lures, baits, rigs, gear, rod setups, trophies
    SAVE            localStorage key 'mossback-pond-v1' (kept from the old name so saves carry over)
@@ -26695,7 +26697,7 @@ function renderBoard(){
 }
 function render_(id){if(id==='shop')renderShop();if(id==='log')renderLog();if(id==='settings')renderSettings();if(id==='menu')renderMenu();if(id==='lurePick')renderLurePick();if(id==='map')renderMap();if(id==='quests')renderQuests();if(id==='board')renderBoard();if(id==='notes')renderNotes();if(id==='lureInfo')renderLureInfo();if(id==='install')renderInstall();if(id==='statsView')renderStatsView();if(id==='tour')renderTour();if(id==='guide')renderGuide();if(id==='guideEntry')renderGuideEntry();if(id==='maker')renderMaker();}
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',back));
-$('#shopBack').onclick=()=>{if(shopView!=='room'){SFX.ui();shopView='room';renderShop();const b=SHOPA.bought;SHOPA.bought=false;if(b)SHOPA.nod=1;if(b||Math.random()<.5)setTimeout(()=>{if(shopRoomOn()&&!SHOPA.say)clerkSay(clerkLine('back',b));},500);}else back();};
+$('#shopBack').onclick=()=>{if(shopView!=='room'){SFX.ui();shopView='room';renderShop();const b=SHOPA.bought;SHOPA.bought=false;if(b)SHOPA.nod=1;if(b)setTimeout(()=>{if(shopRoomOn()&&!SHOPA.say)clerkBack(b);},500);}else back();};
 $('#scX').onclick=$('#scScrim').onclick=()=>{SFX.ui();closeShopCard();};
 addEventListener('resize',()=>{if(!$('#shop').hidden&&shopView==='room')drawShopFloor();});
 document.addEventListener('visibilitychange',()=>{if(shopRoomOn())shopLoopStart();});
@@ -26822,7 +26824,7 @@ function tutShow(){const st=TUT[G.tut],hole=$('#tutHole'),card=$('#tutCard');$('
   else{hole.className='tut-hole none';Object.assign(hole.style,{left:'50%',top:'40%'});card.style.top='34%';card.style.bottom='';}}
 $('#tutNext').onclick=()=>{SFX.ui();if(G.tut>=TUT.length-1)tutEnd();else{G.tut++;tutShow();}};
 $('#tutSkip').onclick=()=>{SFX.ui();tutEnd();};
-function startGame(){if(S.loc==='pei'||!LOCS[S.loc]){S.loc='pond';resize();}lendRods();storyInit();thanksGift();xmasGift();progNotes();homeWordOnStart();creditsPrefetch();
+function startGame(){if(S.loc==='pei'||!LOCS[S.loc]){S.loc='pond';resize();}lendRods();storyInit();shopMet();thanksGift();xmasGift();progNotes();homeWordOnStart();creditsPrefetch();
   // Leaderboard: bests caught before it existed count too. (Old Nick saves came with a handed-out Fish Log: drop it.)
   // The Moth Fly became fly-rod only. Anglers without a fly rod get their coins back for any they had.
   // Respect started after many players had already been releasing fish; give them a head start from what they let go.
@@ -26853,7 +26855,7 @@ function pauseGame(){if(G.mode!=='play')return;$('#pQuit').textContent=G.tour?'L
 function resume(){if(G.pending&&G.mode==='play'){G.stack=[];showCatch();return;}G.paused=G.tut!=null;G.stack=[];show(null);updateHUD(true);refreshControls();flushLv();}
 $('#pauseBtn').onclick=pauseGame;
 $('#clockChip').onclick=()=>{if(G.mode!=='play'||G.fight)return;if(G.tour){toast('Tournament time','The clock and weather are real time. Leave from the pause menu.');return;}if(G.tut!=null)return;pauseGame();G.stack=[];open('map');G.stack=[];};
-$('#shopBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;shopView='room';closeShopCard();G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('shop');G.stack=[];clerkHush();CLERK_SAID.length=0;SHOPA.bought=false;SHOPA.dirty=true;SHOPA.visit=(SHOPA.visit||0)+1;SHOPA.glad=4.5;setTimeout(()=>{if(shopRoomOn()){clerkHello();SHOPA.idleT=10;}},650);};
+$('#shopBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;shopView='room';closeShopCard();G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('shop');G.stack=[];clerkStop();SHOPA.bought=false;SHOPA.dirty=true;SHOPA.visit=(SHOPA.visit||0)+1;SHOPA.glad=4.5;SHOPA.idleT=40;setTimeout(()=>{if(shopRoomOn())clerkHello();},650);};
 $('#questBtn').onclick=()=>{if(G.mode!=='play'||G.fight)return;G.paused=true;G.input.reel=false;G.charging=false;$('#bReel').classList.remove('down');G.stack=[];open('quests');G.stack=[];};
 $('#pResume').onclick=()=>{SFX.ui();resume();};
 
@@ -28528,6 +28530,13 @@ function roomFloor(x,R,F){const poly=(pts,f)=>{x.beginPath();x.moveTo(...pts[0])
   {const g=x.createLinearGradient(0,640,0,520);g.addColorStop(0,'rgba(255,225,180,.09)');g.addColorStop(1,'rgba(255,225,180,0)');x.fillStyle=g;poly([sP(120,SFLOOR,0),sP(250,SFLOOR,0),sP(230,SFLOOR,SBACK),sP(170,SFLOOR,SBACK)]);x.fill();}
   poly([sP(64,SFLOOR,.02),sP(228,SFLOOR,.02),sP(226,SFLOOR,.1),sP(66,SFLOOR,.1)],f==='earth'?'#4a3020':'#262220');x.restore();}
 // what the window looks out on, painted into its box (y0..y1 is the sky-to-ground height on screen)
+// notes a view that has weather in it, and cuts it out of the copy of the room that goes on top
+function shopWet(x,x0,y0,x1,y1){if(SHOPA.cut){x.save();x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();}else if(SHOPA.wet)SHOPA.wet.push([x0,y0,x1,y1]);}
+function shopFall(x){const T=SHOPA.t,sn=snowing();for(const[x0,y0,x1,y1]of SHOPA.wet){const W=x1-x0,H=y1-y0,big=W>120,n=big?Math.round(W*H/720):16;x.save();x.beginPath();x.rect(x0,y0,W,H);x.clip();
+    // far drops are short, faint and slow; near ones long and quick
+    for(let b=0;b<3;b++){const k=(big?1:.5)*(.6+b*.3),L=13*k,v=(big?430:300)*k;if(sn)x.fillStyle=`rgba(250,252,255,${.5+b*.15})`;else{x.strokeStyle=`rgba(232,240,246,${.32+b*.1})`;x.lineWidth=(big?.6:.45)+b*.15;}x.beginPath();
+      for(let i=b;i<n;i+=3){const c=(T*(sn?v*.11:v)*(.9+hs(i,951)*.2)/(H+L*2)+hs(i,952)),q=Math.floor(c),y=y0-L+(c-q)*(H+L*2),u=x0+hs(i+q*7,953)*(W+6);if(sn){const f=u+Math.sin(T*1.1+i)*4*k,z=1.5*k;x.moveTo(f+z,y);x.arc(f,y,z,0,TAU);}else{x.moveTo(u,y);x.lineTo(u-L*.14,y+L);}}sn?x.fill():x.stroke();}
+    x.restore();}}
 function roomView(x,R,x0,y0,x1,y1){const W=x1-x0,H=y1-y0,v=R.view,sky=(a,b)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(x0,y0,W,H);},
   hill=(y,c,amp,seed)=>{x.fillStyle=c;x.beginPath();x.moveTo(x0,y1);for(let i=0;i<=10;i++){const xx=x0+i*W/10;x.lineTo(xx,y+Math.sin(i*1.7+seed)*amp+hs(i+seed,11)*amp);}x.lineTo(x1,y1);x.closePath();x.fill();},
   water=(y,a,b)=>{const g=x.createLinearGradient(0,y,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(x0,y,W,y1-y);x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<6;i++)x.fillRect(x0+hs(i,13)*W,y+4+i*(y1-y)/7,3+hs(i,17)*5,.6);},
@@ -28567,7 +28576,7 @@ function roomView(x,R,x0,y0,x1,y1){const W=x1-x0,H=y1-y0,v=R.view,sky=(a,b)=>{co
    if(per==='night'){x.fillStyle='rgba(8,14,34,.8)';x.fillRect(x0,y0,W,H);if(wx==='clear'){x.fillStyle='rgba(255,255,240,.85)';for(let i=0;i<7;i++)x.fillRect(x0+hs(i,71)*W,y0+hs(i,73)*H*.4,1,1);}}
    else if(per==='dusk'){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(120,60,90,.45)');g.addColorStop(.5,'rgba(230,130,60,.35)');g.addColorStop(1,'rgba(40,30,40,.4)');x.fillStyle=g;x.fillRect(x0,y0,W,H);}
    else if(per==='dawn'){x.fillStyle='rgba(240,170,130,.28)';x.fillRect(x0,y0,W,H);}
-   if(wx==='rain'){x.fillStyle=per==='night'?'rgba(40,46,56,.35)':'rgba(110,118,128,.45)';x.fillRect(x0,y0,W,H);x.strokeStyle='rgba(220,230,240,.45)';x.lineWidth=.6;x.beginPath();for(let i=0;i<14;i++){const rx=x0+hs(i,79)*W,ry=y0+hs(i,83)*H;x.moveTo(rx,ry);x.lineTo(rx-1.5,ry+5);}x.stroke();}
+   if(wx==='rain'){x.fillStyle=per==='night'?'rgba(40,46,56,.35)':'rgba(110,118,128,.45)';x.fillRect(x0,y0,W,H);shopWet(x,x0,y0,x1,y1);}
    else if(wx==='fog'){x.fillStyle=per==='night'?'rgba(60,66,76,.5)':'rgba(225,228,226,.62)';x.fillRect(x0,y0,W,H);}
    x.restore();}}
 // One thing on the wall above the hats that says where you are (in the back-wall frame, about x 50-118, y 24-94).
@@ -28661,7 +28670,7 @@ function stallView(x){const h=i=>hs(i,7717),per=period(),wx=S.weather,HY=262;
   x.save();if(per==='night'){x.fillStyle='rgba(8,14,32,.8)';x.fillRect(0,-10,390,570);if(wx==='clear'){x.fillStyle='rgba(255,255,238,.85)';for(let i=0;i<34;i++)x.fillRect(h(i+1800)*390,70+h(i+1801)*170,1,1);}for(const[u,y]of[[14,384],[96,268],[290,267],[330,269]]){const g=x.createRadialGradient(u,y,0,u,y,y>300?40:9);g.addColorStop(0,'rgba(255,190,96,.75)');g.addColorStop(1,'rgba(255,170,70,0)');x.fillStyle=g;x.fillRect(u-40,y-40,80,80);}}
   else if(per==='dusk'){const g=x.createLinearGradient(0,60,0,540);g.addColorStop(0,'rgba(126,72,96,.42)');g.addColorStop(.45,'rgba(240,136,60,.42)');g.addColorStop(1,'rgba(60,30,30,.42)');x.fillStyle=g;x.fillRect(0,-10,390,570);}
   else if(per==='dawn'){x.fillStyle='rgba(244,186,150,.28)';x.fillRect(0,-10,390,570);}
-  if(wx==='rain'){x.fillStyle=per==='night'?'rgba(30,36,46,.35)':'rgba(112,122,128,.46)';x.fillRect(0,-10,390,570);x.strokeStyle='rgba(232,240,244,.42)';x.lineWidth=.8;x.beginPath();for(let i=0;i<190;i++){const u=h(i+1900)*400,y=40+h(i+1901)*480;x.moveTo(u,y);x.lineTo(u-2.4,y+13);}x.stroke();}
+  if(wx==='rain'){x.fillStyle=per==='night'?'rgba(30,36,46,.35)':'rgba(112,122,128,.46)';x.fillRect(0,-10,390,570);shopWet(x,0,-10,390,560);}
   else if(wx==='fog'){const g=x.createLinearGradient(0,150,0,470);g.addColorStop(0,per==='night'?'rgba(52,58,68,.4)':'rgba(228,230,224,.5)');g.addColorStop(.4,per==='night'?'rgba(52,58,68,.6)':'rgba(228,230,224,.82)');g.addColorStop(1,'rgba(200,200,190,.12)');x.fillStyle=g;x.fillRect(0,-10,390,570);}
   x.restore();}
 // Wagenia scaffolds: tripods of poles jammed in holes in the rock, joined by long rails, big cone baskets slung under them
@@ -28767,7 +28776,7 @@ function palmTint(x,y0,y1){const per=period(),wx=S.weather,h=i=>hs(i,7717);x.sav
   if(per==='night'){x.fillStyle='rgba(6,12,28,.8)';x.fillRect(0,y0,390,y1-y0);if(wx==='clear'){x.fillStyle='rgba(255,255,238,.85)';for(let i=0;i<30;i++)x.fillRect(h(i+1800)*390,40+h(i+1801)*130,1,1);}}
   else if(per==='dusk'){const g=x.createLinearGradient(0,40,0,420);g.addColorStop(0,'rgba(126,72,96,.42)');g.addColorStop(.5,'rgba(240,136,60,.4)');g.addColorStop(1,'rgba(60,30,30,.42)');x.fillStyle=g;x.fillRect(0,y0,390,y1-y0);}
   else if(per==='dawn'){x.fillStyle='rgba(244,186,150,.28)';x.fillRect(0,y0,390,y1-y0);}
-  if(wx==='rain'){x.fillStyle=per==='night'?'rgba(30,36,46,.35)':'rgba(106,120,120,.46)';x.fillRect(0,y0,390,y1-y0);x.strokeStyle='rgba(232,240,244,.42)';x.lineWidth=.8;x.beginPath();for(let i=0;i<170;i++){const u=h(i+1900)*400,y=30+h(i+1901)*390;x.moveTo(u,y);x.lineTo(u-1.4,y+15);}x.stroke();}
+  if(wx==='rain'){x.fillStyle=per==='night'?'rgba(30,36,46,.35)':'rgba(106,120,120,.46)';x.fillRect(0,y0,390,y1-y0);shopWet(x,0,y0,390,y1);}
   else if(wx==='fog'){const g=x.createLinearGradient(0,110,0,420);g.addColorStop(0,per==='night'?'rgba(52,58,68,.35)':'rgba(226,232,224,.45)');g.addColorStop(.5,per==='night'?'rgba(52,58,68,.62)':'rgba(226,232,224,.84)');g.addColorStop(1,'rgba(200,206,190,.25)');x.fillStyle=g;x.fillRect(0,y0,390,y1-y0);}
   x.restore();}
 // ---- out the back: the forest wall, its reflection in tea-dark water, giant lilies, the store's canoe tied up
@@ -29457,8 +29466,9 @@ function renderShop(){document.querySelectorAll('.shopCoins').forEach(e=>e.textC
 // The back of the room and the counter are painted once into their own canvases (again whenever the stock changes);
 // each frame copies them and paints only what moves in between.
 function paintShop(fresh){const cv=$('#shopCv'),x=cv.getContext('2d'),s=SHOPA.s,r=SHOPA.r||1,A=SHOPA,ot=G.t;G.t=1.3;
-  try{if(fresh||!A.back||A.back.width!==cv.width||A.back.height!==cv.height){for(const k of['back','front']){const c=A[k]||document.createElement('canvas');c.width=cv.width;c.height=cv.height;const cx=c.getContext('2d');cx.setTransform(s*r,0,0,s*r,0,0);drawShopRoom(cx,k);A[k]=c;}}
-    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(A.back,0,0);x.setTransform(s*r,0,0,s*r,0,0);drawShopRoom(x,'live1');
+  try{if(fresh||!A.back||A.back.width!==cv.width||A.back.height!==cv.height){const keep=(n,k)=>{const c=A[n]||document.createElement('canvas');c.width=cv.width;c.height=cv.height;const cx=c.getContext('2d');cx.setTransform(s*r,0,0,s*r,0,0);drawShopRoom(cx,k);A[n]=c;};A.wet=[];A.cut=0;keep('back','back');keep('front','front');
+      if(A.wet.length){A.cut=1;try{keep('over','back');}finally{A.cut=0;}}else A.over=null;}
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(A.back,0,0);if(A.over){x.setTransform(s*r,0,0,s*r,0,0);shopFall(x);x.setTransform(1,0,0,1,0,0);x.drawImage(A.over,0,0);}x.setTransform(s*r,0,0,s*r,0,0);drawShopRoom(x,'live1');
     x.setTransform(1,0,0,1,0,0);x.drawImage(A.front,0,0);x.setTransform(s*r,0,0,s*r,0,0);drawShopRoom(x,'live2');}finally{G.t=ot;}}
 function shopRoomOn(){return!$('#shop').hidden&&shopView==='room'&&document.visibilityState!=='hidden';}
 // About 30 frames a second while the room is on screen; stops when you leave it.
@@ -29469,195 +29479,151 @@ function shopTick(dt){const A=SHOPA;A.t+=dt;A.breath=Math.sin(A.t*TAU/4.2)*.7;
   // he looks at you while he talks; otherwise now and then at the window, the tank or the door
   if(A.say)A.lookTo=0;else{A.lookT-=dt;if(A.lookT<=0){A.lookTo=[0,0,-1,.85,-.6,.5][Math.floor(Math.random()*6)];A.lookT=2.5+Math.random()*3.5;}}
   A.look+=(A.lookTo-A.look)*Math.min(1,dt*5);A.flickT=(A.flickT??rand(14,26))-dt;if(A.flickT<=0){A.flick=.45;A.flickT=rand(20,40);}if(A.flick>0)A.flick-=dt;A.nod=Math.max(0,A.nod-dt*1.6);A.glad=Math.max(0,(A.glad||0)-dt);A.smile=(A.smile||0)+((A.glad>0?1:0)-(A.smile||0))*Math.min(1,dt*4);
-  if(A.say){A.sayT-=dt;A.talk=A.sayT>A.sayLen-A.words*.32?1:Math.max(0,A.talk-dt*4);if(A.sayT<=0){const nx=A.sayNext;clerkHush();if(nx)setTimeout(()=>{if(shopRoomOn())clerkSay(nx);},350);}}
-  else{A.talk=0;A.idleT-=dt;if(A.idleT<=0){A.idleT=35+Math.random()*30;clerkSay(clerkLine('idle'));}}}
+  clerkTick(dt);}
 
 // ---- the shopkeeper talks: when you walk in, when you tap him, now and then, and when you buy something ----
 // Everything he says comes from the game: the weather, the time of day, the season, a hatch, this week's
 // tournament, your last fish, and which fish here take what you just bought.
 // A species name as it reads in a sentence: lower case, except the words that are names (Atlantic, Dolly Varden...).
-const PROPER_W=new Set(['African','American','Arctic','Atlantic','Dolly','Varden','Florida','Kaʻū','Kenai','Nile','Papuan','Spanish','Mackinaw']);
+const PROPER_W=new Set(['Baikal','Eurasian','Siberian','African','American','Arctic','Atlantic','Dolly','Varden','Florida','Kaʻū','Kenai','Nile','Papuan','Spanish','Mackinaw']);
 function spName(sp){if(sp.legend&&/^The /.test(sp.name))return sp.name.slice(4);return sp.name.split(' ').map(w=>PROPER_W.has(w)?w:w.toLowerCase()).join(' ');}
-// the fish that live here and pass the test, by name; never the legends here (CLERK_LEGEND has the one line each gets, and never what it bites on)
-function clerkLocal(ids){return SPECIES.filter(sp=>!sp.legend&&(sp.locs||['pond']).includes(S.loc)&&ids(sp)).map(spName);}
-function andList(a){a=[...new Set(a)].slice(0,3);return a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
-// how he'd say "here" in each place
-const CLERK_HERE={pond:'in the pond',creek:'in the creek',lake:'out on Big Rock',river:'in the Ferry',amazon:'out here',bayou:'in the bayou',alpine:'up at Highline',kenai:'on the Kenai',pier:'off the pier',congo:'below the falls',kau:'along this coast',pei:'off the banks',uur:'in the Uur'};
-const CLERK_GEAR={shades:'Cuts the glare. You’ll see a lot more fish.',lantern:'Bugs and baitfish come to the light, and the fish come to them.',finder:'Now you’ll know what’s down there.',net:'Big ones come off at the boat. That fixes it.',dropnet:'Lower it down and walk ’em in. Saves your line.',leader:'Pike can’t bite through that.',castnet:'Throw it flat and let it sink before you pull.',cooler:'Keeps your cut bait fresh all day.',bucket:'Keeps your baitfish kicking.',whistle:'Old-timers swear by it.'};
-// ---- what the shopkeeper says, in the way they'd say it where they are. Carter's camp store on the Amazon speaks
-// Brazilian Portuguese; the Boyoma market stall speaks Kisangani French with Lingala greetings; both show the English
-// under it. The Kaʻū store talks Hawaiʻi Pidgin; the Tupelo bait shop drops in some Cajun French (English under those
-// lines). Everyone else speaks plain English. Each phrase book has the same keys; a key a book lacks falls back to English.
+// ---- What the shopkeepers say. Rules (clerk/LINE_RULES.md): true right now, true here, fits the moment, something they
+// could know, news told once, three lines or less in the bubble, sounds like them, right for the item.
+// They speak when you walk in, now and then while you look around, when you tap them, and when you buy something.
+// A line is 'what they say' or ['what they say','the English under it'].
 const CLERK_LANG={amazon:'pt',congo:'fr',kau:'pidgin',bayou:'cajun'};
-// fish names as a Brazilian or a Congolese angler says them
-// (with each name's gender, for its article: a piranha, o tucunaré)
-const SP_LOCAL={pt:{piranha:['piranha','f'],pacu:['pacu','m'],oscar:['acará-açu','m'],redtail:['pirarara','f'],arowana:['aruanã','m'],peacock:['tucunaré','m'],arapaima:['pirarucu','m']},
-  fr:{sprat:['sprat','m'],butterflyfish:['poisson-papillon','m'],redbreast:['tilapia','m'],distichodus:['distichodus','m'],vundu:['vundu','m'],nembwe:['nembwe','m'],africanpike:['brochet africain','m'],tigerfish:['poisson-tigre','m'],nileperch:['capitaine','m'],goliath:['poisson-tigre goliath','m']}};
-const CLERK_P={
-  en:{st1:()=>'That swirl out by the pads? Old Mossback. I’ve hooked him three times. Never held him.',
-    st2:()=>'Every water’s got one like him. Try Willow Creek. Work on your casting and save for the stamp.',
-    stCount:n=>`${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||n} of twelve, by my count. Old Mossback’s still out there.`,
-    stEnd:()=>'You let him go. Good. I’d have missed him.',
-    stResp:()=>'Heard you let a good one go. People remember that.',stTour:()=>'Tournament’s on the calendar. They lend you the rod, so everybody’s even.',
-    homeHere:()=>'Old Mossback’s showing again. Rolling in the lily pads after dusk, when it rains or the fog’s in.',homeAway:()=>'Heard Old Mossback’s been seen back home at the pond.',
-    xmas:()=>'Merry Christmas! Fish don’t take the day off, and neither do I.',
-    morn:()=>S.loc==='pei'?'Mornin’. Tea’s on.':'Mornin’. Coffee’s on.',aft:()=>'Afternoon. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, huh? Cats should be moving now.',late:()=>'Up late, huh? Some fish feed best after dark.',
-    saw:(w,sp)=>`Saw you with that ${w} ${sp}. Nice fish.`,
-    // a little fish gets ribbed instead (English-speaking shopkeepers only)
-    sawSmall:(w,sp)=>[`Saw that ${w} ${sp}. I’ve got bait bigger than that.`,`That ${w} ${sp}... was that a catch or a rescue?`,`Saw you with that ${w} ${sp}. Hope you didn’t strain anything.`,`Nice ${w} ${sp}. Careful, its mama’s still out there looking for it.`,`Heard you landed a ${w} ${sp}. Did it fight, or just ask for directions?`,`${w} ${sp}, huh? We’ll put it on the wall. Small wall.`,`Saw that ${w} ${sp}. You gonna mount it or frame it like a stamp?`,`That ${w} ${sp} put up a fight? Must’ve been a slow day for both of you.`],rain:()=>'Rain keeps the fish feeding. Good day to be out.',snow:()=>'Bit of snow coming down. Doesn’t bother the fish much.',fog:()=>'Fog like this brings the shy fish out.',
-    hatch:k=>`There’s a ${k} hatch on. Fish are rising out there.`,spring:w=>w?`Spring. The ${w} move shallow first.`:'Spring. Fish are moving up shallow.',summer:()=>'Summer. Fish go deep at midday. Fish the edges of the day.',fall:()=>'Fall. Fish are feeding hard before winter.',winter:()=>'Winter. Warm-water fish slow way down.',
-    tourHere:n=>`Tournament’s here this week: ${n}.`,tourThere:(n,at,sp)=>`${n} is on at ${at} this week${sp?', '+sp+' only':''}.`,mk:()=>'Everything comes in from a long way off. That’s why it costs more.',
-    fishHere:(l,h)=>`You’ll find ${l} ${h}.`,photos:()=>'Put your best one up on the wall. Everybody does.',
-    pick:(w,h,b)=>`Good pick. The ${w} ${h} take ${b?'them':'those'}.`,pickPlain:()=>'Good pick.',hook:()=>'Keep ’em sharp.',gearAny:()=>'Good to have along.',
-    rodFin:()=>'Pretty rod. The fish won’t know, but you will.',looks:()=>'Looks good on you.',sun:()=>'Keeps the sun off, anyway.',wearIn:()=>'That’ll wear in nice.',
-    misc:()=>['That’ll come in handy.','Good to have in the box.','You’ll lose a few of those. Everybody does.'],upgrade:()=>'I’ll spool it with fresh line for you.',
-    luck:()=>['Good luck with it.','Hope they bite for you.','Let me know how it does.'],browse:()=>['Find anything?','Need a hand with anything?','Take your time.'],
-    rod:{ultra:'That ultralight makes a bluegill feel like a bass.',medium:'Can’t go wrong with that one. It does a bit of everything.',heavy:'That’ll drag ’em out of the weeds.',cat:'Heavy glass. Built for cats.',fly:'Comes with five dry flies. Easy on the back cast.',pier:'Ten feet of rod. Mind my ceiling.'},rodAny:()=>'Good rod.',
-    gear:CLERK_GEAR,tap:()=>null},
-  pt:{stResp:()=>'Ouvi dizer que você soltou um peixe bom. O povo lembra disso.',stTour:()=>'Tem torneio marcado no calendário. Eles emprestam a vara, então fica igual pra todo mundo.',xmas:()=>'Feliz Natal! O peixe não tira folga, e eu também não.',homeAway:()=>'Ouvi dizer que o Old Mossback apareceu de novo lá na lagoa de onde você veio.',morn:()=>'Bom dia! O café tá pronto.',aft:()=>'Boa tarde! Fica à vontade.',eve:()=>'Boa noite! A melhor hora tá chegando.',late:()=>'Acordado até tarde, hein? Tem peixe que só come no escuro.',lateCats:()=>({t:'Acordado até tarde, hein? A pirarara sai à noite.',en:'Up late, huh? The redtail catfish come out at night.'}),
-    saw:(w,sp)=>`Vi você com ${sp} de ${w}. Belo peixe!`,rain:()=>'Com chuva o peixe come mais. Dia bom pra pescar.',fog:()=>'Com essa neblina os peixes ariscos aparecem.',
-    tourHere:n=>`O torneio da semana é aqui: ${n}.`,tourThere:(n,at,sp)=>`${n} é em ${at} esta semana${sp?', só '+sp:''}.`,mk:()=>'Tudo aqui vem de muito longe. Por isso é mais caro.',
-    fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)} você encontra ${l}.`,photos:()=>'Põe teu melhor peixe no mural. Todo mundo põe.',
-    pick:(w,h,b)=>`Boa escolha. ${w[0].toUpperCase()+w.slice(1)} ${h} ${b?'pegam essa isca':'atacam isso'}.`,pickPlain:()=>'Boa escolha.',hook:()=>'Mantém eles afiados.',gearAny:()=>'Bom ter isso no barco.',
-    rodFin:()=>'Vara bonita. O peixe não vai notar, mas você vai.',looks:()=>'Ficou bem em você.',sun:()=>'Pelo menos protege do sol.',wearIn:()=>'Com o uso fica melhor.',
-    misc:()=>['Isso vai ser útil.','Bom ter na caixa.','Você vai perder alguns. Todo mundo perde.'],upgrade:()=>'Vou pôr linha nova pra você.',
-    luck:()=>['Boa sorte com isso.','Tomara que eles mordam.','Depois me conta como foi.'],browse:()=>['Achou alguma coisa?','Precisa de ajuda?','Fica à vontade.'],
-    rod:{ultra:{t:'Com essa ultraleve até piranha parece tucunaré.',en:'On that ultralight even a piranha feels like a peacock bass.'},medium:'Essa não tem erro. Serve pra quase tudo.',heavy:'Essa tira eles do meio dos galhos.',cat:'Vara pesada. Feita pra bagre grande.',fly:'Vem com cinco moscas secas.'},rodAny:()=>'Boa vara.',
-    gear:{shades:'Corta o reflexo. Você vai ver muito mais peixe.',lantern:'A luz atrai os insetos e os peixinhos, e os peixes vêm atrás.',finder:'Agora você vai saber o que tem lá embaixo.',net:'Os grandes escapam na beira do barco. Isso resolve.',leader:{t:'Nem a piranha corta isso.',en:'Not even a piranha can bite through that.'},cooler:'Mantém a isca fresca o dia todo.',bucket:'Mantém as iscas vivas.',whistle:'Os antigos juram por ele.'}},
-  fr:{stResp:()=>'On m’a dit que vous aviez relâché un beau poisson. Les gens s’en souviennent.',stTour:()=>'Il y a un tournoi au calendrier. On vous prête la canne, alors tout le monde est à égalité.',xmas:()=>'Joyeux Noël! Le poisson ne prend pas de congé, et moi non plus.',homeAway:()=>'On dit que le vieux Mossback est revenu dans l’étang d’où vous venez.',morn:()=>'Mbote! Le café est prêt.',aft:()=>'Mbote! Regardez, prenez votre temps.',eve:()=>'Mbote! La meilleure heure arrive.',late:()=>'Encore debout? Certains poissons mangent la nuit.',lateCats:()=>({t:'Encore debout? Les vundu sortent la nuit.',en:'Still up? The vundu come out at night.'}),
-    saw:(w,sp)=>`Je vous ai vu avec ${sp} de ${w}. Mbisi malamu!`,rain:()=>'Avec la pluie, le poisson mange bien. Bonne journée pour pêcher.',fog:()=>'Avec ce brouillard, les poissons timides sortent.',
-    tourHere:n=>`Le tournoi de la semaine est ici: ${n}.`,tourThere:(n,at,sp)=>`${n}, c’est à ${at} cette semaine${sp?', seulement '+sp:''}.`,mk:()=>'Tout vient de très loin ici. C’est pour ça que c’est cher.',
-    fishHere:(l,h)=>`${h[0].toUpperCase()+h.slice(1)}, on trouve ${l}.`,photos:()=>'Mettez votre plus beau poisson au mur. Tout le monde le fait.',
-    pick:(w,h,b)=>`Bon choix. ${w[0].toUpperCase()+w.slice(1)} ${h} ${b?'aiment ça':'attaquent ça'}.`,pickPlain:()=>'Bon choix. Matondo!',hook:()=>'Gardez-les bien pointus.',gearAny:()=>'C’est bien d’avoir ça.',
-    rodFin:()=>'Belle canne. Le poisson ne verra pas la différence, mais vous oui.',looks:()=>'Ça vous va bien.',sun:()=>'Au moins ça protège du soleil.',wearIn:()=>'Ça va bien se faire avec le temps.',
-    misc:()=>['Ça va servir.','Bien à avoir dans la boîte.','Vous allez en perdre quelques-uns. Tout le monde en perd.'],upgrade:()=>'Je vous mets du fil neuf.',
-    luck:()=>['Kende malamu! Bonne chance.','J’espère que ça mord pour vous.','Revenez me dire comment ça s’est passé.'],browse:()=>['Vous avez trouvé quelque chose?','Je peux vous aider?','Prenez votre temps.'],
-    rod:{medium:'Avec celle-là on ne se trompe pas. Elle fait un peu de tout.',heavy:{t:'Celle-là, elle tient le poisson-tigre.',en:'That one will hold a tigerfish.'},cat:'Canne lourde. Faite pour les gros silures.',fly:'Elle vient avec cinq mouches sèches.'},rodAny:()=>'Bonne canne.',
-    gear:{shades:'Ça coupe les reflets. Vous verrez beaucoup plus de poissons.',lantern:'La lumière attire les insectes et les petits poissons, et les gros suivent.',finder:'Maintenant vous saurez ce qu’il y a en dessous.',net:'Les gros se décrochent au bord. Ça règle ça.',leader:{t:'Le poisson-tigre ne coupe pas ça.',en:'A tigerfish can’t bite through that.'},castnet:'Lancez-le à plat et laissez-le couler avant de tirer.',cooler:'Ça garde l’appât frais toute la journée.',bucket:'Ça garde vos petits poissons vivants.',whistle:'Les anciens ne jurent que par ça.'}},
-  pidgin:{stResp:()=>'Eh, I heard you let one good one go. People remembah dat.',stTour:()=>'Get one tournament on da calendar. Dey lend you da rod, so everybody stay even.',xmas:()=>'Mele Kalikimaka! Da fish no take day off, me neither.',homeAway:()=>'Eh, I heard Old Mossback stay back at your pond.',upgrade:()=>'I going put fresh line on ’um fo’ you.',rodFin:()=>'Ho, pretty rod. Da fish no care, but you going.',wearIn:()=>'Dat going wear in nice.',morn:()=>'Howzit! Get coffee if you like.',aft:()=>'Ho, aftahnoon already. Look around, no shame.',eve:()=>'Pau work time. Bestest time fo’ fish coming.',late:()=>'Still up, brah? Plenny fish come out at night.',
-    saw:(w,sp)=>`Eh, I seen you wit’ dat ${w} ${sp}. Chee, nice one!`,rain:()=>'Little bit rain, da fish stay biting. Good day fo’ go.',fog:()=>'Vog stay heavy. Da shy fish come out.',
-    tourHere:n=>`Get one tournament right hea dis week: ${n}.`,tourThere:(n,at,sp)=>`${n} stay going on ova at ${at} dis week${sp?', only '+sp:''}.`,mk:()=>'Everyting gotta come on da barge. Dass why mo’ expensive.',
-    fishHere:(l,h)=>`Get ${l} ${h}.`,photos:()=>'Put your bestest one on da wall. Everybody do ’um.',
-    pick:(w,h,b)=>`Shoots, good pick. Da ${w} ${h} go fo’ ${b?'dat':'dose'}.`,pickPlain:()=>'Shoots, good pick.',hook:()=>'Keep ’um sharp, ah?',
-    looks:()=>'Ho, looking sharp!',sun:()=>'Keep da sun off, at least.',misc:()=>['Dat going come in handy.','Good fo’ have in da box.','You going lose some. Everybody do.'],
-    luck:()=>['A hui hou! Good luck, ah.','Hope dey bite fo’ you.','Come tell me how it went.'],browse:()=>['You find someting?','Need help o’ what?','Take your time, no rush.'],
-    rod:{medium:'Dis one can do everyting.',heavy:'Dis one pull ’um out of da rocks.',fly:'Come wit’ five dry flies.',pier:'Ten feet. Watch my ceiling, ah?'},
-    gear:{shades:'Cut da glare. You going see plenny mo’ fish.',lantern:'Da bugs come to da light, den da fish come.',dropnet:'Drop ’um down and walk ’um in. Save your line.',net:'Da big ones come off at da end. Dis fix ’um.',cooler:'Keep da bait fresh all day.',whistle:'Da old-timers swear by ’um.'}},
-  cajun:{stResp:()=>'Heard you let a good one go, cher. People remember that.',xmas:()=>({t:'Joyeux Noël, cher! Fish don’t take the day off, and me neither.',en:'Merry Christmas, dear! Fish don’t take the day off, and me neither.'}),morn:()=>({t:'Bonjour, cher! Coffee’s on.',en:'Good morning, dear! Coffee’s on.'}),aft:()=>'Afternoon, cher. Look around.',eve:()=>'Evening. Best part of the day’s coming.',lateCats:()=>'Up late, cher? Them cats ought to be moving now.',
-    saw:(w,sp)=>({t:`Saw you with that ${w} ${sp}. Ça c’est bon!`,en:`Saw you with that ${w} ${sp}. Now that’s good!`}),
-    pickPlain:()=>'Good pick, cher.',luck:()=>[{t:'Bonne chance, cher.',en:'Good luck, dear.'},'Hope they bite for you.','Come tell me how it does.'],
-    browse:()=>['Find anything, cher?',{t:'Ça va? Need a hand?',en:'How’s it going? Need a hand?'},'Take your time.'],photos:()=>'Put your best one on the wall, cher. Everybody does.',
-    rod:{cat:'Heavy glass. Built for them blue cats.'}}};
-// What each away shopkeeper says once about the legend in their water: that it's there and when it moves, never what
-// it takes. [their words, the English under it].
-const CLERK_LEGEND={creek:'There’s a big brown under that far bank. Only comes out when it’s good and dark.',
-  lake:'There’s a tiger muskie out there. Gray, rainy days. Most people never see it.',
-  bayou:'Old Ironjaw rolls in the channel at dusk, cher. Don’t you rush him.',
-  river:'Flathead in the hole by the far bank. We call him the Ferryman. Won’t stir till dark.',
-  alpine:'There’s a laker in the deep end older than the trail. He doesn’t come up.',
-  amazon:['O pirarucu tem que subir pra respirar. Fica de olho nas bolhas.','The arapaima has to come up for air. Watch for the bubbles.'],
-  kenai:'There’s a king in the deepest run. Early summer, first light or last.',
-  pier:'Tarpon roll past at dusk. Hooking one’s the easy part.',
-  congo:['Le mbenga attend dans l’eau calme, derrière les rapides. Attention aux dents!','The mbenga waits in the calm water behind the rapids. Mind the teeth!'],
-  kau:'Get one old ulua off da point, dark nights. Guys wait years fo’ one like dat.',
-  uur:'There\u2019s an old taimen in the deepest part of the pool. The herders call her the river\u2019s daughter. First light or last.',
-  pei:'The captain will find you a bluefin. Holding on is your job.'};
-// The story, one line a visit, each said once, when you walk in. S.story keeps what's been said. A line only counts
-// once it has been up long enough to read, so tapping straight to a shelf doesn't lose it.
+// fish names as a Brazilian or a Congolese angler says them, with "that" in front in the right gender
+const SP_LOCAL={pt:{piranha:'aquela piranha',pacu:'aquele pacu',oscar:'aquele acará-açu',redtail:'aquela pirarara',arowana:'aquele aruanã',peacock:'aquele tucunaré',arapaima:'aquele pirarucu'},
+  fr:{sprat:'ce sprat',butterflyfish:'ce poisson-papillon',redbreast:'ce tilapia',distichodus:'ce distichodus',vundu:'ce vundu',nembwe:'ce nembwe',africanpike:'ce brochet',tigerfish:'ce poisson-tigre',nileperch:'ce capitaine',goliath:'ce goliath'}};
+// what anyone behind the counter might say about what you've bought, by language; TALK[place].fav is their own favorite
+const TALK_BUY={
+  en:{lure:['You’ll like that one.','Good choice.','Don’t lose it on the first cast.'],after:['Let me know how that one does.'],bait:['Good choice.','That’ll work.'],tackle:['That’ll come in handy.','Good to have in the box.'],hook:['Keep ’em sharp.'],
+    hat:['Looks good on you.','Nice pick.'],shirt:['Looks good on you.','That’ll wear in nice.'],finish:['Pretty rod.'],upgrade:['I’ll put fresh line on it.','Nice step up.'],
+    gear:{shades:'Cuts the glare.',lantern:'Bugs’ll come to that.',finder:'See what’s down there.',net:'For the big ones.',dropnet:'That’s for a high pier.',leader:'Teeth won’t cut that.',castnet:'Throw it nice and flat.',cooler:'Holds a lot more bait.',bucket:'Keeps ’em kicking.',whistle:'Old-timers swear by it.'},
+    rod:{ultra:'Makes the little ones fun.',heavy:'Plenty of backbone.',cat:'Heavy glass. Built for big cats.',fly:'Feels good in the hand, huh?',pier:'Ten feet. Mind the ceiling.'}},
+  pidgin:{lure:['Shoots, good choice.','You going like dat one.'],after:['Tell me how dat one do, ah?'],bait:['Shoots, good choice.','Dat going work.'],tackle:['Dat going come in handy.','Good fo’ have in da box.'],hook:['Keep ’um sharp, ah?'],
+    hat:['Ho, looking sharp!','Look good, dat.'],shirt:['Ho, looking sharp!','Look good, dat.'],finish:['Ho, pretty rod.'],upgrade:['I going put fresh line on ’um.','Ho, big step up.'],
+    gear:{shades:'Cut da glare.',lantern:'Da bugs come to dat.',finder:'See what stay down dea.',net:'Fo’ da big ones.',dropnet:'Dat one fo’ one high pier.',leader:'Teeth no can cut dat.',cooler:'Hold plenny mo’ bait.',bucket:'Keep ’um kicking.',whistle:'Da old-timers swear by ’um.'},
+    rod:{heavy:'Strong, dis one.',fly:'Feel good in da hand, ah?',pier:'Ten feet. Watch da ceiling.'}},
+  pt:{lure:[['Boa escolha.','Good choice.'],['Você vai gostar dessa.','You’ll like that one.']],after:[['Depois me conta dessa isca.','Let me know how that one does.']],bait:[['Boa escolha.','Good choice.'],['Essa funciona.','That one works.']],tackle:[['Isso vai ser útil.','That’ll come in handy.'],['Bom ter na caixa.','Good to have in the box.']],hook:[['Mantém eles afiados.','Keep them sharp.']],
+    hat:[['Ficou bem em você.','Looks good on you.'],['Que estilo!','What style!']],shirt:[['Ficou bem em você.','Looks good on you.'],['Que estilo!','What style!']],finish:[['Vara bonita.','Pretty rod.']],upgrade:[['Vou pôr linha nova.','I’ll put fresh line on it.'],['Agora sim!','Now we’re talking!']],
+    gear:{shades:['Corta o reflexo.','Cuts the glare.'],lantern:['Os insetos vêm na luz.','The bugs come to the light.'],finder:['Mostra o que tem embaixo.','Shows what’s down there.'],net:['É pros grandes.','That’s for the big ones.'],leader:['Dente nenhum corta isso.','No teeth will cut that.'],cooler:['Cabe bem mais isca.','Holds a lot more bait.'],bucket:['Mantém as iscas vivas.','Keeps the bait alive.'],whistle:['Os antigos juram por ele.','The old-timers swear by it.']},
+    rod:{heavy:['Essa é forte.','That one’s strong.'],cat:['Feita pra bagre grande.','Built for big catfish.'],fly:['Boa na mão, né?','Feels good in the hand, huh?']}},
+  fr:{lure:[['Bon choix.','Good choice.'],['Il va vous plaire, ce leurre.','You’ll like that one.']],after:[['Vous me direz ce qu’il vaut.','Let me know how that one does.']],bait:[['Bon choix.','Good choice.'],['Ça marche bien, ça.','That works well.']],tackle:[['Ça va servir.','That’ll come in handy.'],['Bien à avoir.','Good to have.']],hook:[['Gardez-les bien pointus.','Keep them nice and sharp.']],
+    hat:[['Ça vous va bien.','Looks good on you.'],['Quelle allure!','What style!']],shirt:[['Ça vous va bien.','Looks good on you.'],['Quelle allure!','What style!']],finish:[['Belle canne.','Pretty rod.']],upgrade:[['Je mets du fil neuf.','I’ll put fresh line on it.'],['Ah, voilà!','Ah, there we go!']],
+    gear:{shades:['Ça coupe les reflets.','Cuts the glare.'],lantern:['Ça attire les insectes.','It draws the bugs.'],finder:['On voit ce qu’il y a dessous.','You can see what’s down there.'],net:['C’est pour les gros.','That’s for the big ones.'],leader:['Aucune dent ne coupe ça.','No teeth will cut that.'],castnet:['Lancez-le bien à plat.','Throw it nice and flat.'],cooler:['On y met bien plus d’appâts.','Holds a lot more bait.'],bucket:['Ça les garde vivants.','Keeps them alive.'],whistle:['Les anciens y croient.','The old-timers believe in it.']},
+    rod:{heavy:['Solide, celle-là.','Strong, that one.'],cat:['Faite pour les gros silures.','Built for big catfish.'],fly:['Bien en main, non?','Feels good in the hand, no?']}}};
+// each of them. first: the first time you ever walk in. back: back on a later trip. quick: popping in again the same trip.
+// morn aft eve late rain snow fog: only when it is. fish: a good one you just landed here. small: a tiny one.
+// look: while you browse, or when you tap. reg: once they know you. legend: said once, about the one in their water.
+const TALK={
+  pond:{first:'Well, hey. Come on in.',back:['Look who’s back.','There you are.','Hey, good to see you.'],quick:['Back already?','Hey again.'],morn:['Mornin’. Coffee’s fresh.','Mornin’.'],aft:['Afternoon.'],eve:['Evenin’.'],late:['Can’t sleep either, huh?'],rain:['Wet enough for you?'],snow:['Look at it come down.'],fog:['Thick as soup out there.'],
+    fish:n=>`That’s a nice ${n}.`,small:[n=>'Saw your fish. I’ve got bigger bait.',n=>`Cute ${n}.`],look:['Take your time.','Holler if you need me.','Been meaning to fix that shelf.','Third cup today.'],reg:['Ah, my favorite customer.'],fav:['spinner','That’s my lucky lure.']},
+  creek:{first:'Hi there. Come on in.',back:['Good to see you again.','Hey, welcome back.'],quick:['Hi again.'],morn:['Good mornin’.'],aft:['Hi. Good afternoon.'],eve:['Good evening.'],late:['You’re up late.'],rain:['I like rain on the roof.'],snow:['Pretty when it snows.'],fog:['Can’t see the far bank.'],
+    fish:n=>`Lovely ${n}.`,small:[n=>`Aw. Cute little ${n}.`],look:['Take your time.','Been tying a few flies.','Just ask if you need a hand.'],reg:['Always nice when you stop in.'],fav:['adams','That’s my favorite fly.'],legend:['There’s a big brown out there.','Far bank. After dark.']},
+  lake:{first:'Hey! Welcome to Big Rock.',back:['Hey, welcome back!','Good to see you!'],quick:['Hey again.'],morn:['Mornin’!'],aft:['Hey, how’s it going?'],eve:['Evenin’!'],late:['Still up? Me too.'],rain:['I’ve got boats to bail.'],snow:['Boats look funny in snow.'],fog:['Can’t even see the docks.'],
+    fish:n=>`Nice ${n}, man!`,small:[n=>'Saw your fish. Was it lost?'],look:['Take your time.','Yell if you need me.','I’ve got a boat to gas up.'],reg:['I should name a boat after you.'],fav:['crank','I never leave without one.'],legend:['There’s a tiger muskie in here.','Gray, rainy days. That’s when.']},
+  bayou:{first:'Come in, cher, come in!',back:['Welcome back, cher.','Hey, cher! There you are.'],quick:['You again, cher!'],morn:[['Bonjour, cher!','Good morning, dear!']],aft:['Afternoon, cher.'],eve:['Evenin’, cher.'],late:['Up late, cher?'],rain:['Listen to that tin roof.'],fog:['Spooky out there, huh?'],
+    fish:n=>`Ooh, nice ${n}, cher!`,small:[n=>'That fish? That’s bait, cher.'],look:['Take your time, cher.','You eat yet, cher?','That old fan still goes.'],reg:['You’re like family, cher.'],fav:['frog','That’s my lucky frog.'],legend:['Old Ironjaw’s in that channel.','Watch for him at dusk, cher.']},
+  river:{first:'Hey there. Come on in.',back:['Hey, you’re back.','Good to see you, hon.'],quick:['Hey again, hon.'],morn:['Mornin’, hon.'],aft:['Afternoon, hon.'],eve:['Evenin’, hon.'],late:['Night owl, huh?'],rain:['River could use the rain.'],snow:['Roads’ll be a mess.'],fog:['Can’t even see the bridge.'],
+    fish:n=>`Nice ${n}, hon.`,small:[n=>`Aw, a baby ${n}.`],look:['Holler if you need me, hon.','See that line? Flood of ’93.','Take your time.'],reg:['I know that face.'],fav:['jig','I swear by that one.'],legend:['Big flathead by the far bank.','We call him the Ferryman.']},
+  alpine:{first:'Hey. Welcome to Highline.',back:['Good to see you again.','Hey, you made it back.'],quick:['Hey.'],morn:['Mornin’. Coffee’s hot.'],aft:['Afternoon.'],eve:['Evenin’. Fire’s going.'],late:['You’re up late.'],rain:['Come dry off by the fire.'],snow:['Good day for a fire.'],fog:['The peaks are hiding.'],
+    fish:n=>`Nice ${n}.`,small:[n=>'That fish has some growing to do.'],look:['Take your time.','Fire feels good, huh?','Crickets are loud today.'],reg:['Good to see a friendly face.'],fav:['spoon','I always pack one of those.'],legend:['There’s an old laker in there.','Way down in the deep end.']},
+  amazon:{first:['Oi! Pode entrar!','Hi! Come on in!'],back:[['Que bom te ver de novo!','Good to see you again!'],['Olha quem voltou!','Look who’s back!']],quick:[['Oi de novo!','Hi again!']],morn:[['Bom dia! Tem café.','Good morning! There’s coffee.']],aft:[['Boa tarde!','Good afternoon!']],eve:[['Boa noite!','Good evening!']],late:[['Não tem sono?','Not sleepy?']],rain:[['Que chuva, hein?','Some rain, huh?']],fog:[['Que neblina!','What a fog!']],
+    fish:(n,e)=>[`Vi ${n}. Show!`,`Saw that ${e}. Awesome!`],big:['Que peixe!','What a fish!'],look:[['Fica à vontade.','Make yourself at home.'],['Quer um cafezinho?','Want a little coffee?'],['Essa rede é boa, viu?','That’s a good hammock, you know.']],reg:[['Você já é de casa!','You’re one of us now!']],mk:['Tudo vem de barco.','It all comes by boat.'],fav:['prop',['Essa é a minha favorita.','That one’s my favorite.']],legend:[['Tem um pirarucu grande aí.','There’s a big arapaima in there.'],['Fica de olho nas bolhas.','Watch for the bubbles.']]},
+  kenai:{first:'Hey. Come on in.',back:['Good to see you.','Back again, huh?'],quick:['Hey.'],morn:['Mornin’. Coffee’s on.'],aft:['Afternoon.'],eve:['Evenin’.'],late:['Up late, or up early?'],rain:['Just another wet one.'],snow:['Here it comes again.'],fog:['Can’t see the mountains.'],
+    fish:n=>`Good ${n}.`,small:[n=>`Bears throw back bigger ones.`],look:['Take your time.','Bear got my trash again.'],reg:['You’re about a local now.'],mk:'Long haul up here. Costs more.',fav:['spoon','That’s what I throw.'],legend:['There’s a king in the deep run.','Early summer. First light.']},
+  pier:{first:'Hey! Welcome to the pier.',back:['Hey, welcome back!','Good to see you.'],quick:['Hey again.'],morn:['Mornin’!'],aft:['Hey, what’s up?'],eve:['Evenin’!'],late:['Quiet out here this late.'],rain:['Glad I’ve got a roof.'],fog:['Pier’s lost in the fog.'],
+    fish:n=>`Nice ${n}!`,small:[n=>'That fish? Pelican food.'],look:['Take your time.','Pelican stole my lunch.','Sand gets in everything.'],reg:['You’re here more than me.'],gear:{net:'Not much use up on this pier.'},fav:['spoon','I always keep one tied on.'],legend:['Tarpon roll past at dusk.','Hooking one’s the easy part.']},
+  congo:{first:['Mbote! Entrez, entrez!','Hello! Come in, come in!'],back:[['Contente de vous revoir!','Good to see you again!'],['Ah, vous voilà!','Ah, there you are!']],quick:[['Encore vous!','You again!']],morn:[['Bonjour! Ça va?','Good morning! How are you?']],aft:[['Mbote! Ça va?','Hello! How are you?']],eve:[['Bonsoir!','Good evening!']],late:[['Il est tard, hein?','It’s late, huh?']],rain:[['Venez sous la bâche!','Come under the tarp!']],fog:[['Quel brouillard!','What a fog!']],
+    fish:(n,e)=>[`Bravo pour ${n}!`,`Nice ${e}!`],big:['Quel poisson!','What a fish!'],look:[['Prenez votre temps.','Take your time.'],['Vous avez mangé?','Have you eaten?'],['Quel bruit, ces chutes!','Those falls are loud!']],reg:[['Vous êtes chez vous ici.','You’re at home here.']],mk:['Ça vient de très loin.','It comes from very far.'],fav:['spoon',['C’est mon préféré.','That one’s my favorite.']],legend:[['Un grand mbenga vit ici.','A big mbenga lives here.'],['Attention aux dents!','Mind the teeth!']]},
+  kau:{first:'Eh, howzit! Come in!',back:['Eh, welcome back!','Ho, look who stay!'],quick:['Eh, you again!'],morn:['Howzit! Get coffee.'],aft:['Howzit!'],eve:['Eh, good evening.'],late:['Still up, ah?'],rain:['Little bit rain. No worry.'],fog:['Vog stay heavy.'],
+    fish:n=>`Ho, nice ${n}!`,big:'Ho! Now dat’s one fish.',small:[n=>`Dat ${n} still one baby.`],look:['Take your time, no rush.','You like someting fo’ eat?','My grandson like fish too.'],reg:['You ohana now.'],mk:'Everyting come by barge.',fav:['popper','Dat’s my lucky one.'],legend:['Get one old ulua out dea.','Dark nights. Off da point.']},
+  uur:{first:'Sain baina uu! Come on in.',back:['Welcome back.','Good to see you again.'],quick:['Hello again.'],morn:['Good morning.'],aft:['Good afternoon.'],eve:['Good evening.'],late:['It is late. Come in.'],rain:['Good rain for the grass.'],snow:['The horses don’t mind snow.'],fog:['The valley is hiding.'],
+    fish:n=>`A fine ${n}.`,small:[n=>`A very small ${n}.`],look:['Take your time.','Careful, the stove is hot.','My horse is in a mood today.'],reg:['You are no stranger now.'],mk:'It is a long road here.',fav:['mousefly','I tied that one myself.'],legend:['An old taimen lives in the pool.','We call her the river’s daughter.']}};
+const talkOf=()=>TALK[S.loc]||TALK.pond,talkBuy=()=>{const l=CLERK_LANG[S.loc];return TALK_BUY[l]||TALK_BUY.en;};
+// ---- the story: a few lines, each said once. S.story keeps what's been said.
 function storyInit(){if(S.story)return;S.story={};const n=awayLegends();
   // anglers who were already on their way when the story was added skip its opening
   if(n>0||S.endDone){Object.assign(S.story,{st1:1,st2:1,stResp:1,stTour:1});if(!S.endDone&&!homeReady())S.story.due=1;}
   else if((S.respect||0)>=RANKS[3][1])S.story.stResp=1;save();}
-function storyLine(){storyInit();const Y=S.story,pond=S.loc==='pond',leg=LEGENDS.find(l=>l[0]===S.loc);
-  if(pond&&homeReady()&&!S.endDone)return null;   // he has bigger news (clerkLine's homeHere)
-  if(pond){if(S.endDone){if(!Y.stEnd)return['stEnd',clerkT('stEnd')];}
-    else if(!homeReady()){
-      if(!Y.st1)return['st1',clerkT('st1')];
-      if(!Y.st2&&S.unlocked&&S.unlocked.creek)Y.st2=1;
-      if(!Y.st2&&lvlInfo().l>=3)return['st2',clerkT('st2')];
-      if(Y.due)return['due',clerkT('stCount',awayLegends())];}}
-  else if(CLERK_LEGEND[S.loc]&&!Y['at_'+S.loc]&&leg&&!(S.loc==='uur'?S.log&&S.log.riverwolf&&S.log.riverwolf.n:legendLanded(leg[1]))){const t=CLERK_LEGEND[S.loc];return['at_'+S.loc,Array.isArray(t)?t:[t,null]];}
-  if(!Y.stResp&&(S.respect||0)>0)return['stResp',clerkT('stResp')];
-  if(!Y.stTour&&tourOpen())return['stTour',clerkT('stTour')];
+function storyLine(){storyInit();const Y=S.story,L=talkOf().legend,leg=LEGENDS.find(l=>l[0]===S.loc);
+  if(S.loc!=='pond')return L&&leg&&!Y['at_'+S.loc]&&!(S.loc==='uur'?S.log&&S.log.riverwolf&&S.log.riverwolf.n:legendLanded(leg[1]))?['at_'+S.loc,L]:null;
+  // everything else is Mossback's to tell: it's his pond, his fish, and where you started
+  if(S.endDone)return Y.stEnd?null:['stEnd',['You let him go. Good.','I’d have missed him.']];
+  if(homeReady())return Y.home?null:['home',seasonIdx()===3?['Old Mossback’s back.']:['Old Mossback’s back.','Out by the pads.']];
+  if(!Y.st1)return['st1',['See that swirl? Old Mossback.','Three times I’ve hooked him.']];
+  if(!Y.st2&&S.unlocked&&S.unlocked.creek)Y.st2=1;
+  if(!Y.st2&&lvlInfo().l>=3)return['st2',['Every water’s got one like him.','Try Willow Creek next.']];
+  if(Y.due)return['due',[`${['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][awayLegends()]||awayLegends()} of twelve. Not bad.`]];
+  if(!Y.stResp&&(S.respect||0)>0)return['stResp',['Heard you let a good one go.']];
+  if(!Y.stTour&&tourOpen())return['stTour',['Tournament’s on the calendar.']];
   return null;}
 function storySaid(k){if(k==='due')delete S.story.due;else S.story[k]=1;save();}
-function clerkHello(){const y=S.settings.chatter===false?null:storyLine();if(!y){clerkSay(clerkLine('hello'));return;}
-  clerkSay(y[1]);const V=SHOPA.visit;setTimeout(()=>{if(shopRoomOn()&&SHOPA.visit===V)storySaid(y[0]);},SHOPA.sayNext?6000:2600);}
-// how they'd say "here", and "and", in each shop's own words
-const CLERK_HERE_L={amazon:'por aqui',congo:'en bas des chutes',kau:'along dis coast'},CLERK_AND={pt:' e ',fr:' et '};
-function andListL(a){a=[...new Set(a)].slice(0,3);const w=CLERK_AND[CLERK_LANG[S.loc]]||' and ';return a.length<2?a[0]||'':a.slice(0,-1).join(', ')+w+a[a.length-1];}
-// A line from this shop's phrase book as [what they say, the English under it or null]. An entry gives a line, a
-// {t, en} pair (Cajun French with its English), or a list to pick from. Portuguese and French always carry the
-// English; a key the book doesn't have is said in plain English.
-// hellos of their own for a shopkeeper who speaks English but isn't from here ("Sain baina uu" is hello in Mongolian)
-const CLERK_OWN={uur:{morn:'Sain baina uu! Tea\u2019s hot.',aft:'Sain baina uu. Come in, sit.',eve:'Evening. The taimen will be hunting soon.',late:'Still up? So are the burbot.'}};
-function clerkT(key,...a){const own=CLERK_OWN[S.loc]&&CLERK_OWN[S.loc][key];if(own)return[own,null];const lang=CLERK_LANG[S.loc]||'en',P=CLERK_P[lang]||CLERK_P.en,E=CLERK_P.en,norm=v=>v&&typeof v==='object'&&!Array.isArray(v)?[v.t,v.en||null]:[v,null];
-  const side=w=>a.map(x=>x&&typeof x==='object'&&'e' in x?x[w]:x),f=typeof P[key]==='function'?P[key]:E[key],loc=f!==E[key];let v=f(...side(loc?'l':'e')),i=-1;if(Array.isArray(v)){i=Math.floor(Math.random()*v.length);v=v[i];}
-  const r=norm(v);if((lang==='pt'||lang==='fr')&&loc&&!r[1]){let ev=E[key](...side('e'));if(Array.isArray(ev))ev=ev[Math.max(0,Math.min(i,ev.length-1))];r[1]=ev;}return r;}
-// a table entry (a rod or piece of gear) the same way
-function clerkTk(tab,id,fb){const lang=CLERK_LANG[S.loc]||'en',P=CLERK_P[lang]||CLERK_P.en,e=CLERK_P.en[tab][id],l=P[tab]&&P[tab][id];
-  if(!e)return clerkT(fb);if(!l)return[e,null];if(typeof l==='object')return[l.t,l.en];return[l,lang==='pt'||lang==='fr'?e:null];}
-// a fish's name in the shop's words; form 'art' adds the article (a piranha, le capitaine), 'dem' a "that" (aquela piranha, ce capitaine)
-function spSay(sp,form){const lang=CLERK_LANG[S.loc],m=SP_LOCAL[lang],e=m&&m[sp.id];if(!e)return spName(sp);const [n,g]=e;
-  if(form==='art')return(lang==='pt'?(g==='f'?'a ':'o '):'le ')+n;if(form==='dem')return(lang==='pt'?(g==='f'?'aquela ':'aquele '):'ce ')+n;return n;}
-function clerkLocalL(ids){return SPECIES.filter(sp=>!sp.legend&&(sp.locs||['pond']).includes(S.loc)&&ids(sp)).map(spSay);}
-const CLERK_SAID=[];
-function clerkSaid(k){const i=CLERK_SAID.indexOf(k);if(i>=0)CLERK_SAID.splice(i,1);CLERK_SAID.push(k);if(CLERK_SAID.length>10)CLERK_SAID.shift();}
-function clerkLine(kind,key){const L=[],sea=['spring','summer','fall','winter'][seasonIdx()],pd=period(),hr=Math.floor(((S.minutes||0)%1440)/60),Lc=LOC(),
-    here={l:CLERK_HERE_L[S.loc]||CLERK_HERE[S.loc]||'around here',e:CLERK_HERE[S.loc]||'around here'};
-  // the fish here that pass a test, named both ways (the local words and the English), in one shuffled order
-  const fish=(test,mix)=>{let a=SPECIES.filter(sp=>!sp.legend&&(sp.locs||['pond']).includes(S.loc)&&test(sp));if(mix)a=a.sort(()=>Math.random()-.5);a=a.slice(0,3);
-    return{n:a.length,l:andListL(a.map(sp=>spSay(sp,'art'))),e:andList(a.map(spName))};};
-  if(kind==='buy'&&key){const [k,id]=key.split(':');
-    if(k==='rod')return clerkTk('rod',id,'rodAny');
-    if(k==='l'){const lu=LURES[id],w=fish(lu.bait?sp=>BAITPULL[id]&&BAITPULL[id][sp.id]:sp=>sp.lures.includes(id));return w.n?clerkT('pick',w,here,!!lu.bait):clerkT('pickPlain');}
-    if(k==='g')return clerkTk('gear',id,'gearAny');
-    if(k==='h')return clerkT('hook');
-    if(k==='o'){const sl=id.split('.')[0];return clerkT(sl==='rod'?'rodFin':Math.random()<.5?'looks':sl==='hat'?'sun':'wearIn');}
-    return clerkT('misc');}
-  if(kind==='upgrade')return clerkT('upgrade');
-  if(kind==='back')return clerkT(key?'luck':'browse');
-  if(homeReady()&&!S.endDone){const k=S.loc==='pond'?'homeHere':'homeAway';if(kind==='hello'&&!CLERK_SAID.includes(k)){clerkSaid(k);return clerkT(k);}L.push([k,()=>clerkT(k)]);}
-  const c=G.lastCatch,csp=c&&SPMAP[c.sp];if(c&&csp&&c.loc===S.loc){const u=(c.len-csp.len[0])/(csp.len[1]-csp.len[0]);
-    if(u>=.5)L.push(['c'+c.t,()=>clerkT('saw',fWt(c.w),{l:spSay(csp,'dem'),e:spName(csp)})]);
-    // the bottom quarter of its size range gets a joke; each line is used once before any repeats
-    else if(u<.25&&!CLERK_LANG[S.loc])L.push(['c'+c.t,()=>{const n=CLERK_P.en.sawSmall('','').length;if(!G.smallBag||!G.smallBag.length)G.smallBag=[...Array(n).keys()].sort(()=>Math.random()-.5);const t=CLERK_P.en.sawSmall(fWt(c.w),spName(csp))[G.smallBag.pop()];return[t[0].toUpperCase()+t.slice(1),null];}]);}
-  const cats=fish(sp=>/catfish|bullhead/i.test(sp.name)).n>0;
-  if(kind==='hello'){const hi=()=>clerkT(xmasOn()?'xmas':pd==='night'?(cats?'lateCats':'late'):pd==='dusk'?'eve':hr<12?'morn':'aft');
-    const cl=L.find(l=>l[0]==='c'+(c&&c.t));if(cl&&!CLERK_SAID.includes(cl[0])){clerkSaid(cl[0]);return cl[1]();}return hi();}
-  if(S.weather==='rain')L.push(['rain',()=>clerkT(snowing()?'snow':'rain')]);
-  if(S.weather==='fog')L.push(['fog',()=>clerkT('fog')]);
-  if(G.hatch)L.push(['hatch',()=>clerkT('hatch',G.hatch.kind.toLowerCase())]);
-  if(!Lc.jungle&&!Lc.warm&&S.loc!=='kau'){const w=fish(sp=>/pike|walleye|crappie|perch/i.test(sp.name));L.push(['sea'+sea,()=>sea==='spring'?clerkT('spring',w.n?w:''):clerkT(sea)]);}
-  const tn=G.tourNow&&G.tourNow.cur;if(tn&&tn.name){const sp=SPMAP[tn.species];L.push(['tour'+tn.tid,()=>tn.loc===S.loc?clerkT('tourHere',tn.name):clerkT('tourThere',tn.name,LOCS[tn.loc]?LOCS[tn.loc].name:tn.loc,sp?{l:spSay(sp,'art'),e:spName(sp)}:'')]);}
-  if(shopMk()>1)L.push(['mk',()=>clerkT('mk')]);
-  {const w=fish(()=>true,true);if(w.n)L.push(['here'+S.loc,()=>clerkT('fishHere',w,here)]);}
-  L.push(['photos',()=>clerkT('photos')]);
-  // news first (your fish, a tournament here, a hatch), then anything not said lately, never the same line twice running
-  const fresh=L.filter(l=>!CLERK_SAID.includes(l[0])),first=fresh.find(l=>/^(c\d|hatch)/.test(l[0])||(tn&&l[0]==='tour'+tn.tid&&tn.loc===S.loc));
-  const last=CLERK_SAID[CLERK_SAID.length-1],pool=first?[first]:fresh.length?fresh:L.filter(l=>l[0]!==last),ch=pool[Math.floor(Math.random()*pool.length)]||L[0];
-  clerkSaid(ch[0]);return ch[1]();}
-// The bubble: what they say, and under it in small type the English when they say it in another language.
+// ---- choosing
+// how many trips you've stopped in on, by store; anglers from before this was kept have been where they've been
+function shopMet(){if(!S.shopMet){S.shopMet={};if(lvlInfo().l>1||S.stats.caught>3)for(const k in TALK)if(k==='pond'||S.unlocked&&S.unlocked[k]||S.story&&S.story['at_'+k]||Object.keys(S.landedL||{}).some(x=>x.split('|')[1]===k))S.shopMet[k]=2;}return S.shopMet;}
+const CLERK_REC=[];// the last things said, so nobody repeats themself
+const lineTx=l=>Array.isArray(l)?l[0]:l;
+function clerkPick(a){a=a.filter(Boolean);if(!a.length)return null;const f=a.filter(l=>!CLERK_REC.includes(lineTx(l))),p=f.length?f:a.filter(l=>lineTx(l)!==CLERK_REC[CLERK_REC.length-1]);return p.length?p[Math.floor(Math.random()*p.length)]:null;}
+function clerkHour(T){const h=((S.minutes||0)/60)%24;return h>=22||h<4?T.late:h<12?T.morn:h<(CLERK_LANG[S.loc]==='pt'?18:17)?T.aft:T.eve;}
+function clerkSky(T){return S.weather==='rain'?(snowing()?T.snow:T.rain):S.weather==='fog'?T.fog:null;}
+// a fish worth a word: landed here in the last twenty minutes, a good one for its kind or a tiny one, and not mentioned yet
+function clerkFish(T){const c=G.lastCatch,sp=c&&SPMAP[c.sp];if(!sp||c.told||c.loc!==S.loc||Date.now()-c.t>12e5||sp.turtle)return null;const u=(c.len-sp.len[0])/(sp.len[1]-sp.len[0]),lang=CLERK_LANG[S.loc],own=SP_LOCAL[lang],e=spName(sp);
+  if(sp.legend)return T.big||'Now that’s a fish.';if(u>=.5&&c.w>=.3)return own?(own[sp.id]?T.fish(own[sp.id],e):T.big):T.fish(e);
+  return u<.25&&c.w<.75&&T.small?clerkPick(T.small.map(f=>f(e))):null;}
+function clerkTour(){const t=G.tourNow&&G.tourNow.cur;return t&&t.tid&&t.loc===S.loc&&(!t.ends||Date.now()<+new Date(t.ends))&&S.story.tour!==t.tid&&tourOpen()?t.tid:0;}
+const TOUR_SAY={pt:['Hoje tem torneio aqui!','There’s a tournament here today!'],fr:['Il y a un tournoi ici!','There’s a tournament here!'],pidgin:'Get one tournament hea!'};
+// Walking in. The first stop of a trip gets a hello (the first ever, a welcome); popping back in gets a nod, now and then a
+// word. News goes first. Returns the lines in order; an item with k is a story line and is marked once it's been up.
+function clerkGreet(){const T=talkOf(),M=shopMet(),A=SHOPA,fresh=A.trip!==S.loc||Date.now()-(A.lastIn||0)>9e5,first=!M[S.loc],q=[];A.trip=S.loc;A.lastIn=Date.now();if(fresh){M[S.loc]=(M[S.loc]||0)+1;A.saidSky=A.saidMk=0;A.fishN=0;}
+  const fish=clerkFish(T),tid=clerkTour(),st=storyLine();let l=null;
+  if(first)l=T.first;else if(fish){l=fish;G.lastCatch.told=1;}
+  else if(tid){l=TOUR_SAY[CLERK_LANG[S.loc]]||'Tournament’s on here today.';S.story.tour=tid;}
+  else if(fresh){const sky=clerkSky(T);if(xmasOn())l=CLERK_LANG[S.loc]==='pt'?['Feliz Natal!','Merry Christmas!']:CLERK_LANG[S.loc]==='fr'?['Joyeux Noël!','Merry Christmas!']:S.loc==='kau'?'Mele Kalikimaka!':'Merry Christmas!';
+    else if(sky&&Math.random()<.5){l=clerkPick(sky);A.saidSky=1;}else l=clerkPick(M[S.loc]>5&&Math.random()<.25?T.reg:Math.random()<.45?clerkHour(T):T.back);}
+  else if(!st&&Math.random()<.25)l=clerkPick(T.quick);
+  if(l)q.push(l);if(st)st[1].forEach((t,i)=>q.push({t,k:i===st[1].length-1?st[0]:null}));save();return q;}
+// while you look around, or when you tap
+function clerkChat(){const T=talkOf(),A=SHOPA,a=[...T.look];const fish=clerkFish(T);if(fish){G.lastCatch.told=1;return fish;}
+  if(!A.saidSky&&clerkSky(T)){a.push(...clerkSky(T));}if(!A.saidMk&&T.mk)a.push(T.mk);if(S.loc==='pond'&&homeReady()&&!S.endDone&&S.story.home)a.push('He’s still out there, you know.');
+  const l=clerkPick(a);if(l===T.mk)A.saidMk=1;if(clerkSky(T)&&clerkSky(T).includes(l))A.saidSky=1;return l;}
+function clerkBuyLine(key,up){const B=talkBuy(),T=talkOf(),[k,id]=key.split(':');if(up)return clerkPick(B.upgrade)||B.upgrade[0];if(T.fav&&T.fav[0]===id)return T.fav[1];
+  if(k==='rod')return B.rod[id]||TALK_BUY.en.rod[id]||clerkPick(B.lure);if(k==='g')return T.gear&&T.gear[id]||B.gear[id]||TALK_BUY.en.gear[id];if(k==='h')return clerkPick(B.hook)||B.hook[0];
+  if(k==='o'){const s=id.split('.')[0];const b=B[s==='rod'?'finish':s==='hat'?'hat':'shirt'];return clerkPick(b)||b[0];}
+  const p=k==='l'?LURES[id]&&LURES[id].bait?B.bait:B.lure:B.tackle;return clerkPick(p)||p[0];}
+// ---- saying it
 function sayHtml(t){const [a,b]=Array.isArray(t)?t:[t,null];return esc(a)+(b?`<small class="say-en">${esc(b)}</small>`:'');}
-// Long remarks go out in two bubbles, a sentence or two at a time, so the bubble stays small.
-function clerkSay(t,rest){if(Array.isArray(t)&&!t[1])t=t[0];if(!t||S.settings.chatter===false)return;const A=SHOPA;if(Array.isArray(t)){const w=(t[0]+' '+t[1]).split(/\s+/).length;A.sayNext=null;A.say=t[0];A.words=t[0].split(/\s+/).length;A.sayLen=A.sayT=clamp(2.6+w*.3,4,9);A.talk=1;A.idleT=25+Math.random()*20;
-    const b=$('#shopSay');if(!b)return;b.innerHTML=sayHtml(t);b.classList.remove('out');b.hidden=false;const s=A.s||1,cx=sP(150,SFLOOR,.27)[0];b.style.left=((cx+26)*s)+'px';b.style.top=(340*s)+'px';b.style.maxWidth=((SHOP_W-cx-34)*s)+'px';return;}
-  let parts=String(t).match(/[^.!?]+[.!?’”]*\s*/g)||[t],first='';
-  while(parts.length&&(first+parts[0]).length<=64)first+=parts.shift();if(!first)first=parts.shift();A.sayNext=parts.join('').trim()||null;
-  const w=first.split(/\s+/).length;A.say=first.trim();A.words=w;A.sayLen=A.sayT=clamp(2.2+w*.38,3.2,7);A.talk=1;A.idleT=25+Math.random()*20;
-  const b=$('#shopSay');if(!b)return;b.textContent=A.say;b.classList.remove('out');b.hidden=false;
-  // beside his head, over the plain wall between him and the fridge, the tail pointing back at him
-  const s=A.s||1,cx=sP(150,SFLOOR,.27)[0];b.style.left=((cx+26)*s)+'px';b.style.top=(352*s)+'px';b.style.maxWidth=((282-cx-26)*s)+'px';}
+// The bubble, beside their head with its tail pointing back at them. q: what's still to come after this.
+function clerkSay(q){if(S.settings.chatter===false||!q)return;if(!q.q)q=sayList([q]);const A=SHOPA,it=q[0];if(!it)return;const t=it.t||it,tx=lineTx(t),w=(Array.isArray(t)?t.join(' '):t).split(/\s+/).length;
+  A.q=[...q].slice(1);A.say=tx;A.sayK=it.k||null;A.inStory=!!it.t;A.words=tx.split(/\s+/).length;A.sayLen=A.sayT=clamp(1.9+w*.34,2.8,6);A.talk=1;CLERK_REC.push(tx);if(CLERK_REC.length>6)CLERK_REC.shift();
+  const b=$('#shopSay');if(!b)return;b.innerHTML=sayHtml(t);b.classList.remove('out');b.hidden=false;const s=A.s||1,cx=sP(150,SFLOOR,.27)[0],two=Array.isArray(t);b.style.left=((cx+26)*s)+'px';b.style.top=(352*s)+'px';b.style.maxWidth=((two?SHOP_W-cx-34:282-cx-26)*s)+'px';}
 function clerkHush(){const A=SHOPA;A.say=null;A.talk=0;const b=$('#shopSay');if(b&&!b.hidden){b.classList.add('out');setTimeout(()=>{if(!SHOPA.say)b.hidden=true;},260);}}
-function clerkReact(key,upgrade){const t=clerkLine(upgrade?'upgrade':'buy',key);SHOPA.nod=1;SHOPA.glad=5;SHOPA.bought=true;if(S.settings.chatter===false||!t||!t[0])return;const p=$('#scSay');if(p){p.innerHTML=`“${esc(t[0])}”`+(t[1]?`<small class="say-en">${esc(t[1])}</small>`:'');p.classList.remove('out');p.hidden=false;clearTimeout(clerkReact.tm);clerkReact.tm=setTimeout(()=>p.classList.add('out'),6000);}}
+// stop, and drop whatever was coming next: tapping the bubble, or going to a shelf
+function clerkStop(){SHOPA.q=[];clerkHush();}
+$('#shopSay').onclick=()=>{const k=SHOPA.sayK||((SHOPA.q||[]).find(i=>i&&i.k)||{}).k,mid=SHOPA.say&&(SHOPA.sayK||SHOPA.inStory);if(k&&mid)storySaid(k);SHOPA.sayK=null;clerkStop();SHOPA.idleT=60;};
+// called every frame the room is up
+function clerkTick(dt){const A=SHOPA;if(A.say){A.sayT-=dt;A.talk=A.sayT>A.sayLen-A.words*.32?1:Math.max(0,A.talk-dt*4);
+    if(A.sayK&&A.sayLen-A.sayT>1.6){storySaid(A.sayK);A.sayK=null;}
+    if(A.sayT<=0){const q=A.q||[];clerkHush();A.q=[];if(q.length)setTimeout(()=>{if(shopRoomOn()&&!SHOPA.say)clerkSay(sayList(q));},350);}}
+  else{A.talk=0;A.idleT-=dt;if(A.idleT<=0){A.idleT=75+Math.random()*60;if(S.settings.chatter!==false&&!(A.q&&A.q.length))clerkSay(sayList([clerkChat()]));}}}
+function sayList(a){a=a.filter(Boolean);a.q=1;return a;}
+function clerkHello(){if(S.settings.chatter===false)return;SHOPA.nod=1;SHOPA.idleT=35+Math.random()*25;const q=clerkGreet();if(q.length)clerkSay(sayList(q));}
+function clerkTap(){SHOPA.nod=.6;SHOPA.idleT=60;if(S.settings.chatter===false)return;
+  if(SHOPA.say&&SHOPA.q&&SHOPA.q.length){const q=SHOPA.q;clerkSay(sayList(q));return;}  // mid-story: on to the next part
+  const l=clerkChat();if(l)clerkSay(sayList([l]));}
+// back in the room from a shelf: a nod, and sometimes a word about the lure you bought
+function clerkBack(bought){if(bought&&/^l:/.test(bought)&&!(LURES[bought.slice(2)]||{}).bait&&Math.random()<.35)clerkSay(sayList([clerkPick(talkBuy().after)]));}
+function clerkReact(key,upgrade){const t=clerkBuyLine(key,upgrade);SHOPA.nod=1;SHOPA.glad=5;SHOPA.bought=key;if(S.settings.chatter===false||!t)return;const p=$('#scSay'),[a,b]=Array.isArray(t)?t:[t,null];CLERK_REC.push(a);if(CLERK_REC.length>6)CLERK_REC.shift();
+  if(p){p.innerHTML=`“${esc(a)}”`+(b?`<small class="say-en">${esc(b)}</small>`:'');p.classList.remove('out');p.hidden=false;clearTimeout(clerkReact.tm);clerkReact.tm=setTimeout(()=>p.classList.add('out'),6000);}}
 function drawShopFloor(){const box=$('#shopRoom'),cv=$('#shopCv'),hits=$('#shopHits');
   const bw=box.clientWidth||360,bh=Math.max(300,(window.innerHeight||700)-box.getBoundingClientRect().top-(parseFloat(getComputedStyle($('#shop')).paddingBottom)||20)-26),s=Math.min(bw/SHOP_W,bh/SHOP_H),r=Math.min(3,window.devicePixelRatio||1);
   cv.width=Math.round(SHOP_W*s*r);cv.height=Math.round(SHOP_H*s*r);cv.style.width=SHOP_W*s+'px';cv.style.height=SHOP_H*s+'px';hits.style.width=SHOP_W*s+'px';hits.style.height=SHOP_H*s+'px';
   SHOPA.s=s;SHOPA.r=r;const cond=S.loc+'|'+period()+'|'+S.weather;paintShop(SHOPA.dirty!==false||SHOPA.cond!==cond);SHOPA.dirty=false;SHOPA.cond=cond;shopLoopStart();
   hits.innerHTML='';for(const [k,[a,b,c,d]] of Object.entries(roomT().ger?{...SHOP_HITS,rods:GERODS}:roomT().stall?{...SHOP_HITS,bait:roomKit().hit}:SHOP_HITS)){if(k==='bait'&&NO_BAIT[S.loc]||k==='flies'&&!STATIONS.flies.items().length)continue;const bt=document.createElement('button');bt.className='shop-hit';bt.setAttribute('aria-label',STATIONS[k].name);
-    Object.assign(bt.style,{left:a*s+'px',top:b*s+'px',width:(c-a)*s+'px',height:(d-b)*s+'px'});bt.onclick=()=>{SFX.ui();shopView=k;$('#shop').scrollTop=0;renderShop();};hits.append(bt);}
+    Object.assign(bt.style,{left:a*s+'px',top:b*s+'px',width:(c-a)*s+'px',height:(d-b)*s+'px'});bt.onclick=()=>{SFX.ui();clerkStop();shopView=k;$('#shop').scrollTop=0;renderShop();};hits.append(bt);}
   {const cx=sP(150,SFLOOR,.27)[0],bt=document.createElement('button');bt.className='shop-hit';bt.setAttribute('aria-label','Talk to the shopkeeper');Object.assign(bt.style,{left:(cx-16)*s+'px',top:350*s+'px',width:40*s+'px',height:108*s+'px'});
-   bt.onclick=()=>{SHOPA.nod=.6;clerkSay(clerkLine('tap'));};hits.append(bt);}
+   bt.onclick=clerkTap;hits.append(bt);}
   $('#shopMk').textContent='Tap a shelf to look closer.';}
 function renderStation(){SHOPA.stT=performance.now();const st=STATIONS[shopView],box=$('#stItems');box.parentNode.querySelectorAll(':scope > .legend-board').forEach(e=>e.remove());box.parentNode.querySelectorAll(':scope > .outfit-top').forEach(e=>e.remove());box.className='st-items';$('#stNote').textContent=st.note+(shopMk()>1&&shopView!=='photos'&&shopView!=='calendar'?` Prices include shipping (+${Math.round((shopMk()-1)*100)}%).`:'');$('#shopStation').className='shop-station st-'+shopView;box.innerHTML='';
   if(shopView==='photos'){renderPhotoWall(box);return;}if(shopView==='calendar'){renderTourCal(box);return;}
@@ -30894,6 +30860,7 @@ function renderInstall(){const st=(n,t,p,img)=>`<section class="inst-step"><h3><
    +'<div class="inst-done">Tight lines!</div>';}
 // ---------- dev notes: newest first. Keep each line to a sentence or less: what changed, not how ----------
 const NOTES=[
+  ["v1.67", "Shop talk", ["Shopkeepers talk like themselves, keep it short, and tell you news once","Tap what they say to close it","Rain falls outside the shops instead of hanging there","The menu fits the screen after you finish the game"]],
   ["v1.66", "New stores, new faces", ["Four stores rebuilt: a real ger at the Uur, a market stall at Boyoma, a thatched shop at Carter\u2019s and a log cabin at Highline","Every shopkeeper redrawn","Your angler, hair, beards, glasses, shirts and hats redrawn, and the rod in hand matches the one in the shop","Logs and stumps repainted everywhere","Fish cast shadows, and the sunlight in the water follows the weather","Bigger, bulkier flies are harder to cast far","Fly rods bend the right way"]],
   ["v1.65", "Camp talk", ["The Uur shopkeeper has her own lines, and says plainly where the old taimen lies","Less text under the shops"]],
   ["v1.64", "The Uur River", ["New place at level 30 with 250 respect: the Uur River in Mongolia, home of the taimen","Seven new fish, and a new legend: the River\u2019s Daughter","Flies and lures only. The camp lends you a 9-weight, and its store sells a Mouse Fly","North Lake Banks has closed. Its leaderboards stay up until March 1, and a bluefin you landed still counts as a legend","Sound should come back after a notification or after leaving the game"]],
@@ -31292,6 +31259,7 @@ function tripLoad(done){const el=$('#trip'),k=DPR*SC,jobs=[],here=new Set(),add=
   requestAnimationFrame(()=>setTimeout(go,0));}
 function travel(id){if(G.tour||!locOK(id))return;if(G.fight){toast('Land your fish first');return;}if(G.pending){showCatch();return;}
   const Lt=LOCS[id];if(Lt.perTrip&&id!==S.loc){if(S.coins<Lt.fee){toast(`You need ${Lt.fee} coins`,`${Lt.feeName} costs ${Lt.fee} coins a trip`);return;}S.coins-=Lt.fee;ev('fee',{place:id,amt:Lt.fee});SFX.coin();}
+  SHOPA.trip=null;if(id!==S.loc)G.hatch=null;
   const prevLoc=S.loc;S.loc=id;lendRods();G.logTab=id;save();G.fish=[];G.parts=[];G.ripples=[];G.bubble=null;G.lure.state='ready';G.lure.fish=null;G.lure.bare=false;G.net=null;G.cam=0;G.pan=null;G.schoolHint=null;G.dry=0;ROPE.pts=null;
   if(Lt.ocean)G.seaX=seaStart();
   // a charter leaves at first light: the clock moves on to the next dawn (a new day if it's already past it)
